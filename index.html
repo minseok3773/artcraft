@@ -121,6 +121,7 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #cfd
 .k-notes textarea{width:100%;background:#fcfdfb;border:1px solid #d5dfd6;border-radius:7px;padding:6px 8px;font-size:.86rem;resize:vertical}
 .k-table .away-mark{display:block;font-size:.72rem;font-weight:500;color:#9a3d1c}
 .k-sheet-note{display:none}
+.k-table tbody th,.k-table tbody td{height:40px}
 .k-tabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;background:#eef3ef;border:1px solid #d9e4db;border-radius:9px;margin-bottom:16px}
 .k-tabs button{min-height:36px;border-radius:7px;font-weight:700;font-size:.92rem;color:#4b6155}
 .k-tabs button[aria-pressed="true"]{background:#fff;color:var(--dark);box-shadow:0 1px 3px #1c342c22}
@@ -136,13 +137,11 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #cfd
 #printArea .k-sheet-head h3{font-size:30pt;font-weight:800;letter-spacing:0;line-height:1.25}
 #printArea .k-sheet-head p{font-size:20pt;font-weight:700;color:#000;margin-top:1mm}
 #printArea .k-table{font-size:18pt;border:1.4mm double #000;line-height:1.2}
-#printArea .k-table col.k-date-col{width:22%}
-#printArea .k-table col.wash-col{width:11.5%}
+#printArea .k-table col.k-date-col{width:25%}
 #printArea .k-table td,#printArea .k-table th{border:.3mm solid #000;color:#000;padding:0 1mm}
-#printArea .k-table thead tr:first-child th{font-size:22pt;font-weight:800;height:13mm;letter-spacing:.35em;background:#fff}
-#printArea .k-table thead tr+tr th{font-size:16pt;font-weight:500;height:11mm;background:#fff;border-bottom:1.4mm double #000}
+#printArea .k-table thead th{font-size:22pt;font-weight:800;height:16mm;letter-spacing:.35em;background:#fff;border-bottom:1.4mm double #000}
 #printArea .k-table .date-range{font-size:19pt;font-weight:800;background:#fff;border-right:1.4mm double #000}
-#printArea .k-table .wash{height:15.5mm}
+#printArea .k-table tbody th,#printArea .k-table tbody td{height:31mm}
 #printArea .k-table .person{font-size:22pt;font-weight:800;color:#000}
 #printArea .k-table .unassigned{font-size:12pt;color:#555}
 #printArea .k-sheet-note{display:block;font-size:13pt;margin-top:2.5mm;white-space:pre-wrap;text-align:center}
@@ -543,17 +542,16 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #cfd
   const noteOf=type=>(settings().notes?.[type]||'').trim();
   function sheet(type,spans,entries,print=false){
     if(!spans.length)return '';
-    const heading=K.meals.map(m=>`<th scope="colgroup" colspan="2">${K.titles[m]}</th>`).join('');
-    const headers=K.meals.map(()=>'<th scope="col">설거지</th><th scope="col">뒷정리</th>').join('');
+    const heading=K.meals.map(m=>`<th scope="col">${K.titles[m]}</th>`).join('');
     const rows=spans.map(({start})=>{
       const cells=K.meals.map(meal=>{const id=K.key({start,meal}),entry=entries.get(id),pending=draft?.targets.has(id);
         const off=!print&&entry&&!pending&&K.endOf(start)>=today&&awayOn(start,K.endOf(start)).has(entry.name);
         const name=entry?escapeHtml(entry.name)+(off?'<span class="away-mark">빠지는 기간</span>':''):(print?'':'미배정');
-        return `<td class="wash"></td><td rowspan="2" class="person${pending?' pending':''}${entry?'':' unassigned'}">${name}</td>`;
+        return `<td class="person${pending?' pending':''}${entry?'':' unassigned'}">${name}</td>`;
       }).join('');
-      return `<tr><th class="date-range" scope="row" rowspan="2">${range(start,K.endOf(start))}</th>${cells}</tr><tr><td class="wash"></td><td class="wash"></td><td class="wash"></td></tr>`;
+      return `<tr><th class="date-range" scope="row">${range(start,K.endOf(start))}</th>${cells}</tr>`;
     }).join('');
-    return `<section class="k-sheet ${type}"><div class="k-sheet-head"><h3>${K.titles[type]} 설거지 및 뒷정리</h3><p>${print?longCaption(spans[0].start,K.endOf(spans.at(-1).start)):periodCaption(spans[0].start,K.endOf(spans.at(-1).start))}</p></div><div class="k-scroll" tabindex="0" aria-label="${K.titles[type]} 당번표"><table class="k-table"><colgroup><col class="k-date-col">${K.meals.map(()=>'<col class="wash-col"><col>').join('')}</colgroup><thead><tr><th rowspan="2" scope="col">기간</th>${heading}</tr><tr>${headers}</tr></thead><tbody>${rows}</tbody></table></div>${print&&noteOf(type)?`<p class="k-sheet-note">${escapeHtml(noteOf(type))}</p>`:''}</section>`;
+    return `<section class="k-sheet ${type}"><div class="k-sheet-head"><h3>${K.titles[type]} 뒷정리 당번표</h3><p>${print?longCaption(spans[0].start,K.endOf(spans.at(-1).start)):periodCaption(spans[0].start,K.endOf(spans.at(-1).start))}</p></div><div class="k-scroll" tabindex="0" aria-label="${K.titles[type]} 당번표"><table class="k-table"><colgroup><col class="k-date-col"><col><col><col></colgroup><thead><tr><th scope="col">기간</th>${heading}</tr></thead><tbody>${rows}</tbody></table></div>${print&&noteOf(type)?`<p class="k-sheet-note">${escapeHtml(noteOf(type))}</p>`:''}</section>`;
   }
   function renderStats(){
     const rows=getRecord().blocks||[], people=[...new Set([...uniqueNames(),...rows.map(r=>r.name)])].sort((a,b)=>a.localeCompare(b,'ko'));
@@ -586,7 +584,7 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #cfd
     else if(draft){const pieces=[`총 ${draft.targets.size}개 시간대`];if(draft.empty)pieces.push(`가능 명단이 비어 있는 ${draft.empty}개 시간대는 미배정`);if(draft.repeated)pieces.push(`같은 구간에 여러 끼를 맡는 경우 ${draft.repeated}곳`);if(draft.awaySlots)pieces.push(`빠지는 회원을 빼고 배정한 시간대 ${draft.awaySlots}곳`);if(draft.awayEmpty)pieces.push(`가능한 회원이 모두 빠져 비운 시간대 ${draft.awayEmpty}곳`);$('kDraftText').textContent=pieces.join(' · ');}
     $('kPrint').disabled=demo||!shown.length;$('kCopy').disabled=$('kPrint').disabled;
     $('kSchedule').innerHTML=spans.length?sheet(t,spans,entries):'<p class="k-sheet-hint">시작 주와 기간을 확인해 주세요.</p>';
-    const foot=demo?'가상 이름으로 만든 예시입니다. 시간대별 가능 명단을 입력해 주세요.':draft?'뒷정리 담당자를 확인한 뒤 배정을 확정하세요.':'뒷정리는 시간대별 한 명이 해당 구간을 맡습니다. 설거지 칸은 수기로 작성할 수 있습니다.';
+    const foot=demo?'가상 이름으로 만든 예시입니다. 시간대별 가능 명단을 입력해 주세요.':draft?'뒷정리 담당자를 확인한 뒤 배정을 확정하세요.':'뒷정리는 시간대별 한 명이 해당 구간을 맡습니다.';
     $('kFoot').innerHTML=icon(demo||draft?'info':'calendarDay')+'<span>'+foot+'</span>';renderStats();
   }
   function draw(event){event.preventDefault();setError('');try{
@@ -605,14 +603,14 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #cfd
   function clipboardData(){const {spans,entries}=displayData();const out=[],tables=[];
     const safe=n=>/^[=+@\-]/.test(n)?"'"+n:n;
     for(const type of [tab()]){const part=spans.filter(p=>p.type===type);if(!part.length)continue;
-      const title=`${K.titles[type]} 설거지 및 뒷정리`,period=periodCaption(part[0].start,K.endOf(part.at(-1).start));
-      out.push(title,period,['기간','아침','','점심','','저녁',''].join('\t'),['','설거지','뒷정리','설거지','뒷정리','설거지','뒷정리'].join('\t'));
-      let html=`<tr><th colspan="7">${title}</th></tr><tr><td colspan="7">${period}</td></tr><tr><th rowspan="2">기간</th>${K.meals.map(m=>`<th colspan="2">${K.titles[m]}</th>`).join('')}</tr><tr>${'<th>설거지</th><th>뒷정리</th>'.repeat(3)}</tr>`;
-      for(const {start} of part){const dates=range(start,K.endOf(start)),names=K.meals.map(meal=>safe(entries.get(K.key({start,meal}))?.name||''));out.push([dates,...names.flatMap(n=>['',n])].join('\t'));
-        html+=`<tr><td>${dates}</td>${names.map(n=>`<td></td><td>${escapeHtml(n)}</td>`).join('')}</tr>`;}
+      const title=`${K.titles[type]} 뒷정리 당번표`,period=periodCaption(part[0].start,K.endOf(part.at(-1).start));
+      out.push(title,period,['기간','아침','점심','저녁'].join('\t'));
+      let html=`<tr><th colspan="4">${title}</th></tr><tr><td colspan="4">${period}</td></tr><tr><th>기간</th>${K.meals.map(m=>`<th>${K.titles[m]}</th>`).join('')}</tr>`;
+      for(const {start} of part){const dates=range(start,K.endOf(start)),names=K.meals.map(meal=>safe(entries.get(K.key({start,meal}))?.name||''));out.push([dates,...names].join('\t'));
+        html+=`<tr><td>${dates}</td>${names.map(n=>`<td>${escapeHtml(n)}</td>`).join('')}</tr>`;}
       out.push('');tables.push(html);
     }
-    return {text:out.join('\r\n'),html:'<table border="1">'+tables.join('<tr><td colspan="7"></td></tr>')+'</table>'};
+    return {text:out.join('\r\n'),html:'<table border="1">'+tables.join('<tr><td colspan="4"></td></tr>')+'</table>'};
   }
   async function copy(){const data=clipboardData();try{
     if(navigator.clipboard?.write && typeof ClipboardItem!=='undefined'){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([data.html],{type:'text/html'}),'text/plain':new Blob([data.text],{type:'text/plain'})})]);}
@@ -958,7 +956,7 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #cfd
     $('dialogBody').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>saveAway(away.filter(a=>a.id!==b.dataset.del),'회원 사정을 지웠습니다.'));
     if($('awayClean'))$('awayClean').onclick=()=>saveAway(away.filter(a=>a.to>=today),'지난 회원 사정을 지웠습니다.');
   }
-  function help(){showDialog('사용 안내',`<h3>주방 뒷정리</h3><p>평일 당번표와 주말 당번표는 따로 만듭니다. 위쪽에서 ‘평일 당번표’ 또는 ‘주말 당번표’를 고르고, 아침·점심·저녁에 가능한 회원 이름을 각 칸에 입력합니다. 같은 회원을 여러 시간대에 넣을 수 있습니다. 명단, 시작 주, 기간, 인쇄는 평일과 주말이 각각 따로입니다.</p><p>아침, 점심, 저녁에 각각 한 명을 뽑습니다. 평일은 월~금, 주말은 토~일에 같은 담당자가 맡습니다. ‘인쇄’를 누르면 지금 고른 표(평일 또는 주말)가 가로 A4 한 장에 4주씩 나옵니다. ‘인쇄할 때 표 아래 적을 말’에 적은 내용은 표 아래에 함께 인쇄됩니다. 가능한 회원이 많은 경우 한 사람이 같은 구간에 여러 끼를 맡는 일을 먼저 줄이고, 전체 주방 배정 횟수가 적은 회원을 우선합니다. 조건이 같은 후보 중 무작위로 뽑습니다. 비워 둔 시간대는 새로 배정하지 않습니다.</p><p>시작 주와 기간을 정하고 당번표 만들기, 배정 확정을 차례로 누르세요. 설거지 칸은 수기로 작성할 수 있습니다. ‘표 복사’로 엑셀에 붙여넣거나 ‘인쇄’로 게시용 당번표를 출력하세요.</p><h3>분리수거</h3><p>명단을 입력하고 기간과 요일을 정하면 날짜마다 두 명이 한 조를 이룹니다. 같은 명단에서는 누적 횟수 차이가 최대 1회이며 가능한 짝을 모두 사용한 뒤 다시 추첨합니다.</p><h3>회원 사정</h3><p>위쪽 ‘회원 사정’에서 입원·외박·휴원·외래 진료처럼 당번을 할 수 없는 기간을 적어 두면, 그 기간에는 그 회원을 빼고 뽑습니다. 주방은 평일(월~금)이나 주말(토~일) 구간 중 하루라도 빠지면 그 구간에서 뺍니다. 빠진 기간 때문에 덜 맡은 횟수는 돌아온 뒤 몰아서 채우지 않습니다.</p><p>이미 확정된 당번표에 빠지는 회원이 있으면 화면 위에 알려 줍니다. ‘빠지는 회원만 바꾸기’를 누르면 그 날짜·시간대의 빠지는 회원만 다른 회원으로 바꾸고, 나머지 당번은 그대로 둡니다.</p><h3>공평하게 뽑는 방법</h3><p>주방은 누적 횟수가 적은 회원을 먼저 뽑고, 바로 앞 구간(지난주 평일, 같은 주 평일과 주말)에 맡은 회원이 연달아 맡지 않도록 합니다. 분리수거는 누적 횟수 차이를 줄이고 같은 짝이 되풀이되지 않게 모든 짝을 한 번씩 돌린 뒤 다시 뽑습니다. 참여 현황에서 회원별 횟수와 빠진 날을 확인할 수 있습니다.</p><h3>기록 보관</h3><p>명단과 확정 기록은 이 브라우저에 저장됩니다. 기록 관리에서 두 업무를 함께 백업하거나 불러올 수 있습니다. 이전 버전의 일별 주방 당번표는 별도로 열람할 수 있습니다.</p>`);}
+  function help(){showDialog('사용 안내',`<h3>주방 뒷정리</h3><p>평일 당번표와 주말 당번표는 따로 만듭니다. 위쪽에서 ‘평일 당번표’ 또는 ‘주말 당번표’를 고르고, 아침·점심·저녁에 가능한 회원 이름을 각 칸에 입력합니다. 같은 회원을 여러 시간대에 넣을 수 있습니다. 명단, 시작 주, 기간, 인쇄는 평일과 주말이 각각 따로입니다.</p><p>아침, 점심, 저녁에 각각 한 명을 뽑습니다. 평일은 월~금, 주말은 토~일에 같은 담당자가 맡습니다. ‘인쇄’를 누르면 지금 고른 표(평일 또는 주말)가 가로 A4 한 장에 4주씩 나옵니다. ‘인쇄할 때 표 아래 적을 말’에 적은 내용은 표 아래에 함께 인쇄됩니다. 가능한 회원이 많은 경우 한 사람이 같은 구간에 여러 끼를 맡는 일을 먼저 줄이고, 전체 주방 배정 횟수가 적은 회원을 우선합니다. 조건이 같은 후보 중 무작위로 뽑습니다. 비워 둔 시간대는 새로 배정하지 않습니다.</p><p>시작 주와 기간을 정하고 당번표 만들기, 배정 확정을 차례로 누르세요. ‘표 복사’로 엑셀에 붙여넣거나 ‘인쇄’로 게시용 당번표를 출력하세요.</p><h3>분리수거</h3><p>명단을 입력하고 기간과 요일을 정하면 날짜마다 두 명이 한 조를 이룹니다. 같은 명단에서는 누적 횟수 차이가 최대 1회이며 가능한 짝을 모두 사용한 뒤 다시 추첨합니다.</p><h3>회원 사정</h3><p>위쪽 ‘회원 사정’에서 입원·외박·휴원·외래 진료처럼 당번을 할 수 없는 기간을 적어 두면, 그 기간에는 그 회원을 빼고 뽑습니다. 주방은 평일(월~금)이나 주말(토~일) 구간 중 하루라도 빠지면 그 구간에서 뺍니다. 빠진 기간 때문에 덜 맡은 횟수는 돌아온 뒤 몰아서 채우지 않습니다.</p><p>이미 확정된 당번표에 빠지는 회원이 있으면 화면 위에 알려 줍니다. ‘빠지는 회원만 바꾸기’를 누르면 그 날짜·시간대의 빠지는 회원만 다른 회원으로 바꾸고, 나머지 당번은 그대로 둡니다.</p><h3>공평하게 뽑는 방법</h3><p>주방은 누적 횟수가 적은 회원을 먼저 뽑고, 바로 앞 구간(지난주 평일, 같은 주 평일과 주말)에 맡은 회원이 연달아 맡지 않도록 합니다. 분리수거는 누적 횟수 차이를 줄이고 같은 짝이 되풀이되지 않게 모든 짝을 한 번씩 돌린 뒤 다시 뽑습니다. 참여 현황에서 회원별 횟수와 빠진 날을 확인할 수 있습니다.</p><h3>기록 보관</h3><p>명단과 확정 기록은 이 브라우저에 저장됩니다. 기록 관리에서 두 업무를 함께 백업하거나 불러올 수 있습니다. 이전 버전의 일별 주방 당번표는 별도로 열람할 수 있습니다.</p>`);}
   const menuBtn=(id,ico,label,disabled=false)=>`<button class="menu-item" id="${id}" ${disabled?'disabled':''}>${icon(ico)}${label}</button>`;
   function manage(){
     showDialog('기록 관리',`<p>이 브라우저에 저장된 두 업무의 명단과 확정 기록을 관리합니다.</p>${menuBtn('exportData','save','백업 파일 내려받기')}${menuBtn('importData','upload','백업 파일 불러오기')}${menuBtn('undoPlan','undo',jobs[active]+' 최근 확정 되돌리기',active==='dining'?legacyDining||!records.dining.kitchenUndo:!records.recycling.undo)}${location.protocol==='file:'?'':'<a class="menu-item" href="./index.html" download="청소당번표.html">'+icon('save')+'오프라인 프로그램 내려받기</a>'}`);
