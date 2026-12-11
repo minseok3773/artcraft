@@ -557,7 +557,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
   }
   return {validSubs,meals,titles,types,offset,monday,kind,endOf,key,order,defaults,validSettings,validEntries,periods,poolsFor,plan};
 })();
-</script><script>function createKitchenView({$,parse,escapeHtml,icon,today,getRecord,getForm,saveForm,saveDraft,say,showLegacy,showDialog,awayOn=()=>new Set(),keepDraft=()=>{}}) {
+</script><script>function createKitchenView({$,parse,escapeHtml,icon,today,getRecord,getForm,saveForm,saveDraft,say,showLegacy,showDialog,awayOn=()=>new Set(),keepDraft=()=>{},saveSubs=()=>{}}) {
   const K=Kitchen;
   let draft=null, replace=false, saving=false;
   const settings=()=>getForm().kitchen;
@@ -608,8 +608,23 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     return ((draft?draft.subs:getRecord().kitchenSubs)||[]).filter(x=>x.type===type&&x.from<=b&&x.to>=a);}
   function subText(type,spans){const list=subsFor(type,spans);if(!list.length)return '';
     return list.length===1?list[0].name:list.map(x=>`${x.name}(${range(x.from,K.endOf(x.to))})`).join(', ');}
+  // 대체자 기록이 없는 예전 확정 표(대체자 기능 전에 확정한 표)에도 한 번 골라 저장합니다(2026-12-11 "왜 여기에는 대체자 안보여?").
+  function fillSub(type,spans,entries){
+    const record=getRecord(),mine=spans.filter(p=>K.meals.some(m=>entries.has(K.key({start:p.start,meal:m}))));
+    if(draft||!mine.length||!(record.blocks||[]).length||subsFor(type,mine).length)return;
+    let pools;try{pools=K.poolsFor({...settings(),separate:true,weekday:true,weekend:true},parse);}catch{return;}
+    const from=mine[0].start,to=mine.at(-1).start,blocks=record.blocks.filter(e=>K.kind(e.start)===type);
+    const inRange=new Set(blocks.filter(e=>e.start>=from&&e.start<=to).map(e=>e.name)),count=new Map();
+    for(const e of blocks)count.set(e.name,(count.get(e.name)||0)+1);
+    const cands=[...new Set(K.meals.flatMap(m=>pools[type][m]))].filter(n=>!inRange.has(n)&&mine.some(p=>!awayOn(p.start,K.endOf(p.start)).has(n)));
+    if(!cands.length)return;
+    const random=Rotation.seeded(Number(from.replaceAll('-',''))),order=cands.map(n=>[n,random()]);
+    order.sort((a,b)=>((count.get(a[0])||0)-(count.get(b[0])||0))||(a[1]-b[1]));
+    saveSubs([...(record.kitchenSubs||[]),{type,from,to,name:order[0][0]}].sort((a,b)=>a.from.localeCompare(b.from)));
+  }
   function sheet(type,spans,entries,print=false){
     if(!spans.length)return '';
+    if(!print)fillSub(type,spans,entries);
     const sub=subText(type,spans);
     const heading=K.meals.map(m=>`<th scope="col">${K.titles[m]}</th>`).join('');
     const rows=spans.map(({start})=>{
@@ -984,7 +999,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     });
   }
   const kitchenView=createKitchenView({$,parse:namesFrom,escapeHtml,icon,today,getRecord:()=>records.dining,getForm:()=>forms.dining,
-    saveForm:()=>writeKey(keys.form+'dining',forms.dining),saveDraft:saveKitchenDraft,say,showDialog,awayOn,keepDraft:d=>keepDraft('dining',d),
+    saveForm:()=>writeKey(keys.form+'dining',forms.dining),saveDraft:saveKitchenDraft,say,showDialog,awayOn,keepDraft:d=>keepDraft('dining',d),saveSubs:list=>{const latest=latestRecords();if(latest.dining.rev!==records.dining.rev)return;records={...latest,dining:{...latest.dining,kitchenSubs:list}};writeKey(keys.data,records);},
     showLegacy:()=>{legacyDining=true;ui.dining.month=records.dining.rows.at(-1).date.slice(0,7);refreshScreen();}});
   $('legacyBack').onclick=()=>chooseJob('dining');
   const md=d=>`${Number(d.slice(5,7))}/${Number(d.slice(8,10))}`;
