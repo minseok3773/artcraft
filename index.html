@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17624d">
+<title>당번노트 · 청소 당번표</title>
+<meta name="description" content="주방 뒷정리는 시간대별 한 명, 분리수거는 두 명 한 조로 배정합니다.">
+<style>:root{color-scheme:light;font-family:Inter,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;color:#1c342c;background:#f5f7f5;font-size:16px;--ink:#1c342c;--muted:#596b62;--line:#dce5de;--dark:#196349;--tint:#e7f3eb;--strong:#206644;--pair-bg:#e7f3eb;--pair-line:#65a382;--pair-ink:#225a41}
+*{box-sizing:border-box}body{margin:0;line-height:1.55;word-break:keep-all;overflow-wrap:break-word}button,input,textarea{font:inherit;color:inherit}button,a{touch-action:manipulation}button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:none;line-height:1.25}button:disabled{cursor:default;opacity:.48}button:not(:disabled),a{transition:background-color .14s,color .14s,box-shadow .14s}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #3e8d70;outline-offset:3px}button svg,span[data-icon] svg{width:19px;height:19px;display:block;flex:none}span[data-icon]{display:inline-flex;align-items:center;justify-content:center;flex:none}h1,h2,h3,p{margin:0}h2{font-size:1.2rem;line-height:1.35;letter-spacing:-.055em}h3{font-size:1.12rem;letter-spacing:-.035em}[hidden]{display:none!important}.frame{width:min(1240px,calc(100% - 80px));margin:auto}.topbar{background:#fff;border-bottom:1px solid var(--line)}.top-inner{height:65px;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:10px;letter-spacing:-.065em;font-size:1.3rem;font-weight:800;color:#213d32}.brand-icon{width:34px;height:34px;border-radius:10px;background:#1f624a;display:grid;grid-template-columns:repeat(2,7px);grid-template-rows:repeat(2,7px);gap:3px;place-content:center;transform:rotate(-4deg)}.brand-icon i{background:#eff8e8;border-radius:2px}.brand-icon i:nth-child(2){border-radius:4px;background:#c5e88a}.brand-icon i:nth-child(3){border-radius:4px;background:#a6d6b6}.top-tools,.board-tools,.draft-actions{display:flex;align-items:center;gap:10px}.top-line{height:15px;width:1px;background:var(--line)}.quiet-btn,.outline-btn,.square-btn{color:#43574d;font-size:.9rem;font-weight:600;border-radius:8px}.quiet-btn{padding:9px 8px}.quiet-btn:not(:disabled):hover,.square-btn:not(:disabled):hover{background:#ecf2ed}.outline-btn,.square-btn{border:1px solid var(--line);background:#fff;min-height:34px;padding:7px 12px}.outline-btn:not(:disabled):hover{background:#f2f6f3;border-color:#a5b9ac}.square-btn{height:31px;min-height:31px;width:31px;padding:0}.square-btn svg{width:16px;height:16px}
+main.frame{padding:26px 0 48px}.hero{position:relative;display:flex;align-items:center;overflow:hidden;min-height:134px;background:#e1f0e6;border:1px solid #cbdfd0;border-radius:17px;isolation:isolate}.hero-copy{position:relative;z-index:2;padding:27px 36px;max-width:70%}.hero h1{font-size:clamp(2rem,3vw,2.65rem);line-height:1.22;letter-spacing:-.072em;color:#183e2e;font-weight:800}.hero p{font-size:1rem;color:#476352;margin-top:8px;letter-spacing:-.035em}.hero-art{position:absolute;right:0;top:0;bottom:0;width:min(41%,450px);pointer-events:none;overflow:hidden}.grid-paper{position:absolute;inset:0;background-image:linear-gradient(90deg,#7bad8d35 1px,transparent 1px),linear-gradient(#7bad8d35 1px,transparent 1px);background-size:21px 21px;mask-image:linear-gradient(90deg,transparent,#000 50%);opacity:.82}.art-orbit{position:absolute;border-radius:50%;border:1.4px dashed #72a98988;transform:rotate(-18deg);width:215px;height:76px;right:135px;top:40px}.art-orbit.two{width:190px;height:69px;right:-35px;top:44px;transform:rotate(20deg)}.back-note{position:absolute;width:104px;height:94px;right:103px;top:32px;background:#b9d9c7;border:2px solid #77a58b;border-radius:8px;transform:rotate(13deg);display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:20px 11px 12px;box-shadow:3px 4px 0 #aecfb9}.back-note i{border-radius:2px;border:1px solid #81b299}.clip-board{position:absolute;width:123px;height:114px;right:157px;top:15px;background:#fffdf3;border:2px solid #4b7962;border-radius:9px;transform:rotate(-10deg);padding:17px 13px 9px;box-shadow:4px 5px 0 #8db59baa}.clip{position:absolute;width:43px;height:11px;top:-7px;left:37px;border:2px solid #6a744b;background:#f0d789;border-radius:5px}.paper-title{width:44px;height:5px;border-radius:8px;background:#527762;margin-bottom:8px}.paper-row{display:flex;align-items:center;gap:8px;border-top:1px solid #e4e9d8;padding:4px 0}.paper-row i{width:13px;height:13px;border-radius:100%;background:#c5dfc8}.paper-row:nth-child(4) i{background:#ecd88c}.paper-row b{width:29px;height:3px;background:#aac0ac;border-radius:6px}.paper-row u{display:grid;place-content:center;text-decoration:none;font:700 10px/1 system-ui;color:#386d53;border:1px solid #97b49d;border-radius:3px;width:11px;height:11px;margin-left:auto}.duo-ticket{position:absolute;right:95px;bottom:8px;width:75px;height:49px;display:flex;align-items:center;justify-content:center;gap:0;background:#f5e4a9;border:2px solid #8d8653;border-radius:9px;transform:rotate(10deg);box-shadow:2px 3px 0 #aab38a}.figure{position:relative;width:24px;height:27px;color:#36674f}.figure::before{content:"";position:absolute;left:7px;top:1px;width:11px;height:11px;border-radius:50%;background:currentColor}.figure::after{content:"";position:absolute;inset:14px 0 1px;background:currentColor;border-radius:12px 12px 4px 4px}.figure+.figure{color:#82a980;transform:scale(.87);margin-left:-2px}
+.workspace-nav{display:flex;align-items:center;justify-content:space-between;margin:21px 0 17px;gap:12px}.job-switch{display:inline-flex;background:#e8eee8;border:1px solid #dce5dd;border-radius:11px;padding:4px;gap:3px}.job-tab{border-radius:7px;padding:9px 18px;min-height:38px;font-size:.98rem;font-weight:700;color:#52645a;letter-spacing:-.04em}.job-tab[aria-pressed=true]{background:#fff;color:#205f46;box-shadow:0 1px 4px #183b2422}.job-tab[aria-pressed=false]:hover{background:#f3f6f1}.job-tab svg{width:18px;height:18px}.today-date{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:.875rem}.today-date svg{width:16px;height:16px}.workspace{display:grid;grid-template-columns:minmax(265px,307px) minmax(0,1fr);align-items:start;gap:20px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 2px 4px #243f2a05}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:17px 20px;border-bottom:1px solid #e6ebe6;min-height:66px}.heading-group{display:flex;align-items:center;gap:10px;min-width:0}.icon-tile{width:32px;height:32px;background:#eef4ee;color:#367256;border-radius:9px}.icon-tile svg{width:18px;height:18px}.form-body{padding:19px 20px 21px}.field-block+.field-block{margin-top:21px}.label-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.label-row label,.field-title{font-size:.94rem;font-weight:700;letter-spacing:-.035em}.counter{font-variant-numeric:tabular-nums;background:#eff4ef;border:1px solid #d7e4da;border-radius:20px;padding:1px 9px;color:#376047;font-size:.78rem;font-weight:700}.field-hint{font-size:.8125rem;color:var(--muted);margin-top:5px}.form-body textarea,.date-field{width:100%;background:#fcfdfb;border:1px solid #d5dfd6;border-radius:8px}.form-body textarea{display:block;padding:11px 12px;height:86px;min-height:70px;max-height:260px;resize:vertical;line-height:1.55;font-size:.96rem}.form-body textarea::placeholder{color:#78857c}.date-fields{display:grid;gap:6px}.date-field{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 9px 4px 11px;min-height:36px}.date-field>span{font-size:.82rem;color:#5b6d61}.date-field input{border:0;background:transparent;padding:2px 1px;min-width:0;flex:1;max-width:166px;font-size:.92rem;color:#2d4537;font-variant-numeric:tabular-nums;text-align:right}.date-field input::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.6;margin-left:5px}.week-buttons{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.weekday{border:1px solid #d9e1db;border-radius:7px;min-height:33px;padding:4px 0;color:#66756b;font-size:.885rem;background:#fff}.weekday[aria-pressed=true]{background:#e9f4ec;border-color:#b8d6c0;color:#245c3c;font-weight:700}.weekday[aria-pressed=true]:hover{background:#d5eada}.text-btn,.inline-btn{font-size:.82rem;line-height:1.5;color:#286b50;text-decoration:underline;text-underline-offset:3px;padding:1px 0}.inline-btn{text-align:left;margin-top:5px}.inline-btn svg{width:14px;height:14px}.primary{background:var(--dark);color:#fff;border:1px solid var(--dark);border-radius:8px;min-height:37px;padding:7px 13px;font-size:.9rem;font-weight:700}.primary:not(:disabled):hover{background:#114c37;box-shadow:0 2px 5px #22573e25}.primary.large{width:100%;min-height:45px;margin-top:21px;font-size:1rem}.replace-option{display:flex;align-items:center;gap:7px;margin-top:14px;font-size:.86rem}.replace-option input{accent-color:var(--dark);height:16px;width:16px}.form-error,.alert{background:#fff3eb;border:1px solid #ecc9b6;color:#874021;border-radius:8px;font-size:.875rem;padding:10px 12px}.form-error{margin-top:12px}.persistent{margin:0 0 14px}
+.board-column{min-width:0;display:grid;gap:14px}.schedule{overflow:hidden}.board-head{padding-left:20px;padding-right:20px}.view-switch{display:flex;gap:2px;padding:3px;background:#f0f3ef;border-radius:8px;border:1px solid #dfe6df}.view-switch button{width:29px;height:25px;padding:0;color:#68786d;border-radius:5px}.view-switch button svg{width:16px;height:16px}.view-switch button[aria-pressed=true]{background:#fff;color:#2b6247;box-shadow:0 1px 3px #253c2329}.print-control{min-height:33px}.print-control svg{width:16px;height:16px}.month-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;gap:8px}.month-controls{display:flex;align-items:center;gap:12px}.month-controls h3{font-size:1.13rem;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.state-badge{display:inline-flex;align-items:center;gap:6px;color:#556659;background:#f1f4ef;border:1px solid #dce5db;font-size:.8rem;font-weight:650;border-radius:20px;padding:2px 10px}.state-badge.preview{background:#fcf1d8;border-color:#e8d29f;color:#795c20}.state-badge.saved{background:#eaf4e9;border-color:#cde1c9;color:#3b6546}.state-badge.demo{color:#765d28;background:#faf2df;border-color:#e8dab5}.board-foot{min-height:42px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 20px;border-top:1px solid var(--line);color:var(--muted);font-size:.8125rem}.board-foot svg{width:15px;height:15px}.day-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line)}.dow,.day-box{border-right:1px solid #e3e9e3}.dow:nth-child(7n),.day-box:nth-child(7n){border-right:0}.dow{font-size:.82rem;text-align:center;color:#586c5e;font-weight:650;background:#f5f8f4;padding:6px 2px}.sun{color:#ac514b!important}.sat{color:#4c6d94!important}.day-box{min-width:0;min-height:clamp(72px,5.65vw,87px);padding:5px 7px 7px;border-top:1px solid #e3e9e3}.day-box.outside{background:#fafbf9}.date-num{font-size:.89rem;display:inline-grid;place-items:center;min-width:23px;height:23px;line-height:1;font-variant-numeric:tabular-nums;font-weight:600;color:#3d5044}.outside .date-num{color:#a5b0a7!important;font-weight:400}.date-num.current{background:#337757;color:white!important;border-radius:50%}.pair-tag{margin-top:3px;padding:3px 5px 3px 6px;border-left:3px solid var(--pair-line);background:var(--pair-bg);border-radius:4px;display:flex;align-items:center;flex-wrap:wrap;gap:0 3px;min-height:24px;color:var(--pair-ink);font-size:.91rem;font-weight:600;line-height:1.38;letter-spacing:-.045em;overflow-wrap:anywhere}.pair-tag .sep{font-weight:400;opacity:.8}.pair-tag.draft{border-color:#cba04c;background:#fcf2dc;color:#735421}.list-table,.stats-table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}.list-table th,.stats-table th{background:#f3f6f2;color:#526658;font-weight:650;font-size:.86rem}.list-table td,.list-table th,.stats-table td,.stats-table th{border-top:1px solid #e5ebe4;padding:9px 20px}.list-table td,.stats-table td{font-size:.94rem}.list-date{white-space:nowrap}.list-pair{font-weight:650;color:var(--pair-ink)}.list-pair.draft{color:#795d22}.list-status{color:#5a695f}.empty{padding:28px 18px;text-align:center;color:#637268;font-size:.94rem}.draft-bar{background:#fcf4df;border-bottom:1px solid #edddb4;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}.draft-bar strong{font-size:.95rem;color:#65501c}.draft-bar p{font-size:.85rem;color:#6e5d37;margin-top:3px}.draft-actions{flex-shrink:0;gap:6px}.draft-actions .outline-btn{background:#fffaf0}.stats summary{display:flex;align-items:center;gap:10px;cursor:pointer;padding:15px 20px;list-style:none}.stats summary::-webkit-details-marker{display:none}.stats-summary{margin-left:auto;color:var(--muted);font-size:.82rem}.disclosure{color:#728477}.disclosure svg{height:16px;width:16px}details[open] .disclosure{transform:rotate(180deg)}.stats-content{border-top:1px solid var(--line)}.stats-note{font-size:.85rem;margin:12px 20px;color:var(--muted)}.stats-table th:not(:first-child),.stats-table td:not(:first-child){text-align:center}.stats-table td:first-child{width:48%}.stats-table tr:last-child td{border-bottom:0}.stats-table tr:last-child td:first-child{border-radius:0 0 0 15px}.stats-table tr:last-child td:last-child{border-radius:0 0 15px 0}body[data-job=recycling]{--pair-bg:#e8f0f6;--pair-line:#82a8bb;--pair-ink:#345c72}body[data-job=recycling] #jobRecycling[aria-pressed=true]{color:#365f76}
+dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #cfdbd1;background:#fff;color:var(--ink);border-radius:15px;padding:0;box-shadow:0 22px 80px #142e2433}dialog::backdrop{background:#10291e66}.dialog-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:16px 21px}.dialog-head h2{font-size:1.2rem}.dialog-body{padding:19px 21px 21px}.dialog-body p{font-size:.94rem;color:#526256;margin-bottom:12px}.dialog-body h3{font-size:1rem;margin-bottom:5px}.dialog-body h3:not(:first-child){margin-top:17px}.dialog-body .help-list{margin:0 0 14px;padding-left:22px}.help-list li{padding:4px 0;font-size:.95rem}.menu-item{display:flex;width:100%;gap:11px;justify-content:flex-start;text-align:left;border:1px solid var(--line);border-radius:9px;background:#fafcf9;margin-bottom:8px;padding:10px 13px;font-weight:650;font-size:.94rem;text-decoration:none;color:#2c4836}.menu-item:hover{background:#eef5ee}.menu-item svg{width:17px;height:17px}.menu-item:last-child{margin-bottom:0}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);max-width:min(92%,640px);padding:10px 18px;background:#263d31;color:white;border-radius:10px;box-shadow:0 4px 22px #19342330;z-index:15;font-size:.94rem}.toast[hidden]{display:none}#printArea{display:none}
+@media(min-width:1550px){.frame{width:min(1300px,calc(100% - 96px))}.workspace{grid-template-columns:325px minmax(0,1fr)}}
+@media(max-width:1050px){.frame{width:calc(100% - 44px)}.workspace{grid-template-columns:255px minmax(0,1fr);gap:14px}.form-body,.panel-head,.month-bar{padding-left:15px;padding-right:15px}.day-box{padding-left:4px;padding-right:4px}.pair-tag{padding-left:4px;gap:0 2px}.clip-board{right:99px}.back-note{right:46px}.duo-ticket{right:32px}.hero-copy{padding-left:27px}.board-tools{gap:6px}}
+@media(max-width:785px){.frame{width:calc(100% - 32px)}.workspace{grid-template-columns:minmax(0,1fr)}.setup .form-body{display:grid;grid-template-columns:1fr 1fr;gap:13px 17px}.field-block+.field-block{margin:0}.primary.large{margin:0;align-self:end}.setup .form-error,.setup .replace-option{grid-column:1/-1}.setup .form-error,.replace-option{margin:0}.hero-copy{max-width:72%}.hero-art{width:34%}.duo-ticket{right:6px}.back-note{right:15px}.clip-board{right:62px}.day-box{min-height:72px}.form-body textarea{height:81px}.panel-head{min-height:53px;padding-top:10px;padding-bottom:10px}.workspace-nav{margin:16px 0}.top-inner{height:57px}}
+@media(max-width:580px){.frame{width:calc(100% - 24px)}main.frame{padding:13px 0 28px}.top-inner{height:55px}.brand{font-size:1.16rem;gap:7px}.brand-icon{width:29px;height:29px;border-radius:8px}.top-tools{gap:2px}.quiet-btn{font-size:.81rem;padding:7px 5px;gap:4px}.quiet-btn svg{width:16px;height:16px}.top-line{margin:0 4px}.hero{min-height:110px;border-radius:12px}.hero-copy{padding:20px 13px 20px 17px;max-width:77%}.hero h1{font-size:1.85rem}.hero p{font-size:.86rem;max-width:235px;margin-top:5px}.hero-art{width:24%;opacity:.82}.grid-paper{background-size:14px 14px}.back-note{width:64px;height:61px;right:-20px;top:35px;padding:10px 5px 5px;gap:3px}.clip-board{width:80px;height:74px;top:22px;right:2px;padding:11px 7px 5px;transform:rotate(-12deg);border-radius:6px}.clip{width:26px;height:7px;left:23px;top:-5px}.paper-title{height:3px;width:25px;margin-bottom:4px}.paper-row{padding:2px 0;gap:3px}.paper-row i{width:8px;height:8px}.paper-row b{width:18px;height:2px}.paper-row u{width:8px;height:8px;font-size:6px}.duo-ticket{width:43px;height:29px;right:-1px;bottom:9px}.figure{transform:scale(.62);width:16px}.figure+.figure{transform:scale(.53);margin-left:0}.art-orbit{display:none}.today-date{display:none}.workspace-nav{margin:12px 0}.job-switch{width:100%;padding:3px}.job-tab{flex:1;font-size:.94rem;padding:8px;min-height:35px}.workspace{gap:11px}.panel{border-radius:12px}.setup .form-body{padding:14px;gap:11px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.setup .field-block:first-child{grid-column:1/-1}.setup .field-block:nth-child(2){grid-column:1/-1}.setup .field-block:nth-child(3){grid-column:1/-1}.date-fields{grid-template-columns:1fr 1fr}.date-field{padding:4px 5px;gap:2px}.date-field input{font-size:.83rem;max-width:100%;width:110px}.date-field>span{font-size:.72rem}.primary.large{grid-column:1/-1;min-height:41px}.form-body textarea{height:60px;min-height:56px}.label-row{margin-bottom:5px}.field-hint{margin-top:3px}.week-buttons{gap:5px}.week-buttons .weekday{min-height:32px}.board-head,.month-bar,.stats summary{padding:10px 12px}h2{font-size:1.06rem}.heading-group{gap:7px}.icon-tile{width:28px;height:28px}.month-controls{gap:8px}.month-controls h3{font-size:1.04rem}.board-foot{padding:9px 12px}.day-box{min-height:63px;padding:3px 2px}.date-num{min-width:18px;height:18px;font-size:.78rem}.pair-tag{font-size:.74rem;line-height:1.24;gap:0;display:block;text-align:left;padding:2px 2px 2px 3px;border-left-width:2px}.pair-tag .sep{display:none}.pair-tag span:not(.sep){display:block}.draft-bar{padding:9px 12px;flex-wrap:wrap}.draft-actions{margin-left:auto}.stats-summary{font-size:.75rem}.list-table td,.list-table th,.stats-table td,.stats-table th{padding:7px 12px}.list-table td{font-size:.88rem}.list-table th{font-size:.8rem}}
+@page{size:A4 landscape;margin:11mm}@media print{body{background:#fff;color:#111;print-color-adjust:exact;-webkit-print-color-adjust:exact}.topbar,main.frame,dialog,.toast{display:none!important}#printArea{display:block}#printArea h1{font-size:23pt;line-height:1.2;margin-bottom:3mm;color:#172b20;letter-spacing:-.05em}#printArea .print-sub{font-size:11pt;color:#394c3e;margin-bottom:4mm}.print-grid{width:100%;table-layout:fixed;border-collapse:collapse}.print-grid th,.print-grid td{border:.3mm solid #9faea3}.print-grid th{background:#edf2eb;font-size:10pt;padding:1mm}.print-grid td{height:21mm;vertical-align:top;padding:1mm 2mm;font-size:10pt}.print-grid b{display:block;font-size:9pt}.print-grid .printed-pair{display:block;font-size:12pt;margin-top:2mm;line-height:1.3;overflow-wrap:anywhere}.print-grid tr{break-inside:avoid}.print-mark{font-size:8pt;color:#71521e;margin-left:1mm}.print-dow{color:#46554b}.print-empty{background:#f6f7f5}}
+
+.adjust-details{background:#fffaf0;border-bottom:1px solid #eadbb8;font-size:.875rem}.adjust-details summary{cursor:pointer;padding:8px 20px;color:#725b2d}.adjust-details>div{max-height:220px;overflow:auto}.adjust-details .stats-table th:first-child,.adjust-details .stats-table td:first-child{width:auto}.adjust-details .stats-table td,.adjust-details .stats-table th{padding:6px 10px;font-size:.84rem}
+.kitchen-setup .form-body{padding-top:15px}.k-roster-hint{margin:0 0 10px}.k-fields{display:grid;gap:8px}.k-input-row{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:7px}.k-input-row label{display:flex;align-items:center;font-size:.9rem;font-weight:700;color:#3e5c4c}.k-input-row textarea{height:46px;min-height:40px;padding:8px 9px;line-height:1.4;font-size:.9rem}.k-check,.k-types label{display:flex;align-items:center;gap:6px;font-size:.875rem;cursor:pointer}.k-check{margin-top:12px}.k-check input,.k-types input{width:15px;height:15px;margin:0;accent-color:var(--dark)}.k-weekend-fields{margin-top:12px;padding:12px 9px;border-radius:8px;background:#f4f6f3}.k-group-title{font-size:.91rem;line-height:1.4}.k-types{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.k-period-fields{display:grid;grid-template-columns:minmax(0,1fr) 69px;gap:8px}.k-period-fields label{display:grid;gap:3px;font-size:.81rem;color:var(--muted)}.k-period-fields input{background:#fcfdfb;border:1px solid #d5dfd6;border-radius:7px;padding:5px 7px;width:100%;min-width:0;color:var(--ink);font-size:.93rem}.k-old-names{margin-top:8px;color:var(--muted);font-size:.86rem}.k-old-names summary{cursor:pointer}.k-old-names p{padding:5px 0;overflow-wrap:anywhere}.k-view-bar{border-bottom:1px solid #e3eae4;flex-wrap:wrap}.k-view-bar h3{font-size:1rem}.k-sheet{padding:18px 20px}.k-sheet+.k-sheet{border-top:1px solid #e2e9e3}.k-sheet-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:3px 12px;margin:0 0 9px}.k-sheet h3{font-size:1.07rem;letter-spacing:-.045em}.k-sheet-head p{font-size:.81rem;color:var(--muted);font-variant-numeric:tabular-nums}.k-scroll{overflow-x:auto;overscroll-behavior-x:contain}.k-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.9rem;text-align:center;line-height:1.38}.k-table col.k-date-col{width:19%}.k-table col.wash-col{width:10%}.k-table th,.k-table td{border:1px solid #cfdcd1;padding:4px 3px;overflow-wrap:anywhere;vertical-align:middle}.k-table thead th{background:#eff5ef;color:#344d3c;font-weight:700}.k-table thead tr+tr th{font-size:.82rem;font-weight:550;background:#f8faf7}.k-table .wash{height:15px;padding:0;background:#fff}.k-table .date-range{font-size:.84rem;font-variant-numeric:tabular-nums;background:#fafbf9;font-weight:600}.k-table .person{font-weight:650;color:#245b3e}.k-table .pending{color:#725820;background:#fdf6e5}.k-table .unassigned{font-size:.76rem;color:#6c7970;font-weight:400}.k-sheet.weekend .k-table thead tr:first-child th{background:#eef1f7;color:#43576b}.k-stat-scroll{overflow-x:auto}.k-stat-scroll .stats-table{min-width:410px}.k-stat-scroll .stats-table td,.k-stat-scroll .stats-table th{padding:7px 9px;font-size:.86rem}.k-stat-scroll .stats-table td:first-child{width:auto}.legacy-link{justify-self:start;margin:3px 0}.legacy-back{margin-bottom:12px}.legacy-mode{grid-template-columns:minmax(0,1fr)}.legacy-mode .setup{display:none}.legacy-mode .stats{display:none}.k-sheet-hint{margin:12px 20px;font-size:.9rem;color:var(--muted)}
+@media(max-width:785px){.kitchen-setup .form-body{display:block}.kitchen-setup .field-block+.field-block{margin-top:15px}.kitchen-setup .primary.large{margin-top:15px}.k-period-fields{grid-template-columns:minmax(0,220px) 76px}.k-sheet{padding:15px}.k-input-row{grid-template-columns:46px minmax(0,1fr)}}
+@media(max-width:580px){.kitchen-setup .form-body{padding:12px 14px}.k-sheet{padding:13px 10px}.k-table{min-width:410px}.k-period-fields{grid-template-columns:minmax(0,1fr) 76px}.k-view-bar .month-controls{gap:4px}.k-view-bar h3{font-size:.85rem}.k-view-bar{gap:4px}.k-input-row textarea{height:38px;min-height:38px}.kitchen-workspace .board-tools .outline-btn{font-size:.8rem;padding:4px 7px}.kitchen-workspace .heading-group{gap:5px}.kitchen-workspace .board-head{flex-wrap:wrap}.k-weekend-fields{padding:6px}.k-view-bar .state-badge{font-size:.72rem}}
+@media print{#printArea .k-print-page{break-after:page}#printArea .k-print-page:last-child{break-after:auto}#printArea .k-sheet{padding:0;margin:0 0 5mm;border:0;break-inside:avoid}#printArea .k-sheet-head{display:block;text-align:center;margin:0 0 1.6mm}#printArea .k-sheet-head h3{font-size:19pt;color:#111;line-height:1.2}#printArea .k-sheet-head p{font-size:10pt;color:#232323;margin-top:.7mm}#printArea .k-table{min-width:0;font-size:12pt;width:100%}#printArea .k-scroll{overflow:visible}#printArea .k-table td,#printArea .k-table th{border:.32mm solid #3c443f;color:#111;background:white}#printArea .k-table thead th{padding:.55mm;font-size:11pt}#printArea .k-table .date-range{font-size:11pt}#printArea .k-table .wash{height:4.4mm}#printArea .k-table .person{font-size:13pt}#printArea .k-table .unassigned{color:#666;font-size:9pt}#printArea .k-print-note{font-size:9pt;text-align:right;margin:0 0 1mm}}
+</style>
+</head>
+<body data-job="dining">
+<header class="topbar">
+  <div class="frame top-inner">
+    <div class="brand"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>당번노트</span></div>
+    <div class="top-tools"><button class="quiet-btn" id="helpBtn"><span data-icon="help"></span><span>사용 안내</span></button><span class="top-line"></span><button class="quiet-btn" id="manageBtn"><span data-icon="archive"></span><span>기록 관리</span></button></div>
+  </div>
+</header>
+<main class="frame">
+  <section class="hero" aria-labelledby="pageTitle">
+    <div class="hero-copy"><h1 id="pageTitle">청소 당번표</h1><p>주방 뒷정리와 분리수거의 담당자와 일정을 한눈에 확인하세요.</p></div>
+    <div class="hero-art" aria-hidden="true"><div class="grid-paper"></div><i class="art-orbit one"></i><i class="art-orbit two"></i><div class="back-note"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="clip-board"><span class="clip"></span><div class="paper-title"></div><div class="paper-row"><i></i><b></b><u>✓</u></div><div class="paper-row"><i></i><b></b><u>✓</u></div><div class="paper-row"><i></i><b></b><u></u></div></div><div class="duo-ticket"><i class="figure"></i><i class="figure"></i></div></div>
+  </section>
+  <div class="workspace-nav">
+    <div class="job-switch" role="group" aria-label="당번 업무 선택"><button id="jobDining" class="job-tab" aria-pressed="true"><span data-icon="utensils"></span>주방 뒷정리</button><button id="jobRecycling" class="job-tab" aria-pressed="false"><span data-icon="recycle"></span>분리수거</button></div>
+    <span class="today-date"><span data-icon="calendarDay"></span><span id="todayText"></span></span>
+  </div>
+  <div class="alert persistent" id="storageAlert" role="alert" hidden></div>
+  <div id="kitchenWorkspace" class="workspace kitchen-workspace">
+    <aside class="panel kitchen-setup" aria-labelledby="kSetupTitle">
+      <div class="panel-head"><div class="heading-group"><span class="icon-tile" data-icon="sliders"></span><h2 id="kSetupTitle">배정 설정</h2></div></div>
+      <form id="kForm" class="form-body" novalidate>
+        <div class="field-block"><div class="label-row"><span class="field-title" id="kRosterTitle">시간대별 가능 회원</span><span class="counter" id="kMemberCount">0명</span></div><p class="field-hint k-roster-hint">이름은 쉼표나 줄바꿈으로 구분하세요. 여러 끼에 참여할 수 있는 회원은 각 칸에 입력하세요.</p><div id="kCommonFields" class="k-fields"></div>
+          <label class="k-check"><input type="checkbox" id="kSeparate">주말 가능 명단을 따로 입력</label><div id="kWeekendFields" class="k-fields k-weekend-fields" hidden></div>
+          <details id="kOldNames" class="k-old-names" hidden><summary>기존 참여자 명단 참고</summary><p id="kNamesText"></p></details>
+        </div>
+        <div class="field-block"><div class="label-row"><span class="field-title">배정 기간</span></div><div class="k-period-fields"><label for="kStart">시작 주<input type="date" id="kStart" required></label><label for="kWeeks">기간 (주)<input type="number" inputmode="numeric" min="1" max="52" step="1" id="kWeeks" required></label></div><p class="field-hint">선택한 주의 월요일을 기준으로 합니다.</p></div>
+        <div class="k-types" role="group" aria-label="배정 구분"><label><input type="checkbox" id="kWeekday">평일 (월~금)</label><label><input type="checkbox" id="kWeekend">주말 (토~일)</label></div>
+        <label id="kReplaceLabel" class="replace-option" hidden><input type="checkbox" id="kReplace">확정된 시간대도 다시 배정</label>
+        <div class="form-error" role="alert" id="kError" hidden></div>
+        <button type="submit" class="primary large"><span data-icon="shuffle"></span>당번표 만들기</button>
+      </form>
+    </aside>
+    <div class="board-column">
+      <section class="panel schedule" aria-labelledby="kBoardTitle"><div class="panel-head board-head"><div class="heading-group"><span class="icon-tile" data-icon="calendar"></span><h2 id="kBoardTitle">주방 뒷정리 당번표</h2></div><div class="board-tools"><button class="outline-btn" type="button" id="kCopy" title="표를 복사해 엑셀에 붙여넣습니다."><span data-icon="copy"></span><span>표 복사</span></button><button class="outline-btn print-control" type="button" id="kPrint"><span data-icon="print"></span><span>인쇄</span></button></div></div>
+        <div id="kDraftBar" class="draft-bar" hidden><div><strong>배정 미리보기</strong><p id="kDraftText"></p></div><div class="draft-actions"><button class="outline-btn" id="kCancel">취소</button><button class="primary" id="kConfirm"><span data-icon="check"></span>배정 확정</button></div></div>
+        <div class="month-bar k-view-bar"><div class="month-controls"><button class="square-btn" id="kPrev" aria-label="이전 기간"><span data-icon="prev"></span></button><h3 id="kPeriodTitle"></h3><button class="square-btn" id="kNext" aria-label="다음 기간"><span data-icon="next"></span></button></div><span id="kBadge" class="state-badge"></span></div>
+        <div id="kSchedule"></div><div class="board-foot" id="kFoot"></div>
+      </section>
+      <details class="panel stats"><summary><div class="heading-group"><span class="icon-tile" data-icon="chart"></span><h2>참여 현황</h2></div><span class="stats-summary" id="kStatsSummary"></span><span class="disclosure" data-icon="chevron"></span></summary><div id="kStats" class="stats-content"></div></details>
+      <button id="legacyShow" class="inline-btn legacy-link" hidden><span data-icon="archive"></span>이전 일별 주방 당번표 보기</button>
+    </div>
+  </div>
+  <button id="legacyBack" class="outline-btn legacy-back" hidden>시간대별 주방 당번표로 돌아가기</button>
+  <div class="workspace" id="dailyWorkspace" hidden>
+    <aside class="panel setup" aria-labelledby="setupTitle">
+      <div class="panel-head"><div class="heading-group"><span class="icon-tile" data-icon="sliders"></span><h2 id="setupTitle">배정 설정</h2></div></div>
+      <form id="setupForm" novalidate><div class="form-body">
+        <div class="field-block"><div class="label-row"><label for="people">참여자 명단</label><span id="memberCount" class="counter">0명</span></div><textarea id="people" rows="3" spellcheck="false" placeholder="예) 가온, 나래, 다온, 마루" aria-describedby="namesHelp"></textarea><div class="field-hint" id="namesHelp">이름은 줄바꿈이나 쉼표로 구분하세요.</div><button type="button" id="copyRoster" class="inline-btn" hidden><span data-icon="copy"></span><span></span></button></div>
+        <div class="field-block"><div class="label-row"><span class="field-title" id="periodLabel">배정 기간</span><button type="button" id="wholeMonth" class="text-btn" title="당번표에 표시된 달의 1일부터 말일까지 선택합니다.">표시한 달 전체</button></div><div class="date-fields" role="group" aria-labelledby="periodLabel"><label class="date-field" for="startDate"><span>시작</span><input id="startDate" type="date" required></label><label class="date-field" for="endDate"><span>종료</span><input id="endDate" type="date" required></label></div></div>
+        <div class="field-block"><div class="label-row"><span class="field-title" id="weekLabel">배정 요일</span><button class="text-btn" type="button" id="weekPreset">평일만</button></div><div class="week-buttons" id="weekButtons" role="group" aria-labelledby="weekLabel"></div></div>
+        <label class="replace-option" id="replaceLabel" hidden><input type="checkbox" id="replace">확정된 날짜도 다시 배정</label>
+        <div class="form-error" role="alert" id="formError" hidden></div>
+        <button type="submit" class="primary large" id="generate"><span data-icon="shuffle"></span>당번표 만들기</button>
+      </div></form>
+    </aside>
+    <div class="board-column">
+    <section class="panel schedule" aria-labelledby="boardTitle">
+      <div class="panel-head board-head"><div class="heading-group"><span class="icon-tile" data-icon="calendar"></span><h2 id="boardTitle">월간 당번표</h2></div><div class="board-tools"><div class="view-switch" role="group" aria-label="당번표 보기 방식"><button id="calendarView" aria-label="달력 보기" title="달력 보기"><span data-icon="grid"></span></button><button id="listView" aria-label="목록 보기" title="목록 보기"><span data-icon="list"></span></button></div><button class="outline-btn print-control" id="printBtn"><span data-icon="print"></span><span>인쇄</span></button></div></div>
+      <div id="draftBar" class="draft-bar" hidden><div><strong>배정 미리보기</strong><p id="draftText"></p></div><div class="draft-actions"><button class="outline-btn" id="cancelDraft">취소</button><button class="primary" id="confirmDraft"><span data-icon="check"></span>배정 확정</button></div></div>
+      <details id="adjustDetails" class="adjust-details" hidden><summary>이후 확정 당번 변경 내역</summary><div id="adjustRows"></div></details>
+      <div class="month-bar"><div class="month-controls"><button id="prevMonth" class="square-btn" aria-label="이전 달"><span data-icon="prev"></span></button><h3 id="viewMonth"></h3><button id="nextMonth" class="square-btn" aria-label="다음 달"><span data-icon="next"></span></button></div><span id="boardBadge" class="state-badge"></span></div>
+      <div id="scheduleView"></div><div class="board-foot" id="boardFoot"></div>
+    </section>
+    <details class="panel stats" id="stats"><summary><div class="heading-group"><span class="icon-tile" data-icon="chart"></span><h2>참여 현황</h2></div><span class="stats-summary" id="statsSummary"></span><span class="disclosure" data-icon="chevron"></span></summary><div id="statsContent" class="stats-content"></div></details>
+    </div>
+  </div>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle"></h2><button class="square-btn" id="closeDialog" aria-label="닫기"><span data-icon="close"></span></button></div><div class="dialog-body" id="dialogBody"></div></dialog>
+<input type="file" accept="application/json,.json" id="backupFile" hidden>
+<div class="toast" id="toast" role="status" hidden></div><div id="printArea" aria-hidden="true"></div>
+<script>const Rotation = (() => {
+  function shuffled(values, random) {
+    const result = [...values];
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  }
+
+  function randomSeed() {
+    const bits = new Uint32Array(1);
+    if (globalThis.crypto?.getRandomValues) return globalThis.crypto.getRandomValues(bits)[0];
+    return Math.floor(Math.random() * 4294967296);
+  }
+
+  function seeded(seed) {
+    let state = seed >>> 0;
+    return () => {
+      state = (state + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(state ^ (state >>> 15), state | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const pairKey = (a, b) => JSON.stringify(a < b ? [a, b] : [b, a]);
+  const samePair = (a, b) => !!a && !!b && pairKey(...a) === pairKey(...b);
+  const cycleLength = n => n * (n - 1) / 2;
+
+  // Even rosters use perfect matchings. Odd rosters use Walecki's edge-disjoint
+  // Hamiltonian cycles. Each cycle splits into a matching, a pivot, and a matching.
+  // Each phase is disjoint, so its pairs can be drawn in any order.
+  class Cycle {
+    constructor(members, seed) {
+      this.size = members.length;
+      this.half = Math.floor(this.size / 2);
+      this.odd = this.size % 2 === 1;
+      this.blockSize = this.odd ? this.size : this.half;
+      const random = seeded(seed);
+      this.labels = shuffled(members, random);
+      this.blocks = shuffled(Array.from({length: this.odd ? this.half : this.size - 1}, (_, i) => i), random);
+      this.seed = seed;
+      this.blockIndex = -1;
+    }
+
+    makeBlock(index) {
+      const n = this.size, k = this.half, m = n - 1;
+      const r = this.blocks[index];
+      const at = delta => this.labels[(r + delta + m) % m];
+      const anchor = this.labels[m];
+      if (!this.odd) {
+        const pairs = [[anchor, at(0)]];
+        for (let j = 1; j < k; j++) pairs.push([at(j), at(-j)]);
+        return pairs;
+      }
+      const ring = [anchor, at(0)];
+      for (let j = 1; j < k; j++) ring.push(at(-j), at(j));
+      ring.push(at(-k));
+      const random = seeded((this.seed ^ Math.imul(index + 1, 0x9e3779b1)) >>> 0);
+      if (random() < 0.5) ring.reverse();
+      const start = Math.floor(random() * n);
+      return Array.from({length:n}, (_, j) => [ring[(start + 2*j) % n], ring[(start + 2*j + 1) % n]]);
+    }
+
+    phase(position) {
+      const block = Math.floor(position / this.blockSize);
+      if (this.blockIndex !== block) {
+        this.pairs = this.makeBlock(block);
+        this.blockIndex = block;
+      }
+      const offset = position % this.blockSize;
+      let first = 0, end = this.blockSize;
+      if (this.odd) {
+        if (offset < this.half) end = this.half;
+        else if (offset === this.half) { first = this.half; end = first + 1; }
+        else first = this.half + 1;
+      }
+      return {start: block*this.blockSize+first, pairs: this.pairs.slice(first,end)};
+    }
+
+    firstMeetings() {
+      const pairs = this.phase(0).pairs;
+      return this.odd ? [...pairs, ...this.phase(this.half).pairs] : pairs;
+    }
+  }
+
+  function precedes(a,b) {
+    for (let i = 0; i < a.length; i++) { if (a[i] !== b[i]) return a[i] < b[i]; }
+    return false;
+  }
+
+  class Planner {
+    constructor(groups, previous = [], random = Math.random, nextSeed = randomSeed) {
+      this.groups = groups;
+      this.rows = [];
+      this.lastPartner = new Map();
+      this.counts = new Map();
+      this.pairCounts = new Map();
+      this.random = random;
+      this.nextSeed = nextSeed;
+      this.cycle = null;
+      for (const row of previous) this.remember(row);
+    }
+
+    remember(row) {
+      const [a,b] = row.pair;
+      this.lastPartner.set(a,b); this.lastPartner.set(b,a);
+      this.counts.set(a,(this.counts.get(a) || 0)+1);
+      this.counts.set(b,(this.counts.get(b) || 0)+1);
+      const key = pairKey(a,b);
+      this.pairCounts.set(key,(this.pairCounts.get(key) || 0)+1);
+      this.rows.push(row);
+    }
+
+    chooseCycle(members, previousSeed, rosterChanged) {
+      if (members.length === 2 || !this.rows.length) return new Cycle(members,this.nextSeed());
+      let best, bestScore;
+      // Reusing the previous complete cycle is a guaranteed compatible fallback
+      // for an unchanged roster. Normally a fresh draw succeeds in a few tries.
+      for (let attempt=0; attempt<65; attempt++) {
+        const seed = attempt === 64 && previousSeed != null ? previousSeed : this.nextSeed();
+        const cycle = new Cycle(members,seed), seen = new Set();
+        let immediate = 0, priorPairs = 0, priorTurns = 0;
+        for (const [a,b] of cycle.firstMeetings()) {
+          if (!seen.has(a) && this.lastPartner.get(a) === b) immediate++;
+          if (!seen.has(b) && this.lastPartner.get(b) === a) immediate++;
+          seen.add(a); seen.add(b);
+          priorPairs += this.pairCounts.get(pairKey(a,b)) || 0;
+          priorTurns += (this.counts.get(a) || 0) + (this.counts.get(b) || 0);
+        }
+        const score = [immediate,priorPairs,priorTurns];
+        if (!best || precedes(score,bestScore)) { best = cycle; bestScore = score; }
+        if (bestScore[0] === 0 && (!rosterChanged || attempt >= 11)) break;
+      }
+      return best;
+    }
+
+    next(date, group, preferredPair = null) {
+      const members = this.groups[group], last = this.rows.at(-1);
+      const continuing = last && last.g === group && last.i + 1 < cycleLength(members.length);
+      const i = continuing ? last.i+1 : 0;
+      if (!continuing) {
+        this.cycle = this.chooseCycle(members, last?.g === group ? last.s : null, !!last && last.g !== group);
+      } else if (!this.cycle || this.cycle.seed !== last.s || this.activeGroup !== group) {
+        this.cycle = new Cycle(members,last.s);
+      }
+      this.activeGroup = group;
+      const phase = this.cycle.phase(i);
+      const consumed = i - phase.start;
+      const used = new Set();
+      for (let j = this.rows.length-consumed; j < this.rows.length; j++) used.add(pairKey(...this.rows[j].pair));
+      let pair, score;
+      for (const candidate of phase.pairs) {
+        const [a,b] = candidate, key = pairKey(a,b);
+        if (used.has(key)) continue;
+        const priority = [Number(this.lastPartner.get(a) === b) + Number(this.lastPartner.get(b) === a),
+          Number(!!preferredPair && !samePair(preferredPair,candidate)), this.pairCounts.get(key) || 0,
+          (this.counts.get(a) || 0) + (this.counts.get(b) || 0),
+          last ? Number(last.pair.includes(a)) + Number(last.pair.includes(b)) : 0, this.random()];
+        if (!pair || precedes(priority,score)) { pair = candidate; score = priority; }
+      }
+      if (!pair) throw new Error('배정 기록에서 현재 순환을 확인할 수 없습니다.');
+      const row = {date,pair:[...pair].sort(),g:group,s:this.cycle.seed,i};
+      this.remember(row);
+      return row;
+    }
+  }
+
+  function plan(record, members, dates, replace, random = Math.random, nextSeed = randomSeed) {
+    const oldByDate = new Map(record.rows.map(row => [row.date,row]));
+    const targets = new Set(dates.filter(date => replace || !oldByDate.has(date)));
+    if (!targets.size) throw new Error('선택한 날짜는 모두 확정되었습니다. 다시 추첨하려면 아래의 ‘확정된 날짜도 다시 배정’을 선택하세요.');
+    const cut = [...targets].sort()[0];
+    const groups = [...record.groups], sorted = [...members].sort();
+    let index = groups.findIndex(group => group.length === sorted.length && group.every((name,i) => name === sorted[i]));
+    if (index < 0) { index = groups.length; groups.push(sorted); }
+    const prefix = record.rows.filter(row => row.date < cut);
+    const planner = new Planner(groups,prefix,random,nextSeed);
+    const timeline = [...new Set([...record.rows.filter(row => row.date >= cut).map(row => row.date),...targets])].sort();
+    const touched = new Set(), added = new Set(), adjusted = new Set();
+    for (const date of timeline) {
+      const old = oldByDate.get(date), requested = targets.has(date);
+      const row = planner.next(date,requested ? index : old.g,requested ? null : old.pair);
+      if (!old) added.add(date);
+      if (requested || !samePair(row.pair,old?.pair)) touched.add(date);
+      if (!requested && !samePair(row.pair,old?.pair)) adjusted.add(date);
+    }
+    return {cut,groups,rows:planner.rows,touched,added,adjusted,targets,base:record.rev};
+  }
+
+  return {Cycle,Planner,plan,pairKey,samePair,cycleLength,seeded};
+})();
+</script><script>const Kitchen = (() => {
+  const meals = ['morning','lunch','evening'];
+  const titles = {morning:'아침',lunch:'점심',evening:'저녁',weekday:'평일',weekend:'주말'};
+  const types = ['weekday','weekend'];
+  const dateOf = date => new Date(date+'T12:00:00Z');
+  const offset = (date,n) => {const d=dateOf(date);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
+  const monday = date => offset(date,-((dateOf(date).getUTCDay()+6)%7));
+  const kind = start => dateOf(start).getUTCDay()===6?'weekend':'weekday';
+  const endOf = start => offset(start,kind(start)==='weekend'?1:4);
+  const key = entry => entry.start+'/'+entry.meal;
+  const order = (a,b) => a.start.localeCompare(b.start) || meals.indexOf(a.meal)-meals.indexOf(b.meal);
+  const blankPool = () => ({morning:'',lunch:'',evening:''});
+  function defaults(today){
+    const current=monday(today);
+    return {start:current===today?today:offset(current,7),weeks:4,weekday:true,weekend:true,separate:false,common:blankPool(),weekendPool:blankPool()};
+  }
+  function validDate(s){return typeof s==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && s.slice(0,4)>='1000' && Number.isFinite(+dateOf(s)) && offset(s,0)===s;}
+  function validSettings(s){
+    return !!s && typeof s.start==='string' && (typeof s.weeks==='number'||typeof s.weeks==='string') &&
+      ['weekday','weekend','separate'].every(k=>typeof s[k]==='boolean') &&
+      [s.common,s.weekendPool].every(pool=>pool && meals.every(m=>typeof pool[m]==='string'));
+  }
+  function periods(settings){
+    if(!validDate(settings.start))throw new Error('시작 주의 날짜를 선택해 주세요.');
+    const weeks=Number(settings.weeks);
+    if(!Number.isInteger(weeks)||weeks<1||weeks>52)throw new Error('배정 기간은 1주부터 52주까지 선택할 수 있습니다.');
+    if(!settings.weekday && !settings.weekend)throw new Error('평일과 주말 중 하나 이상을 선택해 주세요.');
+    const first=monday(settings.start),final=offset(first,weeks*7-1);
+    if(!validDate(first)||!validDate(final))throw new Error('표시 가능한 연도 안에서 기간을 선택해 주세요.');
+    const result=[];
+    for(let w=0;w<weeks;w++){
+      const base=offset(first,w*7);
+      if(settings.weekday)result.push({start:base,type:'weekday',week:w});
+      if(settings.weekend)result.push({start:offset(base,5),type:'weekend',week:w});
+    }
+    return result;
+  }
+  function poolsFor(settings,parse){
+    const parsePool = (data,type,enabled) => Object.fromEntries(meals.map(meal=>{
+      const names=parse(data[meal]);
+      if(enabled && new Set(names).size!==names.length)throw new Error(`${titles[type]} ${titles[meal]} 명단에 같은 이름이 두 번 있습니다. 동명이인은 이름 뒤에 (가), (나)를 붙여 주세요.`);
+      return [meal,[...new Set(names)]];
+    }));
+    const common=parsePool(settings.common,'weekday',settings.weekday || (settings.weekend && !settings.separate));
+    return {weekday:common,weekend:settings.separate?parsePool(settings.weekendPool,'weekend',settings.weekend):common};
+  }
+  function cmp(a,b){for(let i=0;i<a.length;i++){if(a[i]!==b[i])return a[i]-b[i];}return 0;}
+  const increment=(map,k)=>map.set(k,(map.get(k)||0)+1);
+  const countKey=(name,slot)=>JSON.stringify([name,slot]);
+  function counts(){return {total:new Map(),type:new Map(),slot:new Map()};}
+  function remember(c,e){increment(c.total,e.name);increment(c.type,countKey(e.name,kind(e.start)));increment(c.slot,countKey(e.name,e.meal));}
+
+  // At most three seats per period. The mask records which meal slots are filled.
+  // Considering all subsets per member finds the fewest possible double duties,
+  // even when a flexible member is the only candidate for a later meal.
+  function assign(start,slots,pools,fixed,c,last,random){
+    const size=1<<slots.length, table=Array(size).fill(null), type=kind(start);
+    const existing=new Map();for(const e of fixed)increment(existing,e.name);
+    const eligible=new Map();
+    slots.forEach((slot,i)=>pools[slot].forEach(name=>eligible.set(name,(eligible.get(name)||0)|(1<<i))));
+    table[0]={cost:[0,0,0,0,0],ways:1,picks:[]};
+    for(const [name,mask] of eligible){
+      const old=table.slice();const base=c.total.get(name)||0,typeCount=c.type.get(countKey(name,type))||0,used=existing.get(name)||0;
+      for(let subset=mask;subset;subset=(subset-1)&mask){
+        const chosen=slots.filter((_,i)=>subset&(1<<i)),n=chosen.length;
+        const delta=[Math.max(0,used+n-1)-Math.max(0,used-1),n*(2*base+n),
+          chosen.filter(m=>last.get(m)===name).length,n*(2*typeCount+n),
+          chosen.reduce((sum,m)=>sum+(c.slot.get(countKey(name,m))||0),0)];
+        for(let filled=0;filled<size;filled++){
+          const prev=old[filled];if(!prev || (filled&subset))continue;
+          const dest=filled|subset, score=prev.cost.map((x,i)=>x+delta[i]);
+          const current=table[dest],comparison=current?cmp(score,current.cost):-1;
+          if(comparison>0)continue;
+          const ways=prev.ways+(comparison===0?current.ways:0);
+          const take=comparison<0 || random()<prev.ways/ways;
+          if(take){const picks=[...prev.picks];slots.forEach((_,i)=>{if(subset&(1<<i))picks[i]=name;});table[dest]={cost:score,ways,picks};}
+          else table[dest]={...current,ways};
+        }
+      }
+    }
+    const best=table[size-1];if(!best)throw new Error('가능한 회원이 없는 시간대를 확인해 주세요.');
+    return slots.map((meal,i)=>({start,meal,name:best.picks[i]}));
+  }
+  function plan(record,settings,parse,replace=false,random=Math.random){
+    const spans=periods(settings), pools=poolsFor(settings,parse), old=record.blocks||[];
+    const oldMap=new Map(old.map(e=>[key(e),e])),targets=new Set(), requested=new Map();
+    let available=0, empty=0;
+    for(const {start,type} of spans){const slots=[];for(const meal of meals){
+      const id=key({start,meal});
+      if(!pools[type][meal].length){if(!oldMap.has(id))empty++;continue;}
+      available++;if(replace||!oldMap.has(id)){targets.add(id);slots.push(meal);}
+    }if(slots.length)requested.set(start,slots);}
+    if(!available)throw new Error('배정할 시간대에 가능한 회원 이름을 한 명 이상 입력해 주세요.');
+    if(!targets.size)throw new Error('선택한 시간대는 이미 확정되었습니다. 다시 추첨하려면 ‘확정된 시간대도 다시 배정’을 선택하세요.');
+    const c=counts(), fixedByStart=new Map(), last=new Map();
+    for(const e of old){if(targets.has(key(e)))continue;remember(c,e);if(!fixedByStart.has(e.start))fixedByStart.set(e.start,[]);fixedByStart.get(e.start).push(e);}
+    const timeline=[...new Set([...fixedByStart.keys(),...requested.keys()])].sort();
+    const blocks=[];let repeated=0,added=0;
+    for(const start of timeline){const fixed=fixedByStart.get(start)||[],slots=requested.get(start)||[];
+      const newEntries=slots.length?assign(start,slots,pools[kind(start)],fixed,c,last,random):[];
+      for(const e of newEntries){remember(c,e);if(!oldMap.has(key(e)))added++;}
+      const all=[...fixed,...newEntries].sort(order);if(slots.length && new Set(all.map(e=>e.name)).size<all.length)repeated++;
+      for(const e of all)last.set(e.meal,e.name);
+      blocks.push(...all);
+    }
+    return {base:record.rev,blocks,targets,added,empty,repeated};
+  }
+  function validEntries(entries){
+    if(!Array.isArray(entries))return false;const seen=new Set();
+    for(const e of entries){if(!e || !validDate(e.start)||![1,6].includes(dateOf(e.start).getUTCDay())||!meals.includes(e.meal)||typeof e.name!=='string'||!e.name.trim()||seen.has(key(e)))return false;seen.add(key(e));}
+    return true;
+  }
+  return {meals,titles,types,offset,monday,kind,endOf,key,order,defaults,validSettings,validEntries,periods,poolsFor,plan};
+})();
+</script><script>function createKitchenView({$,parse,escapeHtml,icon,today,getRecord,getForm,saveForm,saveDraft,say,showLegacy,showDialog}) {
+  const K=Kitchen;
+  let draft=null, replace=false, saving=false;
+  const settings=()=>getForm().kitchen;
+  const short=d=>`${Number(d.slice(5,7))}/${Number(d.slice(8,10))}`;
+  const yearShort=d=>`${d.slice(0,4)}. ${Number(d.slice(5,7))}. ${Number(d.slice(8,10))}.`;
+  const range=(a,b)=>`${short(a)} ~ ${short(b)}`;
+  const periodCaption=(a,b)=>`${yearShort(a)} ~ ${a.slice(0,4)===b.slice(0,4)?Number(b.slice(5,7))+'. '+Number(b.slice(8,10))+'.':yearShort(b)}`;
+  const uniqueNames=()=>[...new Set([...(settings().weekday || !settings().separate ? Object.values(settings().common):[]),...(settings().weekend && settings().separate?Object.values(settings().weekendPool):[])].flatMap(parse))];
+  const byId=rows=>new Map(rows.map(e=>[K.key(e),e]));
+  function setError(msg){$('kError').textContent=msg;$('kError').hidden=!msg;}
+  function invalidate(){draft=null;replace=false;setError('');}
+  function change(patch,load=false){invalidate();Object.assign(settings(),patch);saveForm();render(load);}
+  function addFields(key,container){
+    const node=$(container);
+    if(key==='weekendPool'){const head=document.createElement('h3');head.className='k-group-title';head.textContent='주말 가능 회원';node.append(head);}
+    for(const meal of K.meals){
+      const id=`k-${key}-${meal}`,row=document.createElement('div');row.className='k-input-row';
+      row.innerHTML=`<label for="${id}">${K.titles[meal]}</label><textarea rows="1" spellcheck="false" id="${id}" aria-label="${key==='weekendPool'?'주말 ':''}${K.titles[meal]} 가능 회원" placeholder="가능한 회원 이름"></textarea>`;
+      node.append(row);const input=$(id);input.oninput=()=>change({[key]:{...settings()[key],[meal]:input.value}});
+    }
+  }
+  addFields('common','kCommonFields');addFields('weekendPool','kWeekendFields');
+  function visiblePeriods(){try{return K.periods(settings());}catch{return [];}}
+  function displayData(){
+    const spans=visiblePeriods(),record=getRecord();let rows=draft?.blocks||record.blocks||[];
+    const demo=!draft&&!rows.length&&!record.rows.length&&!uniqueNames().length;
+    if(demo && spans.length){
+      const pool={morning:'가온, 나래, 다온',lunch:'마루, 나래, 보람',evening:'하람, 가온, 이든'};
+      const random=Rotation.seeded(Number(spans[0].start.replaceAll('-','')));
+      rows=K.plan({blocks:[],rev:''},{...settings(),common:pool,separate:false},parse,false,random).blocks;
+    }
+    const entries=byId(rows),shown=spans.flatMap(p=>K.meals.map(meal=>entries.get(K.key({start:p.start,meal}))).filter(Boolean));
+    return {spans,entries,shown,demo};
+  }
+  function sheet(type,spans,entries,print=false){
+    if(!spans.length)return '';
+    const heading=K.meals.map(m=>`<th scope="colgroup" colspan="2">${K.titles[m]}</th>`).join('');
+    const headers=K.meals.map(()=>'<th scope="col">설거지</th><th scope="col">뒷정리</th>').join('');
+    const rows=spans.map(({start})=>{
+      const cells=K.meals.map(meal=>{const id=K.key({start,meal}),entry=entries.get(id),pending=draft?.targets.has(id);
+        const name=entry?escapeHtml(entry.name):(print?'':'미배정');
+        return `<td class="wash"></td><td rowspan="2" class="person${pending?' pending':''}${entry?'':' unassigned'}">${name}</td>`;
+      }).join('');
+      return `<tr><th class="date-range" scope="row" rowspan="2">${range(start,K.endOf(start))}</th>${cells}</tr><tr><td class="wash"></td><td class="wash"></td><td class="wash"></td></tr>`;
+    }).join('');
+    return `<section class="k-sheet ${type}"><div class="k-sheet-head"><h3>${K.titles[type]} 설거지 및 뒷정리</h3><p>${periodCaption(spans[0].start,K.endOf(spans.at(-1).start))}</p></div><div class="k-scroll" tabindex="0" aria-label="${K.titles[type]} 당번표"><table class="k-table"><colgroup><col class="k-date-col">${K.meals.map(()=>'<col class="wash-col"><col>').join('')}</colgroup><thead><tr><th rowspan="2" scope="col">기간</th>${heading}</tr><tr>${headers}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
+  }
+  function renderStats(){
+    const rows=getRecord().blocks||[], people=[...new Set([...uniqueNames(),...rows.map(r=>r.name)])].sort((a,b)=>a.localeCompare(b,'ko'));
+    $('kStatsSummary').textContent=rows.length?`주방 배정 ${rows.length}회`:'확정 기록 기준';
+    if(!people.length){$('kStats').innerHTML='<p class="empty">시간대별 명단을 입력하면 개인별 배정 횟수가 표시됩니다.</p>';return;}
+    const stats=new Map(people.map(n=>[n,{morning:0,lunch:0,evening:0,weekday:0,weekend:0,total:0}]));
+    for(const r of rows){const item=stats.get(r.name);item[r.meal]++;item[K.kind(r.start)]++;item.total++;}
+    const columns=['morning','lunch','evening','weekday','weekend','total'];
+    $('kStats').innerHTML='<p class="stats-note">평일 또는 주말에 한 끼를 맡으면 1회로 집계합니다.</p><div class="k-stat-scroll"><table class="stats-table"><thead><tr><th>회원</th>'+columns.map(k=>'<th>'+(K.titles[k]||'합계')+'</th>').join('')+'</tr></thead><tbody>'+people.map(n=>`<tr><td>${escapeHtml(n)}</td>${columns.map(k=>`<td>${stats.get(n)[k]}</td>`).join('')}</tr>`).join('')+'</tbody></table></div>';
+  }
+  function render(load=false){
+    const s=settings(),record=getRecord();
+    if(load){for(const group of ['common','weekendPool'])for(const m of K.meals)$(`k-${group}-${m}`).value=s[group][m];$('kStart').value=s.start;$('kWeeks').value=s.weeks;}
+    $('kSeparate').checked=s.separate;$('kWeekday').checked=s.weekday;$('kWeekend').checked=s.weekend;$('kWeekendFields').hidden=!s.separate;
+    $('kRosterTitle').textContent=s.separate?'평일 가능 회원':'시간대별 가능 회원';$('kMemberCount').textContent=uniqueNames().length+'명';
+    $('kOldNames').hidden=!getForm().text.trim();$('kNamesText').textContent=parse(getForm().text).join(', ');$('legacyShow').hidden=!record.rows.length;
+    const {spans,entries,shown,demo}=displayData();const visibleStarts=new Set(spans.map(p=>p.start));
+    const overlap=(record.blocks||[]).some(e=>visibleStarts.has(e.start));$('kReplaceLabel').hidden=!overlap;$('kReplace').checked=replace && overlap;
+    $('kPeriodTitle').textContent=spans.length?periodCaption(spans[0].start,K.endOf(spans.at(-1).start)):'배정 기간 선택';
+    const badge=$('kBadge');badge.textContent=draft?'미리보기':demo?'예시 당번표':shown.length?'확정 당번표':'미배정';badge.className='state-badge '+(draft?'preview':demo?'demo':shown.length?'saved':'');
+    $('kDraftBar').hidden=!draft;
+    if(draft){const pieces=[`총 ${draft.targets.size}개 시간대`];if(draft.empty)pieces.push(`가능 명단이 비어 있는 ${draft.empty}개 시간대는 미배정`);if(draft.repeated)pieces.push(`같은 구간에 여러 끼를 맡는 경우 ${draft.repeated}곳`);$('kDraftText').textContent=pieces.join(' · ');}
+    $('kPrint').disabled=demo||!shown.length;$('kCopy').disabled=$('kPrint').disabled;
+    $('kSchedule').innerHTML=spans.length?K.types.map(type=>sheet(type,spans.filter(p=>p.type===type),entries)).join(''):'<p class="k-sheet-hint">시작 주, 기간, 평일·주말 선택을 확인해 주세요.</p>';
+    const foot=demo?'가상 이름으로 만든 예시입니다. 시간대별 가능 명단을 입력해 주세요.':draft?'뒷정리 담당자를 확인한 뒤 배정을 확정하세요.':'뒷정리는 시간대별 한 명이 해당 구간을 맡습니다. 설거지 칸은 수기로 작성할 수 있습니다.';
+    $('kFoot').innerHTML=icon(demo||draft?'info':'calendarDay')+'<span>'+foot+'</span>';renderStats();
+  }
+  function draw(event){event.preventDefault();setError('');try{
+    draft=K.plan(getRecord(),settings(),parse,replace);render();say('주방 당번표를 만들었습니다. 배정을 확정해 주세요.');
+    if(matchMedia('(max-width:785px)').matches)$('kDraftBar').scrollIntoView({behavior:'smooth',block:'center'});
+  }catch(e){setError(e.message);}}
+  function move(direction){const spans=visiblePeriods();if(!spans.length){setError('배정 기간을 먼저 선택해 주세요.');return;}
+    const start=K.offset(K.monday(settings().start),direction*7*Number(settings().weeks));
+    if(!K.validSettings({...settings(),start}) || !/^\d{4}-/.test(start))return;
+    change({start},true);
+  }
+  function print(){const {spans,entries,demo,shown}=displayData();const area=$('printArea');
+    if(demo||!shown.length){area.innerHTML='<h1>주방 뒷정리 당번표</h1><p>명단으로 당번표를 만든 뒤 인쇄하세요.</p>';return;}
+    const pages=[];for(let w=0;w<Number(settings().weeks);w+=4){const group=spans.filter(p=>p.week>=w&&p.week<w+4);pages.push('<div class="k-print-page">'+(draft?'<p class="k-print-note">배정 미리보기</p>':'')+K.types.map(type=>sheet(type,group.filter(p=>p.type===type),entries,true)).join('')+'</div>');}area.innerHTML=pages.join('');
+  }
+  function clipboardData(){const {spans,entries}=displayData();const out=[],tables=[];
+    const safe=n=>/^[=+@\-]/.test(n)?"'"+n:n;
+    for(const type of K.types){const part=spans.filter(p=>p.type===type);if(!part.length)continue;
+      const title=`${K.titles[type]} 설거지 및 뒷정리`,period=periodCaption(part[0].start,K.endOf(part.at(-1).start));
+      out.push(title,period,['기간','아침','','점심','','저녁',''].join('\t'),['','설거지','뒷정리','설거지','뒷정리','설거지','뒷정리'].join('\t'));
+      let html=`<tr><th colspan="7">${title}</th></tr><tr><td colspan="7">${period}</td></tr><tr><th rowspan="2">기간</th>${K.meals.map(m=>`<th colspan="2">${K.titles[m]}</th>`).join('')}</tr><tr>${'<th>설거지</th><th>뒷정리</th>'.repeat(3)}</tr>`;
+      for(const {start} of part){const dates=range(start,K.endOf(start)),names=K.meals.map(meal=>safe(entries.get(K.key({start,meal}))?.name||''));out.push([dates,...names.flatMap(n=>['',n])].join('\t'));
+        html+=`<tr><td>${dates}</td>${names.map(n=>`<td></td><td>${escapeHtml(n)}</td>`).join('')}</tr>`;}
+      out.push('');tables.push(html);
+    }
+    return {text:out.join('\r\n'),html:'<table border="1">'+tables.join('<tr><td colspan="7"></td></tr>')+'</table>'};
+  }
+  async function copy(){const data=clipboardData();try{
+    if(navigator.clipboard?.write && typeof ClipboardItem!=='undefined'){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([data.html],{type:'text/html'}),'text/plain':new Blob([data.text],{type:'text/plain'})})]);}
+    else if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(data.text);else throw Error();
+    say('당번표를 복사했습니다. 엑셀에서 붙여넣을 수 있습니다.');
+  }catch{showDialog('당번표 복사','<p>아래 표를 복사해 엑셀에 붙여넣으세요.</p><textarea id="kCopyText" rows="9" style="width:100%" readonly aria-label="복사할 당번표"></textarea>');$('kCopyText').value=data.text;$('kCopyText').select();}}
+  $('kForm').onsubmit=draw;$('kStart').oninput=()=>change({start:$('kStart').value});$('kWeeks').oninput=()=>change({weeks:$('kWeeks').value});
+  $('kWeekday').onchange=()=>change({weekday:$('kWeekday').checked});$('kWeekend').onchange=()=>change({weekend:$('kWeekend').checked});$('kSeparate').onchange=()=>change({separate:$('kSeparate').checked},true);
+  $('kReplace').onchange=()=>{draft=null;replace=$('kReplace').checked;setError('');render();};$('kCancel').onclick=()=>{draft=null;render();say('미리보기를 취소했습니다.');};
+  $('kConfirm').onclick=async()=>{if(!draft||saving)return;saving=true;$('kConfirm').disabled=true;try{await saveDraft(draft);invalidate();render();}finally{saving=false;$('kConfirm').disabled=false;}};
+  $('kPrev').onclick=()=>move(-1);$('kNext').onclick=()=>move(1);$('kPrint').onclick=()=>{print();window.print();};$('kCopy').onclick=copy;$('legacyShow').onclick=showLegacy;
+  return {render,invalidate,print};
+}
+</script><script>(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const jobs = {dining:'주방 뒷정리',recycling:'분리수거'};
+  const weekdays = ['일','월','화','수','목','금','토'];
+  const daysLong = weekdays.map(d=>d+'요일');
+  const paths = {
+    utensils:'<path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 21V3c-3 1-5 5-5 10h5"/>',
+    recycle:'<path d="m9 6 2-3a2 2 0 0 1 3.4.1l2.2 3.9M14 7.2l3.9 1 .9-3.8M18.2 11.5l2.4 4.1a2 2 0 0 1-1.8 3h-4.4M16 15.7l-2.8 3 2.8 2.9M10.2 18.6H5.1a2 2 0 0 1-1.7-3.1l2.3-4M2.2 12.1l3.9-1.1 1.2 3.8"/>',
+    help:'<circle cx="12" cy="12" r="8.8"/><path d="M9.5 8.7a2.6 2.6 0 0 1 5 .9c0 2-2.5 2.2-2.5 4M12 16.7h.01"/>',
+    archive:'<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/>',
+    calendar:'<rect x="3" y="5" width="18" height="16" rx="2.4"/><path d="M7 3v4m10-4v4M3 10h18M7.5 14h2m4 0h2m-8 3h2"/>',
+    calendarDay:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M7.5 3.5V7m9-3.5V7M4 10h16m-10.5 4.5 2 2 3.5-4"/>',
+    sliders:'<path d="M4 6h6m4 0h6M4 12h10m4 0h2M4 18h3m4 0h9"/><circle cx="12" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/>',
+    shuffle:'<path d="M3 6h3c4.5 0 7 12 12 12h3M18 15l3 3-3 3M3 18h3c1.8 0 3.5-2 5-5m2-3c1.5-2.5 3.2-4 5-4h3m-3-3 3 3-3 3"/>',
+    grid:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10m6-10v10"/>', list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/>',
+    print:'<path d="M7 9V3h10v6M7 17H4V9h16v8h-3"/><path d="M7 14h10v7H7zM16 11.5h1"/>',
+    prev:'<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',next:'<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>',chevron:'<path d="m6 9 6 6 6-6"/>',
+    chart:'<path d="M4 20h17M6 16v-5m5 5V5m5 11V8"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V4H4v12h4"/>',
+    info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9h.01"/>',check:'<path d="m4.5 12.5 5 5 10-11"/>',
+    save:'<path d="M12 3v11m-4-4 4 4 4-4M4 15v5h16v-5"/>',upload:'<path d="M12 15V4m-4 4 4-4 4 4M4 16v4h16v-4"/>',undo:'<path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12"/>'
+  };
+  const icon = key => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[key] || ''}</svg>`;
+  document.querySelectorAll('[data-icon]').forEach(n => n.innerHTML=icon(n.dataset.icon));
+  const escapeHtml = v => String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const today = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const asDate = s => new Date(s+'T12:00:00Z');
+  const iso = date => date.toISOString().slice(0,10);
+  const formatDate = (s,opts) => new Intl.DateTimeFormat('ko-KR',{timeZone:'UTC',...opts}).format(asDate(s));
+  const validDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && s.slice(0,4)>='1000' && Number.isFinite(+asDate(s)) && iso(asDate(s)) === s;
+  function monthCells(month) {
+    const first = asDate(month+'-01'), year=first.getUTCFullYear(), m=first.getUTCMonth();
+    const offset=first.getUTCDay(), length=new Date(Date.UTC(year,m+1,0)).getUTCDate();
+    return Array.from({length:Math.ceil((offset+length)/7)*7},(_,i)=>{
+      const d=new Date(Date.UTC(year,m,i-offset+1,12));
+      return {date:iso(d),number:d.getUTCDate(),w:d.getUTCDay(),inMonth:d.getUTCMonth()===m};
+    });
+  }
+  function monthEnd(month) {const d=asDate(month+'-01'); d.setUTCMonth(d.getUTCMonth()+1,0); return iso(d);}
+  const monthTitle = m => `${Number(m.slice(0,4))}년 ${Number(m.slice(5))}월`;
+  const blankForm = () => ({text:'',from:today,to:monthEnd(today.slice(0,7)),days:[1,2,3,4,5,6,0]});
+  const blankRecord = () => ({rev:'',groups:[],rows:[],undo:null});
+  const namesFrom = text => text.normalize('NFC').split(/[\n\r,，;；\t、]+/u).map(x=>x.trim().replace(/\s+/gu,' ')).filter(Boolean);
+  function formDates(form) {
+    if (!validDate(form.from) || !validDate(form.to)) throw new Error('시작일과 종료일을 모두 입력해 주세요.');
+    if (form.from > form.to) throw new Error('종료일을 시작일과 같거나 늦게 선택해 주세요.');
+    if (!form.days.length) throw new Error('배정할 요일을 한 개 이상 선택해 주세요.');
+    const first=+asDate(form.from), last=+asDate(form.to);
+    if ((last-first)/86400000>=366) throw new Error('한 번에 최대 366일까지 배정할 수 있습니다. 기간을 나누어 주세요.');
+    const dates=[];
+    for (let t=first;t<=last;t+=86400000) { const d=new Date(t); if (form.days.includes(d.getUTCDay())) dates.push(iso(d)); }
+    if (!dates.length) throw new Error('선택한 기간에 해당 요일이 없습니다. 기간이나 요일을 바꾸어 주세요.');
+    return dates;
+  }
+  const keys = {data:'duty-note.v2.records',form:'duty-note.v2.form.'};
+  function readMigrated(key,fallback){const value=readKey(key,null);return value ?? readKey(key.replace('.v2.','.v1.'),fallback);}
+  function prepareForm(job,form){if(job==='dining' && !form.kitchen)return {...form,kitchen:Kitchen.defaults(today)};return form;}
+  const localOnly = new Set();
+  function storageWarning(txt) { const n=$('storageAlert'); n.textContent=txt; n.hidden=false; }
+  function readKey(key,fallback) {
+    try { const raw=localStorage.getItem(key); return raw === null ? fallback : JSON.parse(raw); }
+    catch { localOnly.add(key); storageWarning('브라우저 저장 기록을 읽을 수 없습니다. 현재 작업은 기록 관리에서 파일로 백업하세요.'); return fallback; }
+  }
+  function writeKey(key,value) {
+    try {localStorage.setItem(key,JSON.stringify(value)); localOnly.delete(key);return true;}
+    catch {localOnly.add(key);storageWarning('이 브라우저에 저장할 수 없습니다. 창을 닫기 전에 기록 관리에서 백업 파일을 내려받으세요.');return false;}
+  }
+  function validForm(f){return f && typeof f.text==='string' && typeof f.from==='string' && typeof f.to==='string' && Array.isArray(f.days) && f.days.every(x=>Number.isInteger(x)&&x>=0&&x<7) && new Set(f.days).size===f.days.length && (f.kitchen===undefined || Kitchen.validSettings(f.kitchen));}
+  function validateRecord(r) {
+    if (!r || !Array.isArray(r.groups) || !Array.isArray(r.rows) || typeof r.rev !== 'string') throw Error();
+    if (r.blocks!==undefined && !Kitchen.validEntries(r.blocks)) throw Error();
+    for (const group of r.groups) {
+      if (!Array.isArray(group) || group.length<2 || group.some((name,i)=>typeof name!=='string'||!name.trim()|| (i>0 && group[i-1]>=name))) throw Error();
+    }
+    let last=null,cycle,phaseStart=-1,used=new Set();
+    for (const row of r.rows) {
+      if (!row || !validDate(row.date) || (last && row.date<=last.date) || !Number.isInteger(row.g) || !r.groups[row.g] || !Array.isArray(row.pair) || row.pair.length!==2 || row.pair[0]===row.pair[1] || !Number.isInteger(row.s) || row.s<0 || row.s>4294967295) throw Error();
+      const n=r.groups[row.g].length;
+      const continuing=last && last.g===row.g && last.i+1<Rotation.cycleLength(n);
+      if (row.i !== (continuing?last.i+1:0) || (continuing && row.s!==last.s)) throw Error();
+      if (!continuing) {cycle=new Rotation.Cycle(r.groups[row.g],row.s);phaseStart=-1;}
+      const phase=cycle.phase(row.i);
+      if (phaseStart!==phase.start) {used=new Set();phaseStart=phase.start;}
+      const key=Rotation.pairKey(...row.pair);
+      if (used.has(key) || !phase.pairs.some(p=>Rotation.samePair(p,row.pair))) throw Error();
+      used.add(key);last=row;
+    }
+    return r;
+  }
+  const emptyRecords = () => ({dining:blankRecord(),recycling:blankRecord()});
+  let records=readMigrated(keys.data,emptyRecords());
+  try {for(const job of Object.keys(jobs))validateRecord(records[job]);}
+  catch {records=emptyRecords();localOnly.add(keys.data);storageWarning('저장된 배정 기록을 확인할 수 없습니다. 기록 관리에서 백업 파일을 불러올 수 있습니다.');}
+  const forms={}, ui={};
+  for (const job of Object.keys(jobs)) {
+    const f=readMigrated(keys.form+job,blankForm()); forms[job]=prepareForm(job,validForm(f)?f:blankForm());
+    ui[job]={month:validDate(forms[job].from)? forms[job].from.slice(0,7):today.slice(0,7),mode:matchMedia('(max-width: 580px)').matches?'list':'calendar',draft:null,replace:false,error:''};
+  }
+  let active='dining',legacyDining=false;
+  const other = () => active==='dining'?'recycling':'dining';
+  function otherNames(){
+    if(other()!=='dining')return forms.recycling.text;
+    const s=forms.dining.kitchen,values=[...Object.values(s.common),...(s.separate?Object.values(s.weekendPool):[])];
+    return [...new Set(values.flatMap(namesFrom))].join(', ') || forms.dining.text;
+  }
+  const newId = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`;
+  $('todayText').textContent=formatDate(today,{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+  for (const i of [1,2,3,4,5,6,0]) {
+    const b=document.createElement('button');b.type='button';b.className='weekday';b.dataset.day=i;b.textContent=weekdays[i];b.setAttribute('aria-label',daysLong[i]);$('weekButtons').append(b);
+  }
+  let toastTimer;
+  function say(message){const n=$('toast'); n.textContent=message;n.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.hidden=true,3800);}
+  function errorMessage(message){ui[active].error=message;$('formError').textContent=message;$('formError').hidden=!message;}
+  function renderForm(loadFields=false) {
+    const f=forms[active], v=ui[active];
+    if(loadFields){$('people').value=f.text;$('startDate').value=f.from;$('endDate').value=f.to;}
+    $('memberCount').textContent=new Set(namesFrom(f.text)).size+'명';
+    $('weekButtons').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(f.days.includes(Number(b.dataset.day)))));
+    const isWeek=f.days.length===5 && [1,2,3,4,5].every(i=>f.days.includes(i));
+    $('weekPreset').textContent=isWeek?'매일':'평일만';
+    const copy=$('copyRoster');copy.hidden=namesFrom(otherNames()).length<2;
+    copy.lastElementChild.textContent=jobs[other()]+' 명단 가져오기';
+    const overlap=records[active].rows.some(r=>r.date>=f.from && r.date<=f.to && f.days.includes(asDate(r.date).getUTCDay()));
+    $('replaceLabel').hidden=!overlap;$('replace').checked=overlap && v.replace;
+    $('formError').textContent=v.error;$('formError').hidden=!v.error;
+  }
+  function editForm(patch) {
+    const f=forms[active],v=ui[active];Object.assign(f,patch);writeKey(keys.form+active,f);
+    const hadDraft=!!v.draft;v.draft=null;v.error='';v.replace=false;renderForm();
+    if(hadDraft) renderBoard();
+    renderStats();
+  }
+  function refreshScreen(){
+    if(!records.dining.rows.length)legacyDining=false;
+    const weekly=active==='dining' && !legacyDining, historic=active==='dining' && legacyDining;
+    $('kitchenWorkspace').hidden=!weekly;$('dailyWorkspace').hidden=weekly;$('legacyBack').hidden=!historic;
+    $('dailyWorkspace').classList.toggle('legacy-mode',historic);
+    $('boardTitle').textContent=historic?'이전 일별 주방 당번표':'월간 당번표';
+    if(weekly){kitchenView.render(true);return;}
+    renderForm(true);renderBoard();renderStats();
+  }
+  function chooseJob(job){
+    active=job;legacyDining=false;document.body.dataset.job=job;
+    $('jobDining').setAttribute('aria-pressed',String(job==='dining'));$('jobRecycling').setAttribute('aria-pressed',String(job==='recycling'));
+    refreshScreen();
+  }
+  const demoCache=new Map();
+  function exampleRows(job,month){
+    const key=job+month;if(demoCache.has(key)) return demoCache.get(key);
+    const names=(job==='dining'?['가온','나래','다온','마루','보람','하람']:['가온','나래','로운','마루','이든','하람']).sort();
+    const rand=Rotation.seeded(Number(month.replace('-',''))+(job==='dining'?37:71));
+    const planner=new Rotation.Planner([names],[],rand,()=>Math.floor(rand()*4294967296));
+    for(const c of monthCells(month)) if(c.inMonth) planner.next(c.date,0);
+    if(demoCache.size>12)demoCache.clear();demoCache.set(key,planner.rows);return planner.rows;
+  }
+  function boardData(){
+    const v=ui[active],saved=records[active];const demo=!v.draft && !saved.rows.length;
+    const rows=demo?exampleRows(active,v.month):(v.draft?.rows || saved.rows);
+    const visible=rows.filter(r=>r.date.slice(0,7)===v.month);
+    return {demo,visible,byDate:new Map(visible.map(row=>[row.date,row])),v};
+  }
+  function statusFor(date,demo,draft){return demo?'예시':draft?.touched.has(date)?'미리보기':'확정';}
+  function pairHtml(pair,isDraft=false){return `<div class="pair-tag${isDraft?' draft':''}" title="${escapeHtml(pair.join(' · '))}"><span>${escapeHtml(pair[0])}</span><span class="sep" aria-hidden="true">·</span><span>${escapeHtml(pair[1])}</span></div>`;}
+  function dayColor(i){return i===0?' sun':i===6?' sat':'';}
+  function renderBoard(){
+    const {v,demo,visible,byDate}=boardData(), draft=v.draft;
+    $('calendarView').setAttribute('aria-pressed',String(v.mode==='calendar'));$('listView').setAttribute('aria-pressed',String(v.mode==='list'));
+    $('viewMonth').textContent=monthTitle(v.month);$('prevMonth').disabled=v.month==='1000-01';$('nextMonth').disabled=v.month==='9999-12';
+    $('printBtn').disabled=demo||!visible.length;$('printBtn').title=demo?'참여자 명단으로 당번표를 만든 후 인쇄할 수 있습니다.':'현재 달의 당번표 인쇄';
+    const badge=$('boardBadge'),previewHere=visible.some(r=>draft?.touched.has(r.date));
+    badge.className='state-badge '+(demo?'demo':previewHere?'preview':visible.length?'saved':'');badge.textContent=demo?'예시 당번표':previewHere?'미리보기':visible.length?'확정 당번표':'미배정';
+    $('draftBar').hidden=!draft;
+    if(draft){const rew=draft.targets.size-draft.added.size;const parts=[];if(draft.added.size)parts.push(`신규 ${draft.added.size}일`);if(rew)parts.push(`재배정 ${rew}일`);if(draft.adjusted.size)parts.push(`이후 확정 당번 ${draft.adjusted.size}일 변경`);if(namesFrom(forms[active].text).length===2)parts.push('두 명이 매회 같은 조로 배정됩니다.');$('draftText').textContent=parts.join(' · ');}
+    $('adjustDetails').hidden=!draft?.adjusted.size;
+    if(draft?.adjusted.size){const oldRows=new Map(records[active].rows.map(r=>[r.date,r]));$('adjustRows').innerHTML='<table class="stats-table"><thead><tr><th>날짜</th><th>기존 당번</th><th>변경 당번</th></tr></thead><tbody>'+draft.rows.filter(r=>draft.adjusted.has(r.date)).map(r=>`<tr><td>${r.date}</td><td>${oldRows.get(r.date).pair.map(escapeHtml).join(' · ')}</td><td>${r.pair.map(escapeHtml).join(' · ')}</td></tr>`).join('')+'</tbody></table>';}else{$('adjustDetails').open=false;$('adjustRows').replaceChildren();}
+    if(v.mode==='calendar'){
+      const heads=weekdays.map((d,i)=>`<div class="dow${dayColor(i)}" aria-hidden="true">${d}</div>`).join('');
+      const days=monthCells(v.month).map(c=>{const row=c.inMonth?byDate.get(c.date):null,isDraft=draft?.touched.has(c.date);return `<div class="day-box${c.inMonth?'':' outside'}"${c.inMonth?'':' aria-hidden="true"'}><time datetime="${c.date}" class="date-num${dayColor(c.w)}${c.date===today?' current':''}"${c.date===today?' aria-current="date"':''} aria-label="${c.date} ${daysLong[c.w]}">${c.number}</time>${row?pairHtml(row.pair,isDraft):''}</div>`;}).join('');
+      $('scheduleView').innerHTML=`<div class="day-grid" aria-label="${monthTitle(v.month)} ${jobs[active]} 당번 달력">${heads}${days}</div>`;
+    }else if(visible.length){
+      $('scheduleView').innerHTML='<table class="list-table"><thead><tr><th scope="col">날짜</th><th scope="col">당번 2인</th><th scope="col">상태</th></tr></thead><tbody>'+visible.map(r=>{
+        const d=asDate(r.date),s=statusFor(r.date,demo,draft);return `<tr><td class="list-date${dayColor(d.getUTCDay())}">${d.getUTCMonth()+1}월 ${d.getUTCDate()}일 (${weekdays[d.getUTCDay()]})</td><td class="list-pair${s==='미리보기'?' draft':''}">${r.pair.map(escapeHtml).join(' · ')}</td><td class="list-status">${s}</td></tr>`;}).join('')+'</tbody></table>';
+    }else $('scheduleView').innerHTML='<div class="empty">이 달에 배정된 당번이 없습니다.</div>';
+    const foot=demo?'가상 이름으로 만든 예시입니다. 참여자 명단을 입력해 당번표를 만드세요.':draft?'미리보기에서 날짜와 짝을 확인한 후 배정을 확정하세요.':visible.length?`이 달의 배정 ${visible.length}일 · 하루 2인 1조`:'배정할 기간과 요일을 선택해 당번표를 만드세요.';
+    $('boardFoot').innerHTML=icon(demo||draft?'info':'calendarDay')+'<span>'+foot+'</span>';
+  }
+  function renderStats(){
+    const members=[...new Set(namesFrom(forms[active].text))], rows=records[active].rows;
+    const counts=new Map(members.map(n=>[n,{n:0,partners:new Set()}]));
+    for(const row of rows){const [a,b]=row.pair;for(const [one,two] of [[a,b],[b,a]]){const x=counts.get(one);if(x){x.n++;x.partners.add(two);}}}
+    const values=[...counts.values()].map(v=>v.n);let min=Infinity,max=0;for(const n of values){min=Math.min(min,n);max=Math.max(max,n);}
+    $('statsSummary').textContent=members.length && rows.length?`개인별 ${min===max?min:min+'~'+max}회`:'확정 기록 기준';
+    if(!members.length){$('statsContent').innerHTML='<div class="empty">참여자 명단을 입력하면 개인별 누적 배정 횟수가 표시됩니다.</div>';return;}
+    $('statsContent').innerHTML='<p class="stats-note">현재 명단에 있는 참여자의 전체 확정 기록입니다.</p><table class="stats-table"><thead><tr><th scope="col">참여자</th><th scope="col">배정 횟수</th><th scope="col">함께한 사람</th></tr></thead><tbody>'+members.map(name=>`<tr><td>${escapeHtml(name)}</td><td>${counts.get(name).n}회</td><td>${counts.get(name).partners.size}명</td></tr>`).join('')+'</tbody></table>';
+  }
+  function turnMonth(step){const v=ui[active],d=asDate(v.month+'-01');d.setUTCMonth(d.getUTCMonth()+step);const m=iso(d).slice(0,7);if(/^\d{4}-\d{2}$/.test(m)){v.month=m;renderBoard();}}
+  function showDialog(title,html){$('dialogTitle').textContent=title;$('dialogBody').innerHTML=html;if(!$('dialog').open)$('dialog').showModal();}
+  function closeDialog(){if($('dialog').open)$('dialog').close();}
+  function planNow(e){
+    e.preventDefault();if(active!=='recycling')return;const f=forms[active],v=ui[active];errorMessage('');
+    const names=namesFrom(f.text),seen=new Set();
+    for(const n of names){if(seen.has(n)){errorMessage(`‘${n}’ 이름이 중복되었습니다. 동명이인은 이름 뒤에 (가), (나)처럼 구분해 주세요.`);$('people').focus();return;}seen.add(n);}
+    if(names.length<2){errorMessage('2인 1조를 만들려면 서로 다른 참여자 이름을 2명 이상 입력해 주세요.');$('people').focus();return;}
+    try{const dates=formDates(f);const draft=Rotation.plan(records[active],names,dates,!$('replaceLabel').hidden && v.replace);v.draft=draft;v.month=draft.cut.slice(0,7);renderBoard();renderStats();say('당번표를 만들었습니다. 짝을 확인한 뒤 배정을 확정하세요.');
+      if(matchMedia('(max-width:785px)').matches)$('draftBar').scrollIntoView({behavior:'smooth',block:'center'});
+    }catch(err){errorMessage(err.message);}
+  }
+  function latestRecords(){if(localOnly.has(keys.data))return records;return readKey(keys.data,records);}
+  async function withLock(fn){if(navigator.locks?.request)return navigator.locks.request('duty-note.records.v2',fn);return fn();}
+  function refreshAfterConflict(){ui[active].draft=null;kitchenView.invalidate();refreshScreen();say('다른 창에서 기록이 변경되었습니다. 최신 기록을 바탕으로 다시 배정해 주세요.');}
+  let busy=false;
+  async function confirmPlan(){
+    const job=active,draft=ui[job].draft;if(!draft||busy)return;busy=true;$('confirmDraft').disabled=true;
+    try{await withLock(()=>{const latest=latestRecords(),old=latest[job];if(old.rev!==draft.base){records=latest;refreshAfterConflict();return;}
+      const undo={cut:draft.cut,tail:old.rows.filter(r=>r.date>=draft.cut),count:draft.targets.size};
+      const next={...latest,[job]:{rev:newId(),rows:draft.rows,groups:draft.groups,undo}};const persisted=writeKey(keys.data,next);records=next;ui[job].draft=null;ui[job].replace=false;
+      renderForm();renderBoard();renderStats();say(persisted?`${jobs[job]} 당번표를 확정했습니다.`:'배정을 확정했습니다. 저장하려면 백업 파일을 내려받으세요.');});}
+    finally{busy=false;$('confirmDraft').disabled=false;}
+  }
+  async function saveKitchenDraft(draft){
+    await withLock(()=>{
+      const latest=latestRecords(),old=latest.dining;
+      if(old.rev!==draft.base){records=latest;refreshAfterConflict();return;}
+      const previous=(old.blocks||[]).filter(e=>draft.targets.has(Kitchen.key(e)));
+      const next={...latest,dining:{...old,rev:newId(),blocks:draft.blocks,kitchenUndo:{keys:[...draft.targets],previous}}};
+      const saved=writeKey(keys.data,next);records=next;say(saved?'주방 뒷정리 당번표를 확정했습니다.':'주방 배정을 확정했습니다. 창을 닫기 전에 백업해 주세요.');
+    });
+  }
+  const kitchenView=createKitchenView({$,parse:namesFrom,escapeHtml,icon,today,getRecord:()=>records.dining,getForm:()=>forms.dining,
+    saveForm:()=>writeKey(keys.form+'dining',forms.dining),saveDraft:saveKitchenDraft,say,showDialog,
+    showLegacy:()=>{legacyDining=true;ui.dining.month=records.dining.rows.at(-1).date.slice(0,7);refreshScreen();}});
+  $('legacyBack').onclick=()=>chooseJob('dining');
+  function help(){showDialog('사용 안내',`<h3>주방 뒷정리</h3><p>아침·점심·저녁에 가능한 회원 이름을 각 칸에 입력합니다. 같은 회원을 여러 시간대에 넣을 수 있습니다. 평일과 주말의 가능한 회원이 다르면 ‘주말 가능 명단을 따로 입력’을 선택하세요.</p><p>아침, 점심, 저녁에 각각 한 명을 뽑습니다. 평일은 월~금, 주말은 토~일에 같은 담당자가 맡습니다. 가능한 회원이 많은 경우 한 사람이 같은 구간에 여러 끼를 맡는 일을 먼저 줄이고, 전체 주방 배정 횟수가 적은 회원을 우선합니다. 조건이 같은 후보 중 무작위로 뽑습니다. 비워 둔 시간대는 새로 배정하지 않습니다.</p><p>시작 주와 기간을 정하고 당번표 만들기, 배정 확정을 차례로 누르세요. 설거지 칸은 수기로 작성할 수 있습니다. ‘표 복사’로 엑셀에 붙여넣거나 ‘인쇄’로 게시용 당번표를 출력하세요.</p><h3>분리수거</h3><p>명단을 입력하고 기간과 요일을 정하면 날짜마다 두 명이 한 조를 이룹니다. 같은 명단에서는 누적 횟수 차이가 최대 1회이며 가능한 짝을 모두 사용한 뒤 다시 추첨합니다.</p><h3>기록 보관</h3><p>명단과 확정 기록은 이 브라우저에 저장됩니다. 기록 관리에서 두 업무를 함께 백업하거나 불러올 수 있습니다. 이전 버전의 일별 주방 당번표는 별도로 열람할 수 있습니다.</p>`);}
+  const menuBtn=(id,ico,label,disabled=false)=>`<button class="menu-item" id="${id}" ${disabled?'disabled':''}>${icon(ico)}${label}</button>`;
+  function manage(){
+    showDialog('기록 관리',`<p>이 브라우저에 저장된 두 업무의 명단과 확정 기록을 관리합니다.</p>${menuBtn('exportData','save','백업 파일 내려받기')}${menuBtn('importData','upload','백업 파일 불러오기')}${menuBtn('undoPlan','undo',jobs[active]+' 최근 확정 되돌리기',active==='dining'?legacyDining||!records.dining.kitchenUndo:!records.recycling.undo)}${location.protocol==='file:'?'':'<a class="menu-item" href="./index.html" download="청소당번표.html">'+icon('save')+'오프라인 프로그램 내려받기</a>'}`);
+    $('exportData').onclick=exportBackup;$('importData').onclick=()=>{$('backupFile').value='';$('backupFile').click();};$('undoPlan').onclick=active==='dining'?promptKitchenUndo:promptUndo;
+  }
+  function download(blob,filename){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);}
+  function exportBackup(){
+    const data={format:'duty-note',version:2,createdAt:new Date().toISOString(),forms:{},records:{}};
+    const latest=latestRecords();for(const job of Object.keys(jobs)){data.forms[job]=forms[job];const {rev,groups,rows}=latest[job];data.records[job]={rev,groups,rows};if(job==='dining')data.records[job].blocks=latest.dining.blocks||[];}
+    download(new Blob([JSON.stringify(data)],{type:'application/json'}),`당번노트_백업_${today}.json`);say('백업 파일을 내려받습니다.');
+  }
+  async function importBackup(file){
+    if(!file)return;
+    try{
+      const data=JSON.parse(await file.text());if(data.format!=='duty-note'||![1,2].includes(data.version))throw Error();
+      for(const job of Object.keys(jobs)){if(!validForm(data.forms[job]))throw Error();validateRecord(data.records[job]);}
+      const base=latestRecords();const revisions=Object.fromEntries(Object.keys(jobs).map(j=>[j,base[j].rev]));
+      showDialog('백업 파일 불러오기',`<p><strong>${escapeHtml(file.name)}</strong></p><p>주방 뒷정리 ${(data.records.dining.blocks||[]).length}회, 이전 일별 주방 당번 ${data.records.dining.rows.length}일, 분리수거 ${data.records.recycling.rows.length}일의 확정 기록이 들어 있습니다. 불러오면 현재 두 업무의 명단과 기록을 이 파일의 내용으로 교체합니다.</p><div class="dialog-actions"><button class="outline-btn" id="noImport">취소</button><button class="primary" id="yesImport">불러오기</button></div>`);
+      $('noImport').onclick=closeDialog;$('yesImport').onclick=async()=>{await withLock(()=>{const now=latestRecords();if(Object.keys(jobs).some(j=>now[j].rev!==revisions[j])){closeDialog();records=now;refreshAfterConflict();return;}
+        const incoming={};for(const job of Object.keys(jobs)){const {groups,rows}=data.records[job];incoming[job]={rev:newId(),groups,rows,undo:null};if(job==='dining')incoming[job].blocks=data.records.dining.blocks||[];}
+        const saved=writeKey(keys.data,incoming);records=incoming;
+        for(const job of Object.keys(jobs)){forms[job]=prepareForm(job,data.forms[job]);writeKey(keys.form+job,forms[job]);ui[job].draft=null;ui[job].replace=false;ui[job].error='';const last=records[job].rows.at(-1);ui[job].month=(last?.date || (validDate(forms[job].from)?forms[job].from:today)).slice(0,7);}
+        kitchenView.invalidate();closeDialog();chooseJob(active);say(saved?'백업 파일의 명단과 기록을 불러왔습니다.':'백업을 열었습니다. 이 창에서는 기기 저장이 제한됩니다.');});};
+    }catch{showDialog('백업 파일 확인','<p>당번노트에서 내려받은 유효한 백업 파일을 선택해 주세요. 현재 기록은 그대로 보관되어 있습니다.</p>');}
+  }
+  function promptKitchenUndo(){
+    const initial=records.dining,u=initial.kitchenUndo;if(!u)return;
+    showDialog('주방 배정 되돌리기',`<p>최근 확정한 ${Number(u.keys.length)}개 시간대의 주방 담당자를 확정 전 상태로 되돌립니다.</p><div class="dialog-actions"><button class="outline-btn" id="noKUndo">취소</button><button class="primary" id="yesKUndo">되돌리기</button></div>`);
+    $('noKUndo').onclick=closeDialog;$('yesKUndo').onclick=async()=>{await withLock(()=>{
+      const latest=latestRecords();closeDialog();if(latest.dining.rev!==initial.rev){records=latest;refreshAfterConflict();return;}
+      const removed=new Set(u.keys),blocks=[...initial.blocks.filter(e=>!removed.has(Kitchen.key(e))),...u.previous].sort(Kitchen.order);
+      const next={...latest,dining:{...initial,rev:newId(),blocks,kitchenUndo:null}};const saved=writeKey(keys.data,next);records=next;kitchenView.invalidate();refreshScreen();say(saved?'최근 주방 배정을 되돌렸습니다.':'주방 배정을 되돌렸습니다. 창을 닫기 전에 백업해 주세요.');
+    });};
+  }
+  function promptUndo(){const job=active,expected=records[job].rev,u=records[job].undo;if(!u)return;
+    showDialog('최근 확정 되돌리기',`<p><b>${jobs[job]}</b>에서 최근 확정한 ${Number(u.count)}일의 배정을 되돌립니다. 함께 재계산된 이후 일정도 확정 전 상태로 복원합니다.</p><div class="dialog-actions"><button class="outline-btn" id="noUndo">취소</button><button class="primary" id="yesUndo">되돌리기</button></div>`);
+    $('noUndo').onclick=closeDialog;$('yesUndo').onclick=async()=>{await withLock(()=>{const latest=latestRecords(),old=latest[job];closeDialog();if(old.rev!==expected || !old.undo){records=latest;refreshAfterConflict();return;}
+      const next={...latest,[job]:{...old,rev:newId(),rows:[...old.rows.filter(r=>r.date<u.cut),...u.tail],undo:null}};const saved=writeKey(keys.data,next);records=next;ui[job].draft=null;ui[job].replace=false;chooseJob(job);say(saved?'최근 배정을 확정 전 상태로 되돌렸습니다.':'배정을 되돌렸습니다. 창을 닫기 전에 백업해 주세요.');});};
+  }
+  function printSheet(){if(active==='dining'&&!legacyDining){kitchenView.print();return;}const {v,demo,byDate,visible}=boardData(),area=$('printArea');
+    if(demo||!visible.length){area.innerHTML='<h1>청소 당번표</h1><p>참여자 명단을 입력해 당번표를 만든 뒤 인쇄하세요.</p>';return;}
+    const isDraft=visible.some(r=>v.draft?.touched.has(r.date)),cells=monthCells(v.month);let table='<table class="print-grid"><thead><tr>'+weekdays.map((d,i)=>`<th class="${dayColor(i)}">${d}요일</th>`).join('')+'</tr></thead><tbody>';
+    for(let j=0;j<cells.length;j+=7){table+='<tr>'+cells.slice(j,j+7).map(c=>{if(!c.inMonth)return '<td class="print-empty"></td>';const row=byDate.get(c.date);const badge=v.draft?.touched.has(c.date)?'<small class="print-mark">미리보기</small>':'';return `<td><b class="${dayColor(c.w)}">${c.number}일${badge}</b>${row?'<span class="printed-pair">'+row.pair.map(escapeHtml).join(' · ')+'</span>':''}</td>`;}).join('')+'</tr>';}
+    area.innerHTML=`<h1>${jobs[active]} 당번표</h1><p class="print-sub">${monthTitle(v.month)} · ${isDraft?'배정 미리보기':'확정'} · 2인 1조</p>${table}</tbody></table>`;
+  }
+  const linkedJob=()=>location.hash==='#recycling'?'recycling':'dining';
+  function openJob(job){if(location.hash==='#'+job)chooseJob(job);else location.hash=job;}
+  window.addEventListener('hashchange',()=>chooseJob(linkedJob()));
+  $('jobDining').onclick=()=>openJob('dining');$('jobRecycling').onclick=()=>openJob('recycling');$('helpBtn').onclick=help;$('manageBtn').onclick=manage;
+  $('closeDialog').onclick=closeDialog;$('dialog').addEventListener('click',e=>{if(e.target===$('dialog')){const r=$('dialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog();}});
+  $('people').addEventListener('input',()=>editForm({text:$('people').value}));$('startDate').addEventListener('input',()=>editForm({from:$('startDate').value}));$('endDate').addEventListener('input',()=>editForm({to:$('endDate').value}));
+  $('weekButtons').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=Number(b.dataset.day),f=forms[active];editForm({days:f.days.includes(i)?f.days.filter(d=>d!==i):[...f.days,i]});});
+  $('wholeMonth').onclick=()=>{const month=ui[active].month;editForm({from:month+'-01',to:monthEnd(month)});renderForm(true);};
+  $('weekPreset').onclick=()=>editForm({days:$('weekPreset').textContent==='매일'?[1,2,3,4,5,6,0]:[1,2,3,4,5]});
+  $('copyRoster').onclick=()=>{const apply=()=>{const text=otherNames();$('people').value=text;editForm({text});closeDialog();say('참여자 명단을 가져왔습니다.');};if(!forms[active].text.trim()){apply();return;}showDialog('명단 가져오기',`<p>현재 입력한 명단을 ${jobs[other()]} 명단으로 교체합니다. 확정된 당번표는 보관됩니다.</p><div class="dialog-actions"><button class="outline-btn" id="noCopy">취소</button><button class="primary" id="yesCopy">가져오기</button></div>`);$('noCopy').onclick=closeDialog;$('yesCopy').onclick=apply;};
+  $('replace').onchange=()=>{const v=ui[active];v.replace=$('replace').checked;v.draft=null;errorMessage('');renderBoard();};
+  $('setupForm').addEventListener('submit',planNow);$('confirmDraft').onclick=confirmPlan;$('cancelDraft').onclick=()=>{ui[active].draft=null;renderBoard();say('미리보기를 취소했습니다.');};
+  $('prevMonth').onclick=()=>turnMonth(-1);$('nextMonth').onclick=()=>turnMonth(1);$('calendarView').onclick=()=>{ui[active].mode='calendar';renderBoard();};$('listView').onclick=()=>{ui[active].mode='list';renderBoard();};
+  $('printBtn').onclick=()=>{printSheet();window.print();};window.addEventListener('beforeprint',printSheet);$('backupFile').onchange=e=>importBackup(e.target.files[0]);
+  window.addEventListener('storage',e=>{
+    if(e.key===keys.data || e.key===null){
+      const fresh=readKey(keys.data,emptyRecords());try{for(const job of Object.keys(jobs))validateRecord(fresh[job]);}catch{return;}
+      if(records.dining.rev!==fresh.dining.rev)kitchenView.invalidate();
+      for(const job of Object.keys(jobs))if(records[job].rev!==fresh[job].rev)ui[job].draft=null;
+      records=fresh;refreshScreen();
+    }
+    for(const job of Object.keys(jobs))if(e.key===keys.form+job || e.key===null){
+      const form=readKey(keys.form+job,blankForm());if(!validForm(form))continue;
+      forms[job]=prepareForm(job,form);ui[job].draft=null;if(job==='dining')kitchenView.invalidate();if(job===active)refreshScreen();
+    }
+  });
+  chooseJob(linkedJob());
+})();
+</script>
+</body></html>
