@@ -420,46 +420,15 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     const common=parsePool(settings.common,'weekday',settings.weekday || (settings.weekend && !settings.separate));
     return {weekday:common,weekend:settings.separate?parsePool(settings.weekendPool,'weekend',settings.weekend):common};
   }
-  function cmp(a,b){for(let i=0;i<a.length;i++){if(a[i]!==b[i])return a[i]-b[i];}return 0;}
-  const increment=(map,k)=>map.set(k,(map.get(k)||0)+1);
-  const countKey=(name,slot)=>JSON.stringify([name,slot]);
-  function counts(){return {total:new Map(),type:new Map(),slot:new Map()};}
-  function remember(c,e){increment(c.total,e.name);increment(c.type,countKey(e.name,kind(e.start)));increment(c.slot,countKey(e.name,e.meal));}
+  const increment=(map,k,w=1)=>map.set(k,(map.get(k)||0)+w);
+  function shuffle(list,random){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
-  // At most three seats per period. The mask records which meal slots are filled.
-  // Considering all subsets per member finds the fewest possible double duties,
-  // even when a flexible member is the only candidate for a later meal.
-  function assign(start,slots,pools,fixed,c,last,random,prev=new Set(),credit=new Map()){
-    const size=1<<slots.length, table=Array(size).fill(null), type=kind(start);
-    const existing=new Map();for(const e of fixed)increment(existing,e.name);
-    const eligible=new Map();
-    slots.forEach((slot,i)=>pools[slot].forEach(name=>eligible.set(name,(eligible.get(name)||0)|(1<<i))));
-    table[0]={cost:[0,0,0,0,0,0],ways:1,picks:[]};
-    for(const [name,mask] of eligible){
-      const old=table.slice();const base=Math.round(100*((c.total.get(name)||0)+(credit.get(name)||0))),typeCount=c.type.get(countKey(name,type))||0,used=existing.get(name)||0;
-      for(let subset=mask;subset;subset=(subset-1)&mask){
-        const chosen=slots.filter((_,i)=>subset&(1<<i)),n=chosen.length;
-        const delta=[Math.max(0,used+n-1)-Math.max(0,used-1),n*(2*base+100*n),prev.has(name)?n:0,
-          chosen.filter(m=>last.get(m)===name).length,n*(2*typeCount+n),
-          chosen.reduce((sum,m)=>sum+(c.slot.get(countKey(name,m))||0),0)];
-        for(let filled=0;filled<size;filled++){
-          const prev=old[filled];if(!prev || (filled&subset))continue;
-          const dest=filled|subset, score=prev.cost.map((x,i)=>x+delta[i]);
-          const current=table[dest],comparison=current?cmp(score,current.cost):-1;
-          if(comparison>0)continue;
-          const ways=prev.ways+(comparison===0?current.ways:0);
-          const take=comparison<0 || random()<prev.ways/ways;
-          if(take){const picks=[...prev.picks];slots.forEach((_,i)=>{if(subset&(1<<i))picks[i]=name;});table[dest]={cost:score,ways,picks};}
-          else table[dest]={...current,ways};
-        }
-      }
-    }
-    const best=table[size-1];if(!best)throw new Error('가능한 회원이 없는 시간대를 확인해 주세요.');
-    return slots.map((meal,i)=>({start,meal,name:best.picks[i]}));
-  }
-  // awayOn(first,last) gives the names away on any day of that period. They are
-  // left out of that period, and the turns they would have had on average are
-  // credited so they do not have to make them up when they come back.
+  // 모두가 같은 횟수(2026-12-11 사용자 요청: 아침 칸 인원이 많고 점심 칸이 적어도 모두 같은 횟수).
+  // 한 주씩 차례로 뽑지 않고 고른 기간 전체를 한꺼번에 나눕니다. 자리(구간×끼)를 하나씩 놓을 때마다
+  // 이미 놓인 자리를 다른 가능한 회원에게 넘기는 길까지 찾아, 지금까지 가장 적게 맡은 회원이 받게 합니다
+  // (볼록 비용 최소 흐름과 같아 횟수 차이가 가장 작게 됩니다). 그 뒤 같은 끼·같은 무게의 자리끼리 맞바꿔
+  // 한 주에 두 끼를 맡거나 연달아 맡는 일을 줄입니다. 맞바꾸기는 횟수를 바꾸지 않습니다.
+  // awayOn(first,last): 그 구간에 하루라도 빠지는 회원. 그 구간에서 빼고, 평균 몫을 credit으로 쳐 줍니다.
   function plan(record,settings,parse,replace=false,random=Math.random,awayOn=null,onlyKeys=null){
     const pools=poolsFor(settings,parse), old=record.blocks||[];
     const spans=onlyKeys?[...new Set([...onlyKeys].map(k=>k.split('/')[0]))].sort().map(start=>({start,type:kind(start)})):periods(settings);
@@ -478,29 +447,66 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     }if(slots.length)requested.set(start,slots);}
     if(!available)throw new Error('배정할 시간대에 가능한 회원 이름을 한 명 이상 입력해 주세요.');
     if(!targets.size)throw new Error('선택한 시간대는 이미 확정되었습니다. 다시 추첨하려면 ‘확정된 시간대도 다시 배정’을 선택하세요.');
-    const c=counts(), fixedByStart=new Map(), last=new Map(), credit=new Map();let prev=new Set();
-    for(const e of old){if(targets.has(key(e)))continue;remember(c,e);if(!fixedByStart.has(e.start))fixedByStart.set(e.start,[]);fixedByStart.get(e.start).push(e);}
+    const fixed=old.filter(e=>!targets.has(key(e))),fixedByStart=new Map();
+    for(const e of fixed){if(!fixedByStart.has(e.start))fixedByStart.set(e.start,[]);fixedByStart.get(e.start).push(e);}
     const timeline=[...new Set([...fixedByStart.keys(),...requested.keys()])].sort();
-    const blocks=[];let repeated=0,added=0;
-    // 평일은 5일, 주말은 2일이라 주말은 같은 회원이 두 주 연달아 맡습니다(평일 1번 = 주말 2번).
-    // 고른 기간의 주말을 앞에서부터 둘씩 묶고, 둘째 주말은 첫째 주말 담당자를 그대로 씁니다.
-    const pairOf=new Map(),byStart=new Map();
+    const here=start=>{const away=awayFor(start),full=pools[kind(start)];return Object.fromEntries(meals.map(m=>[m,full[m].filter(n=>!away.has(n))]));};
+    // 지금까지 맡은 횟수와 빠진 기간의 몫
+    const types=new Set(spans.map(p=>p.type)),load=new Map();for(const e of fixed)if(types.has(kind(e.start)))increment(load,e.name);
+    for(const start of timeline){const away=awayFor(start);if(!away.size||!types.has(kind(start)))continue;const full=pools[kind(start)],served=new Set((fixedByStart.get(start)||[]).map(e=>e.name));
+      for(const m of meals){const filled=(fixedByStart.get(start)||[]).some(e=>e.meal===m)||(requested.get(start)||[]).includes(m);if(!filled||!full[m].length)continue;
+        for(const n of full[m])if(away.has(n)&&!served.has(n))increment(load,n,1/full[m].length);}}
+    // 자리 만들기. 주말은 앞에서부터 둘씩 묶어 같은 회원이 두 주 맡습니다(평일 1번 = 주말 2번).
+    const pairOf=new Map();
     if(!onlyKeys){const ws=spans.filter(p=>p.type==='weekend');for(let i=1;i<ws.length;i+=2)pairOf.set(ws[i].start,ws[i-1].start);}
-    for(const start of timeline){const fixed=fixedByStart.get(start)||[],away=awayFor(start),full=pools[kind(start)];let slots=requested.get(start)||[];
-      const here=Object.fromEntries(meals.map(m=>[m,full[m].filter(n=>!away.has(n))]));
-      const kept=[];
-      if(pairOf.has(start)&&slots.length){const first=byStart.get(pairOf.get(start))||[];
-        for(const meal of slots){const e=first.find(x=>x.meal===meal);if(e&&here[meal].includes(e.name))kept.push({start,meal,name:e.name});}
-        slots=slots.filter(m=>!kept.some(e=>e.meal===m));}
-      const newEntries=[...kept,...(slots.length?assign(start,slots,here,[...fixed,...kept],c,last,random,prev,credit):[])];
-      for(const e of newEntries){remember(c,e);if(!oldMap.has(key(e)))added++;}
-      const all=[...fixed,...newEntries].sort(order);if(newEntries.length && new Set(all.map(e=>e.name)).size<all.length)repeated++;
-      for(const e of all)last.set(e.meal,e.name);
-      const served=new Set(all.map(e=>e.name));
-      for(const e of all){if(!full[e.meal].length)continue;for(const n of full[e.meal])if(away.has(n)&&!served.has(n))credit.set(n,(credit.get(n)||0)+1/full[e.meal].length);}
-      prev=served;byStart.set(start,all);blocks.push(...all);
+    const units=[],unitAt=new Map();
+    for(const start of [...requested.keys()].sort()){const ok=here(start);
+      for(const meal of requested.get(start)){
+        const firstStart=pairOf.get(start),firstUnit=firstStart&&unitAt.get(firstStart+'/'+meal);
+        if(firstUnit){const both=firstUnit.eligible.filter(n=>ok[meal].includes(n));if(both.length){firstUnit.starts.push(start);firstUnit.eligible=both;firstUnit.weight++;unitAt.set(start+'/'+meal,firstUnit);continue;}}
+        let eligible=ok[meal];
+        const fixedFirst=firstStart&&(fixedByStart.get(firstStart)||[]).find(e=>e.meal===meal);
+        if(fixedFirst&&eligible.includes(fixedFirst.name))eligible=[fixedFirst.name];
+        const u={starts:[start],meal,weight:1,eligible:shuffle(eligible,random),name:null};units.push(u);unitAt.set(start+'/'+meal,u);
+      }}
+    // 자리 나누기
+    const cur=n=>load.get(n)||0,held=new Map();
+    const sequence=shuffle(units,random).sort((a,b)=>a.eligible.length-b.eligible.length);
+    for(const u of sequence){
+      const parent=new Map(),queue=[];
+      for(const n of u.eligible){if(!parent.has(n)){parent.set(n,{via:u,from:null});queue.push(n);}}
+      for(let qi=0;qi<queue.length;qi++){const n=queue[qi];
+        for(const u2 of shuffle([...(held.get(n)||[])],random)){if(u2.weight!==u.weight)continue;
+          for(const m of u2.eligible)if(!parent.has(m)){parent.set(m,{via:u2,from:n});queue.push(m);}}}
+      let end=null;for(const n of queue)if(end===null||cur(n)<cur(end)-1e-9||(Math.abs(cur(n)-cur(end))<1e-9&&random()<.5))end=n;
+      increment(load,end,u.weight);
+      for(let m=end;m!==null;){const {via,from}=parent.get(m);if(via.name)held.get(via.name).delete(via);via.name=m;if(!held.has(m))held.set(m,new Set());held.get(m).add(via);m=from;}
     }
-    return {base:record.rev,blocks,targets,added,empty,repeated,awayEmpty,awaySlots};
+    // 맞바꾸기: 한 주 두 끼(크게), 연달아 맡기(작게)를 줄입니다.
+    const index=new Map(timeline.map((s,i)=>[s,i]));
+    function penalty(){const at=new Map();
+      const put=(start,name,u)=>{const k=start+'|'+name;if(!at.has(k))at.set(k,[]);at.get(k).push(u);};
+      for(const e of fixed)put(e.start,e.name,null);for(const u of units)for(const st of u.starts)put(st,u.name,u);
+      let p=0;for(const [k,list] of at){if(list.length>1)p+=100*(list.length-1);
+        const [st,name]=k.split('|'),i=index.get(st);if(i>0){const prev=at.get(timeline[i-1]+'|'+name);if(prev&&!(list.length===1&&prev.length===1&&list[0]&&list[0]===prev[0]))p+=1;}}
+      return p;}
+    let score=penalty();
+    for(let t=0;t<Math.min(4000,units.length*60)&&score>0;t++){
+      const a=units[Math.floor(random()*units.length)],b=units[Math.floor(random()*units.length)];
+      if(a===b||a.weight!==b.weight||a.name===b.name||!a.eligible.includes(b.name)||!b.eligible.includes(a.name))continue;
+      [a.name,b.name]=[b.name,a.name];const next=penalty();
+      if(next<=score)score=next;else [a.name,b.name]=[b.name,a.name];
+    }
+    const fresh=units.flatMap(u=>u.starts.map(start=>({start,meal:u.meal,name:u.name})));
+    const blocks=[...fixed,...fresh].sort(order);
+    const added=fresh.filter(e=>!oldMap.has(key(e))).length;
+    let repeated=0;for(const start of requested.keys()){const names=blocks.filter(e=>e.start===start).map(e=>e.name);if(new Set(names).size<names.length)repeated++;}
+    // 이 당번표(평일 또는 주말) 명단 회원의 횟수 차이와, 차이를 만드는 끼
+    const totals=new Map();for(const e of blocks)if(types.has(kind(e.start)))increment(totals,e.name);
+    const members=[...new Set([...types].flatMap(t=>meals.flatMap(m=>pools[t][m])))];
+    const vals=members.map(n=>totals.get(n)||0),min=vals.length?Math.min(...vals):0,max=vals.length?Math.max(...vals):0;
+    let heavy=null;if(max-min>1){let best=-1;for(const m of meals){const names=[...new Set([...types].flatMap(t=>pools[t][m]))];if(!names.length)continue;const avg=names.reduce((x,n)=>x+(totals.get(n)||0),0)/names.length;if(avg>best){best=avg;heavy=m;}}}
+    return {base:record.rev,blocks,targets,added,empty,repeated,awayEmpty,awaySlots,spread:{min,max,heavy}};
   }
   function validEntries(entries){
     if(!Array.isArray(entries))return false;const seen=new Set();
@@ -509,7 +515,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
   }
   return {meals,titles,types,offset,monday,kind,endOf,key,order,defaults,validSettings,validEntries,periods,poolsFor,plan};
 })();
-</script><script>function createKitchenView({$,parse,escapeHtml,icon,today,getRecord,getForm,saveForm,saveDraft,say,showLegacy,showDialog,awayOn=()=>new Set()}) {
+</script><script>function createKitchenView({$,parse,escapeHtml,icon,today,getRecord,getForm,saveForm,saveDraft,say,showLegacy,showDialog,awayOn=()=>new Set(),keepDraft=()=>{}}) {
   const K=Kitchen;
   let draft=null, replace=false, saving=false;
   const settings=()=>getForm().kitchen;
@@ -598,11 +604,11 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     $('kDraftBar').hidden=!draft;
     if(draft?.only){const before=byId(record.blocks||[]),after=byId(draft.blocks);
       $('kDraftText').textContent=[...draft.targets].sort().map(id=>{const [start,meal]=id.split('/');return `${range(start,K.endOf(start))} ${K.titles[meal]}: ${before.get(id)?.name||'-'} → ${after.get(id)?.name||'비움'}`;}).join(' · ')+' · 다른 당번은 그대로';}
-    else if(draft){const pieces=[`총 ${draft.targets.size}개 시간대`];if(draft.empty)pieces.push(`가능 명단이 비어 있는 ${draft.empty}개 시간대는 미배정`);if(draft.repeated)pieces.push(`같은 구간에 여러 끼를 맡는 경우 ${draft.repeated}곳`);if(draft.awaySlots)pieces.push(`빠지는 회원을 빼고 배정한 시간대 ${draft.awaySlots}곳`);if(draft.awayEmpty)pieces.push(`가능한 회원이 모두 빠져 비운 시간대 ${draft.awayEmpty}곳`);$('kDraftText').textContent=pieces.join(' · ');}
+    else if(draft){const pieces=[`총 ${draft.targets.size}개 시간대`];if(draft.empty)pieces.push(`가능 명단이 비어 있는 ${draft.empty}개 시간대는 미배정`);if(draft.repeated)pieces.push(`같은 구간에 여러 끼를 맡는 경우 ${draft.repeated}곳`);if(draft.awaySlots)pieces.push(`빠지는 회원을 빼고 배정한 시간대 ${draft.awaySlots}곳`);if(draft.awayEmpty)pieces.push(`가능한 회원이 모두 빠져 비운 시간대 ${draft.awayEmpty}곳`);if(draft.spread){const {min,max,heavy}=draft.spread;pieces.push(max-min>1?`회원별 횟수 ${min}~${max}회 · ${heavy?K.titles[heavy]+' ':''}가능 명단이 적어 같은 횟수로 맞출 수 없습니다. 가능한 회원을 더 넣어 주세요`:`회원별 횟수 ${min===max?'모두 '+max+'회':min+'~'+max+'회'}`);}$('kDraftText').textContent=pieces.join(' · ');}
     $('kPrint').disabled=demo||!shown.length;$('kCopy').disabled=$('kPrint').disabled;
     $('kSchedule').innerHTML=spans.length?sheet(t,spans,entries):'<p class="k-sheet-hint">시작 주와 기간을 확인해 주세요.</p>';
     const foot=demo?'가상 이름으로 만든 예시입니다. 시간대별 가능 명단을 입력해 주세요.':draft?'뒷정리 담당자를 확인한 뒤 배정을 확정하세요.':'뒷정리는 시간대별 한 명이 해당 구간을 맡습니다.';
-    $('kFoot').innerHTML=icon(demo||draft?'info':'calendarDay')+'<span>'+foot+'</span>';renderStats();
+    $('kFoot').innerHTML=icon(demo||draft?'info':'calendarDay')+'<span>'+foot+'</span>';renderStats();keepDraft(draft);
   }
   function draw(event){event.preventDefault();setError('');try{
     draft=K.plan(getRecord(),typed(),parse,replace,Math.random,awayOn);render();say(`${K.titles[tab()]} 당번표를 만들었습니다. 배정을 확정해 주세요.`);
@@ -647,7 +653,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
   $('kReplace').onchange=()=>{draft=null;replace=$('kReplace').checked;setError('');render();};$('kCancel').onclick=()=>{draft=null;render();say('미리보기를 취소했습니다.');};
   $('kConfirm').onclick=async()=>{if(!draft||saving)return;saving=true;$('kConfirm').disabled=true;try{await saveDraft(draft);invalidate();render();}finally{saving=false;$('kConfirm').disabled=false;}};
   $('kPrev').onclick=()=>move(-1);$('kNext').onclick=()=>move(1);$('kPrint').onclick=()=>{print();window.print();};$('kCopy').onclick=copy;$('legacyShow').onclick=showLegacy;
-  return {render,invalidate,print,redoKeys};
+  return {render,invalidate,print,redoKeys,restore:d=>{draft=d;}};
 }
 </script><script>(() => {
   'use strict';
@@ -717,7 +723,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
   }
   const isWeekly = (row,wf) => !!wf && row.date>=wf;
   const rowEnd = (row,wf) => isWeekly(row,wf)?plusDays(row.date,6):row.date;
-  const keys = {data:'duty-note.v2.records',form:'duty-note.v2.form.',away:'duty-note.v2.away'};
+  const keys = {data:'duty-note.v2.records',form:'duty-note.v2.form.',away:'duty-note.v2.away',drafts:'duty-note.v2.drafts'};
   const AWAY_WHY = ['입원','외박','휴원','외래 진료','컨디션 저하','개인 사정','기타'];
   const validAway = list => Array.isArray(list) && list.every(a=>a && typeof a.id==='string' && typeof a.name==='string' && a.name.trim() && validDate(a.from) && validDate(a.to) && a.from<=a.to && typeof a.why==='string');
   function readMigrated(key,fallback){const value=readKey(key,null);return value ?? readKey(key.replace('.v2.','.v1.'),fallback);}
@@ -768,6 +774,17 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     const f=readMigrated(keys.form+job,blankForm()); forms[job]=prepareForm(job,validForm(f)?f:blankForm());
     ui[job]={month:validDate(forms[job].from)? forms[job].from.slice(0,7):today.slice(0,7),mode:matchMedia('(max-width: 580px)').matches?'list':'calendar',draft:null,replace:false,error:''};
   }
+  // 미리보기 자동 저장(2026-12-11 사용자 요청 "브라우저에 자동으로 저장되도록"): 뽑아 둔 미리보기도 바로 브라우저에 두어,
+  // 확정 전에 창을 닫거나 새로 고쳐도 남습니다. 그사이 확정 기록이 바뀌었으면(rev 다름) 버립니다.
+  const packDraft=d=>d?JSON.parse(JSON.stringify(d,(k,v)=>v instanceof Set?{$set:[...v]}:v)):null;
+  const unpackDraft=d=>d?JSON.parse(JSON.stringify(d),(k,v)=>v&&typeof v==='object'&&Array.isArray(v.$set)?new Set(v.$set):v):null;
+  const keptDrafts=(()=>{const d=readKey(keys.drafts,{});return d&&typeof d==='object'?d:{};})();
+  let lastKept=JSON.stringify(keptDrafts);
+  function keepDraft(job,draft){const next={...keptDrafts,[job]:draft?packDraft(draft):null};const text=JSON.stringify(next);if(text===lastKept)return;
+    keptDrafts[job]=next[job];lastKept=text;writeKey(keys.drafts,next);}
+  function takeDraft(job){try{const d=unpackDraft(keptDrafts[job]);if(!d||d.base!==records[job].rev)return null;
+    if(job==='dining'?!(Kitchen.validEntries(d.blocks)&&d.targets instanceof Set):!(Array.isArray(d.rows)&&d.touched instanceof Set&&d.targets instanceof Set&&d.added instanceof Set&&d.adjusted instanceof Set))return null;
+    if(job==='recycling')validateRecord({rev:'x',groups:d.groups,rows:d.rows});return d;}catch{return null;}}
   let active='dining',legacyDining=false;
   const other = () => active==='dining'?'recycling':'dining';
   function otherNames(){
@@ -863,7 +880,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
         return `<tr><td class="list-date${isWeekly(r,wf)?'':dayColor(d.getUTCDay())}">${when}</td><td class="list-pair${s==='미리보기'?' draft':''}">${Rotation.shown(r).map(escapeHtml).join(' · ')}${r.sub?' <small>(대신)</small>':''}</td><td class="list-status">${s}</td></tr>`;}).join('')+'</tbody></table>';
     }else $('scheduleView').innerHTML='<div class="empty">이 달에 배정된 당번이 없습니다.</div>';
     const foot=demo?'가상 이름으로 만든 예시입니다. 참여자 명단을 입력해 당번표를 만드세요.':draft?'미리보기에서 날짜와 짝을 확인한 후 배정을 확정하세요.':visible.length?(unit==='주'?`이 달의 배정 ${visible.length}주 · 한 주(월~일) 2인 1조`:`이 달의 배정 ${visible.length}일 · 하루 2인 1조`):(active==='recycling'?'배정할 기간을 선택해 당번표를 만드세요. 한 주씩 두 명이 맡습니다.':'배정할 기간과 요일을 선택해 당번표를 만드세요.');
-    $('boardFoot').innerHTML=icon(demo||draft?'info':'calendarDay')+'<span>'+foot+'</span>';
+    $('boardFoot').innerHTML=icon(demo||draft?'info':'calendarDay')+'<span>'+foot+'</span>';if(active==='recycling')keepDraft('recycling',draft);
   }
   function renderStats(){
     const members=[...new Set(namesFrom(forms[active].text))], rows=records[active].rows;
@@ -913,7 +930,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     });
   }
   const kitchenView=createKitchenView({$,parse:namesFrom,escapeHtml,icon,today,getRecord:()=>records.dining,getForm:()=>forms.dining,
-    saveForm:()=>writeKey(keys.form+'dining',forms.dining),saveDraft:saveKitchenDraft,say,showDialog,awayOn,
+    saveForm:()=>writeKey(keys.form+'dining',forms.dining),saveDraft:saveKitchenDraft,say,showDialog,awayOn,keepDraft:d=>keepDraft('dining',d),
     showLegacy:()=>{legacyDining=true;ui.dining.month=records.dining.rows.at(-1).date.slice(0,7);refreshScreen();}});
   $('legacyBack').onclick=()=>chooseJob('dining');
   const md=d=>`${Number(d.slice(5,7))}/${Number(d.slice(8,10))}`;
@@ -1135,7 +1152,10 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
       forms[job]=prepareForm(job,form);ui[job].draft=null;if(job==='dining')kitchenView.invalidate();if(job===active)refreshScreen();
     }
   });
-  chooseJob(linkedJob());
+  {const rd=takeDraft('recycling'),kd=takeDraft('dining');
+    if(rd){ui.recycling.draft=rd;ui.recycling.month=rd.cut.slice(0,7);}if(kd)kitchenView.restore(kd);
+    chooseJob(linkedJob());
+    if(rd||kd)say('확정하지 않은 미리보기를 다시 불러왔습니다. 확인 뒤 배정을 확정해 주세요.');}
 })();
 </script>
 </body></html>
