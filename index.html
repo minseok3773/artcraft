@@ -45,13 +45,14 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #cfd
     <aside class="panel kitchen-setup" aria-labelledby="kSetupTitle">
       <div class="panel-head"><div class="heading-group"><span class="icon-tile" data-icon="sliders"></span><h2 id="kSetupTitle">배정 설정</h2></div></div>
       <form id="kForm" class="form-body" novalidate>
+        <div class="k-tabs" role="group" aria-label="평일·주말 당번표 고르기"><button type="button" id="kTabWeekday" aria-pressed="true">평일 당번표</button><button type="button" id="kTabWeekend" aria-pressed="false">주말 당번표</button></div>
         <div class="field-block"><div class="label-row"><span class="field-title" id="kRosterTitle">시간대별 가능 회원</span><span class="counter" id="kMemberCount">0명</span></div><p class="field-hint k-roster-hint">이름은 쉼표나 줄바꿈으로 구분하세요. 여러 끼에 참여할 수 있는 회원은 각 칸에 입력하세요.</p><div id="kCommonFields" class="k-fields"></div>
-          <label class="k-check"><input type="checkbox" id="kSeparate">주말 가능 명단을 따로 입력</label><div id="kWeekendFields" class="k-fields k-weekend-fields" hidden></div>
+          <label class="k-check" hidden><input type="checkbox" id="kSeparate">주말 가능 명단을 따로 입력</label><div id="kWeekendFields" class="k-fields k-weekend-fields" hidden></div>
           <details id="kOldNames" class="k-old-names" hidden><summary>기존 참여자 명단 참고</summary><p id="kNamesText"></p></details>
         </div>
-        <div class="field-block"><div class="label-row"><span class="field-title">배정 기간</span></div><div class="k-period-fields"><label for="kStart">시작 주<input type="date" id="kStart" required></label><label for="kWeeks">기간 (주)<input type="number" inputmode="numeric" min="1" max="52" step="1" id="kWeeks" required></label></div><p class="field-hint">선택한 주의 월요일을 기준으로 합니다.</p></div>
-        <div class="k-types" role="group" aria-label="배정 구분"><label><input type="checkbox" id="kWeekday">평일 (월~금)</label><label><input type="checkbox" id="kWeekend">주말 (토~일)</label></div>
-        <details class="k-notes" id="kNotes"><summary>인쇄할 때 표 아래 적을 말</summary><label for="kNoteWeekday">평일<textarea id="kNoteWeekday" rows="2" placeholder="예) * 새로 온 회원은 한 달 동안 선배 회원과 함께 합니다."></textarea></label><label for="kNoteWeekend">주말<textarea id="kNoteWeekend" rows="2"></textarea></label></details>
+        <div class="field-block"><div class="label-row"><span class="field-title">배정 기간</span></div><div class="k-period-fields"><label for="kStart">시작 주<input type="date" id="kStart" required></label><label for="kWeeks">기간 (주)<input type="number" inputmode="numeric" min="1" max="52" step="1" id="kWeeks" required></label></div><p class="field-hint" id="kStartHint">선택한 주의 월요일을 기준으로 합니다.</p></div>
+        <div class="k-types" role="group" aria-label="배정 구분" hidden><label><input type="checkbox" id="kWeekday">평일 (월~금)</label><label><input type="checkbox" id="kWeekend">주말 (토~일)</label></div>
+        <details class="k-notes" id="kNotes"><summary>인쇄할 때 표 아래 적을 말</summary><label for="kNoteWeekday" id="kNoteWeekdayLabel">평일<textarea id="kNoteWeekday" rows="2" placeholder="예) * 새로 온 회원은 한 달 동안 선배 회원과 함께 합니다."></textarea></label><label for="kNoteWeekend" id="kNoteWeekendLabel">주말<textarea id="kNoteWeekend" rows="2"></textarea></label></details>
         <label id="kReplaceLabel" class="replace-option" hidden><input type="checkbox" id="kReplace">확정된 시간대도 다시 배정</label>
         <div class="form-error" role="alert" id="kError" hidden></div>
         <button type="submit" class="primary large"><span data-icon="shuffle"></span>당번표 만들기</button>
@@ -120,6 +121,12 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #cfd
 .k-notes textarea{width:100%;background:#fcfdfb;border:1px solid #d5dfd6;border-radius:7px;padding:6px 8px;font-size:.86rem;resize:vertical}
 .k-table .away-mark{display:block;font-size:.72rem;font-weight:500;color:#9a3d1c}
 .k-sheet-note{display:none}
+.k-tabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;background:#eef3ef;border:1px solid #d9e4db;border-radius:9px;margin-bottom:16px}
+.k-tabs button{min-height:36px;border-radius:7px;font-weight:700;font-size:.92rem;color:#4b6155}
+.k-tabs button[aria-pressed="true"]{background:#fff;color:var(--dark);box-shadow:0 1px 3px #1c342c22}
+.kitchen-setup .k-weekend-fields{margin-top:0;padding:0;background:none}
+.kitchen-setup .k-weekend-fields .k-group-title{display:none}
+@media(max-width:785px){.k-tabs{grid-column:1/-1}}
 @page kitchen{size:A4 landscape;margin:9mm 10mm}
 @media print{
 #printArea .k-print-page{page:kitchen;break-after:page}
@@ -374,7 +381,7 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #cfd
   const blankPool = () => ({morning:'',lunch:'',evening:''});
   function defaults(today){
     const current=monday(today);
-    return {start:current===today?today:offset(current,7),weeks:4,weekday:true,weekend:true,separate:false,common:blankPool(),weekendPool:blankPool()};
+    return {start:current===today?today:offset(current,7),weeks:4,weekday:true,weekend:true,separate:true,common:blankPool(),weekendPool:blankPool(),tab:'weekday',wStart:current===today?today:offset(current,7),wWeeks:4};
   }
   function validDate(s){return typeof s==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && s.slice(0,4)>='1000' && Number.isFinite(+dateOf(s)) && offset(s,0)===s;}
   function validSettings(s){
@@ -497,7 +504,16 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #cfd
   const longDate=d=>`${d.slice(0,4)}년 ${Number(d.slice(5,7))}월 ${Number(d.slice(8,10))}일`;
   const longCaption=(a,b)=>`(기간 : ${longDate(a)} ~ ${longDate(b)})`;
   const periodCaption=(a,b)=>`${yearShort(a)} ~ ${a.slice(0,4)===b.slice(0,4)?Number(b.slice(5,7))+'. '+Number(b.slice(8,10))+'.':yearShort(b)}`;
-  const uniqueNames=()=>[...new Set([...(settings().weekday || !settings().separate ? Object.values(settings().common):[]),...(settings().weekend && settings().separate?Object.values(settings().weekendPool):[])].flatMap(parse))];
+  // 평일 당번표와 주말 당번표는 명단·시작 주·기간을 따로 둡니다(2026-12-11 사용자 요청).
+  const tab=()=>settings().tab==='weekend'?'weekend':'weekday';
+  function migrate(){const s=settings();
+    if(s.wStart===undefined){s.wStart=s.start;s.wWeeks=s.weeks;}
+    if(!s.separate){if(K.meals.every(m=>!String(s.weekendPool[m]).trim()))s.weekendPool={...s.common};s.separate=true;}
+    s.weekday=true;s.weekend=true;}
+  function typed(){const s=settings();return tab()==='weekday'?{...s,weekday:true,weekend:false,separate:true}:{...s,start:s.wStart,weeks:s.wWeeks,weekday:false,weekend:true,separate:true};}
+  const poolKey=()=>tab()==='weekday'?'common':'weekendPool';
+  const tabNames=()=>[...new Set(Object.values(settings()[poolKey()]).flatMap(parse))];
+  const uniqueNames=()=>[...new Set([...Object.values(settings().common),...Object.values(settings().weekendPool)].flatMap(parse))];
   const byId=rows=>new Map(rows.map(e=>[K.key(e),e]));
   function setError(msg){$('kError').textContent=msg;$('kError').hidden=!msg;}
   function invalidate(){draft=null;replace=false;setError('');}
@@ -512,14 +528,14 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #cfd
     }
   }
   addFields('common','kCommonFields');addFields('weekendPool','kWeekendFields');
-  function visiblePeriods(){try{return K.periods(settings());}catch{return [];}}
+  function visiblePeriods(){try{return K.periods(typed());}catch{return [];}}
   function displayData(){
     const spans=visiblePeriods(),record=getRecord();let rows=draft?.blocks||record.blocks||[];
-    const demo=!draft&&!rows.length&&!record.rows.length&&!uniqueNames().length;
+    const demo=!draft&&!rows.length&&!record.rows.length&&!tabNames().length;
     if(demo && spans.length){
       const pool={morning:'가온, 나래, 다온',lunch:'마루, 나래, 보람',evening:'하람, 가온, 이든'};
       const random=Rotation.seeded(Number(spans[0].start.replaceAll('-','')));
-      rows=K.plan({blocks:[],rev:''},{...settings(),common:pool,separate:false},parse,false,random).blocks;
+      rows=K.plan({blocks:[],rev:''},{...typed(),common:pool,weekendPool:pool},parse,false,random).blocks;
     }
     const entries=byId(rows),shown=spans.flatMap(p=>K.meals.map(meal=>entries.get(K.key({start:p.start,meal}))).filter(Boolean));
     return {spans,entries,shown,demo};
@@ -545,17 +561,20 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #cfd
     if(!people.length){$('kStats').innerHTML='<p class="empty">시간대별 명단을 입력하면 개인별 배정 횟수가 표시됩니다.</p>';return;}
     const stats=new Map(people.map(n=>[n,{morning:0,lunch:0,evening:0,weekday:0,weekend:0,total:0}]));
     for(const r of rows){const item=stats.get(r.name);item[r.meal]++;item[K.kind(r.start)]++;item.total++;}
-    const pools=(()=>{try{return K.poolsFor(settings(),parse);}catch{return null;}})();
+    const pools=(()=>{try{return K.poolsFor({...settings(),separate:true,weekday:true,weekend:true},parse);}catch{return null;}})();
     for(const start of new Set(rows.map(r=>r.start))){const off=awayOn(start,K.endOf(start)),here=rows.filter(r=>r.start===start).map(r=>r.name);
       for(const n of off){const item=stats.get(n);if(!item||here.includes(n))continue;if(pools&&!K.meals.some(m=>pools[K.kind(start)][m].includes(n)))continue;item.away=(item.away||0)+1;}}
     const columns=['morning','lunch','evening','weekday','weekend','total','away'];
     $('kStats').innerHTML='<p class="stats-note">평일 또는 주말에 한 끼를 맡으면 1회로 집계합니다.</p><div class="k-stat-scroll"><table class="stats-table"><thead><tr><th>회원</th>'+columns.map(k=>'<th>'+(K.titles[k]||(k==='away'?'빠진 구간':'합계'))+'</th>').join('')+'</tr></thead><tbody>'+people.map(n=>`<tr><td>${escapeHtml(n)}</td>${columns.map(k=>`<td>${k==='away'?(stats.get(n).away||'-'):stats.get(n)[k]}</td>`).join('')}</tr>`).join('')+'</tbody></table></div>';
   }
   function render(load=false){
-    const s=settings(),record=getRecord();
-    if(load){for(const group of ['common','weekendPool'])for(const m of K.meals)$(`k-${group}-${m}`).value=s[group][m];$('kStart').value=s.start;$('kWeeks').value=s.weeks;$('kNoteWeekday').value=s.notes?.weekday||'';$('kNoteWeekend').value=s.notes?.weekend||'';}
-    $('kSeparate').checked=s.separate;$('kWeekday').checked=s.weekday;$('kWeekend').checked=s.weekend;$('kWeekendFields').hidden=!s.separate;
-    $('kRosterTitle').textContent=s.separate?'평일 가능 회원':'시간대별 가능 회원';$('kMemberCount').textContent=uniqueNames().length+'명';
+    migrate();const s=settings(),record=getRecord(),t=tab(),ts=typed();
+    if(load){for(const group of ['common','weekendPool'])for(const m of K.meals)$(`k-${group}-${m}`).value=s[group][m];$('kStart').value=ts.start;$('kWeeks').value=ts.weeks;$('kNoteWeekday').value=s.notes?.weekday||'';$('kNoteWeekend').value=s.notes?.weekend||'';}
+    $('kTabWeekday').setAttribute('aria-pressed',String(t==='weekday'));$('kTabWeekend').setAttribute('aria-pressed',String(t==='weekend'));
+    $('kCommonFields').hidden=t!=='weekday';$('kWeekendFields').hidden=t!=='weekend';$('kNoteWeekdayLabel').hidden=t!=='weekday';$('kNoteWeekendLabel').hidden=t!=='weekend';
+    $('kStartHint').textContent=t==='weekday'?'선택한 주의 월요일(월~금)부터 만듭니다.':'선택한 주의 토요일(토~일)부터 만듭니다.';
+    $('kBoardTitle').textContent=`${K.titles[t]} 뒷정리 당번표`;
+    $('kRosterTitle').textContent=`${K.titles[t]} 시간대별 가능 회원`;$('kMemberCount').textContent=tabNames().length+'명';
     $('kOldNames').hidden=!getForm().text.trim();$('kNamesText').textContent=parse(getForm().text).join(', ');$('legacyShow').hidden=!record.rows.length;
     const {spans,entries,shown,demo}=displayData();const visibleStarts=new Set(spans.map(p=>p.start));
     const overlap=(record.blocks||[]).some(e=>visibleStarts.has(e.start));$('kReplaceLabel').hidden=!overlap;$('kReplace').checked=replace && overlap;
@@ -566,26 +585,26 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #cfd
       $('kDraftText').textContent=[...draft.targets].sort().map(id=>{const [start,meal]=id.split('/');return `${range(start,K.endOf(start))} ${K.titles[meal]}: ${before.get(id)?.name||'-'} → ${after.get(id)?.name||'비움'}`;}).join(' · ')+' · 다른 당번은 그대로';}
     else if(draft){const pieces=[`총 ${draft.targets.size}개 시간대`];if(draft.empty)pieces.push(`가능 명단이 비어 있는 ${draft.empty}개 시간대는 미배정`);if(draft.repeated)pieces.push(`같은 구간에 여러 끼를 맡는 경우 ${draft.repeated}곳`);if(draft.awaySlots)pieces.push(`빠지는 회원을 빼고 배정한 시간대 ${draft.awaySlots}곳`);if(draft.awayEmpty)pieces.push(`가능한 회원이 모두 빠져 비운 시간대 ${draft.awayEmpty}곳`);$('kDraftText').textContent=pieces.join(' · ');}
     $('kPrint').disabled=demo||!shown.length;$('kCopy').disabled=$('kPrint').disabled;
-    $('kSchedule').innerHTML=spans.length?K.types.map(type=>sheet(type,spans.filter(p=>p.type===type),entries)).join(''):'<p class="k-sheet-hint">시작 주, 기간, 평일·주말 선택을 확인해 주세요.</p>';
+    $('kSchedule').innerHTML=spans.length?sheet(t,spans,entries):'<p class="k-sheet-hint">시작 주와 기간을 확인해 주세요.</p>';
     const foot=demo?'가상 이름으로 만든 예시입니다. 시간대별 가능 명단을 입력해 주세요.':draft?'뒷정리 담당자를 확인한 뒤 배정을 확정하세요.':'뒷정리는 시간대별 한 명이 해당 구간을 맡습니다. 설거지 칸은 수기로 작성할 수 있습니다.';
     $('kFoot').innerHTML=icon(demo||draft?'info':'calendarDay')+'<span>'+foot+'</span>';renderStats();
   }
   function draw(event){event.preventDefault();setError('');try{
-    draft=K.plan(getRecord(),settings(),parse,replace,Math.random,awayOn);render();say('주방 당번표를 만들었습니다. 배정을 확정해 주세요.');
+    draft=K.plan(getRecord(),typed(),parse,replace,Math.random,awayOn);render();say(`${K.titles[tab()]} 당번표를 만들었습니다. 배정을 확정해 주세요.`);
     if(matchMedia('(max-width:785px)').matches)$('kDraftBar').scrollIntoView({behavior:'smooth',block:'center'});
   }catch(e){setError(e.message);}}
   function move(direction){const spans=visiblePeriods();if(!spans.length){setError('배정 기간을 먼저 선택해 주세요.');return;}
-    const start=K.offset(K.monday(settings().start),direction*7*Number(settings().weeks));
+    const ts=typed(),start=K.offset(K.monday(ts.start),direction*7*Number(ts.weeks)+(tab()==='weekend'?5:0));
     if(!K.validSettings({...settings(),start}) || !/^\d{4}-/.test(start))return;
-    change({start},true);
+    change(tab()==='weekday'?{start}:{wStart:start},true);
   }
   function print(){const {spans,entries,demo,shown}=displayData();const area=$('printArea');
     if(demo||!shown.length){area.innerHTML='<h1>주방 뒷정리 당번표</h1><p>명단으로 당번표를 만든 뒤 인쇄하세요.</p>';return;}
-    const pages=[];for(const type of K.types)for(let w=0;w<Number(settings().weeks);w+=4){const group=spans.filter(p=>p.type===type&&p.week>=w&&p.week<w+4);if(group.length)pages.push('<div class="k-print-page">'+(draft?'<p class="k-print-note">배정 미리보기</p>':'')+sheet(type,group,entries,true)+'</div>');}area.innerHTML=pages.join('');
+    const pages=[];for(const type of [tab()])for(let w=0;w<Number(typed().weeks);w+=4){const group=spans.filter(p=>p.type===type&&p.week>=w&&p.week<w+4);if(group.length)pages.push('<div class="k-print-page">'+(draft?'<p class="k-print-note">배정 미리보기</p>':'')+sheet(type,group,entries,true)+'</div>');}area.innerHTML=pages.join('');
   }
   function clipboardData(){const {spans,entries}=displayData();const out=[],tables=[];
     const safe=n=>/^[=+@\-]/.test(n)?"'"+n:n;
-    for(const type of K.types){const part=spans.filter(p=>p.type===type);if(!part.length)continue;
+    for(const type of [tab()]){const part=spans.filter(p=>p.type===type);if(!part.length)continue;
       const title=`${K.titles[type]} 설거지 및 뒷정리`,period=periodCaption(part[0].start,K.endOf(part.at(-1).start));
       out.push(title,period,['기간','아침','','점심','','저녁',''].join('\t'),['','설거지','뒷정리','설거지','뒷정리','설거지','뒷정리'].join('\t'));
       let html=`<tr><th colspan="7">${title}</th></tr><tr><td colspan="7">${period}</td></tr><tr><th rowspan="2">기간</th>${K.meals.map(m=>`<th colspan="2">${K.titles[m]}</th>`).join('')}</tr><tr>${'<th>설거지</th><th>뒷정리</th>'.repeat(3)}</tr>`;
@@ -603,10 +622,12 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #cfd
   for(const type of K.types){const box=$(type==='weekday'?'kNoteWeekday':'kNoteWeekend');box.oninput=()=>{settings().notes={...(settings().notes||{}),[type]:box.value};saveForm();};}
   // Re-assign only the given confirmed slots (members who became away).
   function redoKeys(keys){setError('');try{
-    draft=K.plan(getRecord(),settings(),parse,true,Math.random,awayOn,new Set(keys));draft.only=true;render();say('빠지는 회원이 있는 시간대만 다시 뽑았습니다. 확인 뒤 배정을 확정해 주세요.');
+    const first=[...keys].sort()[0].split('/')[0];if(K.kind(first)!==tab()){settings().tab=K.kind(first);saveForm();}
+    draft=K.plan(getRecord(),{...settings(),separate:true,weekday:true,weekend:true},parse,true,Math.random,awayOn,new Set(keys));draft.only=true;render(true);say('빠지는 회원이 있는 시간대만 다시 뽑았습니다. 확인 뒤 배정을 확정해 주세요.');
     $('kDraftBar').scrollIntoView({behavior:'smooth',block:'center'});
   }catch(e){setError(e.message);}}
-  $('kForm').onsubmit=draw;$('kStart').oninput=()=>change({start:$('kStart').value});$('kWeeks').oninput=()=>change({weeks:$('kWeeks').value});
+  $('kForm').onsubmit=draw;$('kStart').oninput=()=>change(tab()==='weekday'?{start:$('kStart').value}:{wStart:$('kStart').value});$('kWeeks').oninput=()=>change(tab()==='weekday'?{weeks:$('kWeeks').value}:{wWeeks:$('kWeeks').value});
+  $('kTabWeekday').onclick=()=>change({tab:'weekday'},true);$('kTabWeekend').onclick=()=>change({tab:'weekend'},true);
   $('kWeekday').onchange=()=>change({weekday:$('kWeekday').checked});$('kWeekend').onchange=()=>change({weekend:$('kWeekend').checked});$('kSeparate').onchange=()=>change({separate:$('kSeparate').checked},true);
   $('kReplace').onchange=()=>{draft=null;replace=$('kReplace').checked;setError('');render();};$('kCancel').onclick=()=>{draft=null;render();say('미리보기를 취소했습니다.');};
   $('kConfirm').onclick=async()=>{if(!draft||saving)return;saving=true;$('kConfirm').disabled=true;try{await saveDraft(draft);invalidate();render();}finally{saving=false;$('kConfirm').disabled=false;}};
@@ -937,7 +958,7 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #cfd
     $('dialogBody').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>saveAway(away.filter(a=>a.id!==b.dataset.del),'회원 사정을 지웠습니다.'));
     if($('awayClean'))$('awayClean').onclick=()=>saveAway(away.filter(a=>a.to>=today),'지난 회원 사정을 지웠습니다.');
   }
-  function help(){showDialog('사용 안내',`<h3>주방 뒷정리</h3><p>아침·점심·저녁에 가능한 회원 이름을 각 칸에 입력합니다. 같은 회원을 여러 시간대에 넣을 수 있습니다. 평일과 주말의 가능한 회원이 다르면 ‘주말 가능 명단을 따로 입력’을 선택하세요.</p><p>아침, 점심, 저녁에 각각 한 명을 뽑습니다. 평일은 월~금, 주말은 토~일에 같은 담당자가 맡습니다. ‘인쇄’를 누르면 평일표와 주말표가 각각 가로 A4 한 장(4주씩)으로 나옵니다. ‘인쇄할 때 표 아래 적을 말’에 적은 내용은 표 아래에 함께 인쇄됩니다. 가능한 회원이 많은 경우 한 사람이 같은 구간에 여러 끼를 맡는 일을 먼저 줄이고, 전체 주방 배정 횟수가 적은 회원을 우선합니다. 조건이 같은 후보 중 무작위로 뽑습니다. 비워 둔 시간대는 새로 배정하지 않습니다.</p><p>시작 주와 기간을 정하고 당번표 만들기, 배정 확정을 차례로 누르세요. 설거지 칸은 수기로 작성할 수 있습니다. ‘표 복사’로 엑셀에 붙여넣거나 ‘인쇄’로 게시용 당번표를 출력하세요.</p><h3>분리수거</h3><p>명단을 입력하고 기간과 요일을 정하면 날짜마다 두 명이 한 조를 이룹니다. 같은 명단에서는 누적 횟수 차이가 최대 1회이며 가능한 짝을 모두 사용한 뒤 다시 추첨합니다.</p><h3>회원 사정</h3><p>위쪽 ‘회원 사정’에서 입원·외박·휴원·외래 진료처럼 당번을 할 수 없는 기간을 적어 두면, 그 기간에는 그 회원을 빼고 뽑습니다. 주방은 평일(월~금)이나 주말(토~일) 구간 중 하루라도 빠지면 그 구간에서 뺍니다. 빠진 기간 때문에 덜 맡은 횟수는 돌아온 뒤 몰아서 채우지 않습니다.</p><p>이미 확정된 당번표에 빠지는 회원이 있으면 화면 위에 알려 줍니다. ‘빠지는 회원만 바꾸기’를 누르면 그 날짜·시간대의 빠지는 회원만 다른 회원으로 바꾸고, 나머지 당번은 그대로 둡니다.</p><h3>공평하게 뽑는 방법</h3><p>주방은 누적 횟수가 적은 회원을 먼저 뽑고, 바로 앞 구간(지난주 평일, 같은 주 평일과 주말)에 맡은 회원이 연달아 맡지 않도록 합니다. 분리수거는 누적 횟수 차이를 줄이고 같은 짝이 되풀이되지 않게 모든 짝을 한 번씩 돌린 뒤 다시 뽑습니다. 참여 현황에서 회원별 횟수와 빠진 날을 확인할 수 있습니다.</p><h3>기록 보관</h3><p>명단과 확정 기록은 이 브라우저에 저장됩니다. 기록 관리에서 두 업무를 함께 백업하거나 불러올 수 있습니다. 이전 버전의 일별 주방 당번표는 별도로 열람할 수 있습니다.</p>`);}
+  function help(){showDialog('사용 안내',`<h3>주방 뒷정리</h3><p>평일 당번표와 주말 당번표는 따로 만듭니다. 위쪽에서 ‘평일 당번표’ 또는 ‘주말 당번표’를 고르고, 아침·점심·저녁에 가능한 회원 이름을 각 칸에 입력합니다. 같은 회원을 여러 시간대에 넣을 수 있습니다. 명단, 시작 주, 기간, 인쇄는 평일과 주말이 각각 따로입니다.</p><p>아침, 점심, 저녁에 각각 한 명을 뽑습니다. 평일은 월~금, 주말은 토~일에 같은 담당자가 맡습니다. ‘인쇄’를 누르면 지금 고른 표(평일 또는 주말)가 가로 A4 한 장에 4주씩 나옵니다. ‘인쇄할 때 표 아래 적을 말’에 적은 내용은 표 아래에 함께 인쇄됩니다. 가능한 회원이 많은 경우 한 사람이 같은 구간에 여러 끼를 맡는 일을 먼저 줄이고, 전체 주방 배정 횟수가 적은 회원을 우선합니다. 조건이 같은 후보 중 무작위로 뽑습니다. 비워 둔 시간대는 새로 배정하지 않습니다.</p><p>시작 주와 기간을 정하고 당번표 만들기, 배정 확정을 차례로 누르세요. 설거지 칸은 수기로 작성할 수 있습니다. ‘표 복사’로 엑셀에 붙여넣거나 ‘인쇄’로 게시용 당번표를 출력하세요.</p><h3>분리수거</h3><p>명단을 입력하고 기간과 요일을 정하면 날짜마다 두 명이 한 조를 이룹니다. 같은 명단에서는 누적 횟수 차이가 최대 1회이며 가능한 짝을 모두 사용한 뒤 다시 추첨합니다.</p><h3>회원 사정</h3><p>위쪽 ‘회원 사정’에서 입원·외박·휴원·외래 진료처럼 당번을 할 수 없는 기간을 적어 두면, 그 기간에는 그 회원을 빼고 뽑습니다. 주방은 평일(월~금)이나 주말(토~일) 구간 중 하루라도 빠지면 그 구간에서 뺍니다. 빠진 기간 때문에 덜 맡은 횟수는 돌아온 뒤 몰아서 채우지 않습니다.</p><p>이미 확정된 당번표에 빠지는 회원이 있으면 화면 위에 알려 줍니다. ‘빠지는 회원만 바꾸기’를 누르면 그 날짜·시간대의 빠지는 회원만 다른 회원으로 바꾸고, 나머지 당번은 그대로 둡니다.</p><h3>공평하게 뽑는 방법</h3><p>주방은 누적 횟수가 적은 회원을 먼저 뽑고, 바로 앞 구간(지난주 평일, 같은 주 평일과 주말)에 맡은 회원이 연달아 맡지 않도록 합니다. 분리수거는 누적 횟수 차이를 줄이고 같은 짝이 되풀이되지 않게 모든 짝을 한 번씩 돌린 뒤 다시 뽑습니다. 참여 현황에서 회원별 횟수와 빠진 날을 확인할 수 있습니다.</p><h3>기록 보관</h3><p>명단과 확정 기록은 이 브라우저에 저장됩니다. 기록 관리에서 두 업무를 함께 백업하거나 불러올 수 있습니다. 이전 버전의 일별 주방 당번표는 별도로 열람할 수 있습니다.</p>`);}
   const menuBtn=(id,ico,label,disabled=false)=>`<button class="menu-item" id="${id}" ${disabled?'disabled':''}>${icon(ico)}${label}</button>`;
   function manage(){
     showDialog('기록 관리',`<p>이 브라우저에 저장된 두 업무의 명단과 확정 기록을 관리합니다.</p>${menuBtn('exportData','save','백업 파일 내려받기')}${menuBtn('importData','upload','백업 파일 불러오기')}${menuBtn('undoPlan','undo',jobs[active]+' 최근 확정 되돌리기',active==='dining'?legacyDining||!records.dining.kitchenUndo:!records.recycling.undo)}${location.protocol==='file:'?'':'<a class="menu-item" href="./index.html" download="청소당번표.html">'+icon('save')+'오프라인 프로그램 내려받기</a>'}`);
