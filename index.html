@@ -76,6 +76,7 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #cfd
       <div class="panel-head"><div class="heading-group"><span class="icon-tile" data-icon="sliders"></span><h2 id="setupTitle">배정 설정</h2></div></div>
       <form id="setupForm" novalidate><div class="form-body">
         <div class="field-block"><div class="label-row"><label for="people">참여자 명단</label><span id="memberCount" class="counter">0명</span></div><textarea id="people" rows="3" spellcheck="false" placeholder="예) 가온, 나래, 다온, 마루 (캡처를 붙여넣어도 됩니다)" aria-describedby="namesHelp"></textarea><div class="field-hint" id="namesHelp">이름은 줄바꿈이나 쉼표로 구분하세요.</div><button type="button" id="copyRoster" class="inline-btn" hidden><span data-icon="copy"></span><span></span></button><button type="button" class="inline-btn cap-btn" data-cap-for="people"><span data-icon="camera"></span><span>캡처에서 이름 읽기</span></button></div>
+        <div class="field-block" id="prevBlock"><div class="label-row"><label for="prevPeople">지난번 당번</label><span id="prevCount" class="counter">0명</span></div><textarea id="prevPeople" rows="2" spellcheck="false" placeholder="이번에 뺄 회원 (엑셀 당번표 캡처를 붙여넣어도 됩니다)"></textarea><button type="button" class="inline-btn cap-btn" data-cap-for="prevPeople"><span data-icon="camera"></span><span>캡처에서 이름 읽기</span></button></div>
         <div class="field-block"><div class="label-row"><span class="field-title" id="periodLabel">배정 기간</span><button type="button" id="wholeMonth" class="text-btn" title="당번표에 표시된 달의 1일부터 말일까지 선택합니다.">표시한 달 전체</button></div><div class="date-fields" role="group" aria-labelledby="periodLabel"><label class="date-field" for="startDate"><span>시작</span><input id="startDate" type="date" required></label><label class="date-field" for="endDate"><span>종료</span><input id="endDate" type="date" required></label></div></div>
         <div class="field-block" id="weekBlock"><div class="label-row"><span class="field-title" id="weekLabel">배정 요일</span><button class="text-btn" type="button" id="weekPreset">평일만</button></div><div class="week-buttons" id="weekButtons" role="group" aria-labelledby="weekLabel"></div></div>
         <label class="replace-option" id="replaceLabel" hidden><input type="checkbox" id="replace">확정된 날짜도 다시 배정</label>
@@ -138,6 +139,20 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
 .kitchen-setup .k-weekend-fields{margin-top:0;padding:0;background:none}
 .kitchen-setup .k-weekend-fields .k-group-title{display:none}
 @media(max-width:785px){.k-tabs{grid-column:1/-1}}
+@page recycle{size:A4 portrait;margin:16mm 15mm}
+@media print{
+#printArea .r-page{page:recycle;break-after:page;font-family:'Malgun Gothic','맑은 고딕',sans-serif;color:#000}
+#printArea .r-page:last-child{break-after:auto}
+#printArea .r-title{display:flex;flex-direction:column;align-items:center;font-size:26pt;font-weight:400;line-height:1.35;letter-spacing:0;color:#000;margin:4mm 0 0;text-align:center}
+#printArea .r-title span{font-size:18pt}
+#printArea .r-period{font-size:16pt;text-align:center;margin:6mm 0 6mm;color:#000}
+#printArea .r-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12pt}
+#printArea .r-table th,#printArea .r-table td{border:.25mm solid #000;text-align:center;vertical-align:middle;padding:0 .5mm;color:#000}
+#printArea .r-table th{background:#d9d9d9;font-weight:400;height:15mm;line-height:1.25;font-size:11pt}
+#printArea .r-table .r-names{font-size:12pt;white-space:nowrap;overflow:hidden}
+#printArea .r-table col.r-c1{width:7.4%}#printArea .r-table col.r-c2{width:16.6%}#printArea .r-table col.r-c3{width:12%}#printArea .r-table col.r-c4{width:14%}
+#printArea .r-draft{font-size:9pt;text-align:right;margin:0}
+}
 @page kitchen{size:A4 landscape;margin:9mm 10mm}
 @media print{
 #printArea .k-print-page{page:kitchen;break-after:page}
@@ -806,7 +821,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     try {localStorage.setItem(key,JSON.stringify(value)); localOnly.delete(key);return true;}
     catch {localOnly.add(key);storageWarning('이 브라우저에 저장할 수 없습니다. 창을 닫기 전에 기록 관리에서 백업 파일을 내려받으세요.');return false;}
   }
-  function validForm(f){return f && typeof f.text==='string' && typeof f.from==='string' && typeof f.to==='string' && Array.isArray(f.days) && f.days.every(x=>Number.isInteger(x)&&x>=0&&x<7) && new Set(f.days).size===f.days.length && (f.kitchen===undefined || Kitchen.validSettings(f.kitchen));}
+  function validForm(f){return f && typeof f.text==='string' && typeof f.from==='string' && typeof f.to==='string' && Array.isArray(f.days) && f.days.every(x=>Number.isInteger(x)&&x>=0&&x<7) && new Set(f.days).size===f.days.length && (f.kitchen===undefined || Kitchen.validSettings(f.kitchen)) && (f.prev===undefined || typeof f.prev==='string');}
   function validateRecord(r) {
     if (!r || !Array.isArray(r.groups) || !Array.isArray(r.rows) || typeof r.rev !== 'string') throw Error();
     if (r.blocks!==undefined && !Kitchen.validEntries(r.blocks)) throw Error();
@@ -871,14 +886,15 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
   function errorMessage(message){ui[active].error=message;$('formError').textContent=message;$('formError').hidden=!message;}
   function renderForm(loadFields=false) {
     const f=forms[active], v=ui[active];
-    if(loadFields){$('people').value=f.text;$('startDate').value=f.from;$('endDate').value=f.to;}
+    if(loadFields){$('people').value=f.text;$('prevPeople').value=f.prev||'';$('startDate').value=f.from;$('endDate').value=f.to;}
+    $('prevCount').textContent=new Set(namesFrom(f.prev||'')).size+'명';
     $('memberCount').textContent=new Set(namesFrom(f.text)).size+'명';
     $('weekButtons').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(f.days.includes(Number(b.dataset.day)))));
     const isWeek=f.days.length===5 && [1,2,3,4,5].every(i=>f.days.includes(i));
     $('weekPreset').textContent=isWeek?'매일':'평일만';
     const copy=$('copyRoster');copy.hidden=namesFrom(otherNames()).length<2;
     copy.lastElementChild.textContent=jobs[other()]+' 명단 가져오기';
-    $('weekBlock').hidden=active==='recycling';
+    $('weekBlock').hidden=active==='recycling';$('prevBlock').hidden=active!=='recycling';
     let overlap;if(active==='recycling'){let weeks=[];try{weeks=formWeeks(f);}catch{}const set=new Set(weeks),wf=records.recycling.weeklyFrom;overlap=records.recycling.rows.some(r=>isWeekly(r,wf)&&set.has(r.date));}
     else overlap=records[active].rows.some(r=>r.date>=f.from && r.date<=f.to && f.days.includes(asDate(r.date).getUTCDay()));
     $('replaceLabel').hidden=!overlap;$('replace').checked=overlap && v.replace;
@@ -935,7 +951,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     badge.className='state-badge '+(demo?'demo':previewHere?'preview':visible.length?'saved':'');badge.textContent=demo?'예시 당번표':previewHere?'미리보기':visible.length?'확정 당번표':'미배정';
     $('draftBar').hidden=!draft;
     if(draft?.stand){const parts=[`대신 하는 회원으로 바꾼 곳 ${draft.touched.size}곳 · 다른 당번은 그대로`];if(draft.missing.length)parts.push(`대신할 회원이 없는 곳 ${draft.missing.join(', ')}`);$('draftText').textContent=parts.join(' · ');}
-    else if(draft){const rew=draft.targets.size-draft.added.size;const parts=[];if(draft.added.size)parts.push(`신규 ${draft.added.size}${unit}`);if(rew)parts.push(`재배정 ${rew}${unit}`);if(draft.adjusted.size)parts.push(`이후 확정 당번 ${draft.adjusted.size}${unit} 변경`);if(draft.awayDays?.size)parts.push(`빠지는 회원을 빼고 배정 ${draft.awayDays.size}${unit}`);if(draft.skipped?.size)parts.push(`남은 회원이 2명보다 적어 비운 ${unit==='주'?'주':'날'} ${draft.skipped.size}${unit}`);if(draft.dropped)parts.push(`예전 하루 단위 당번 ${draft.dropped}일은 주 단위로 바뀝니다`);if(namesFrom(forms[active].text).length===2)parts.push('두 명이 매회 같은 조로 배정됩니다.');$('draftText').textContent=parts.join(' · ');}
+    else if(draft){const rew=draft.targets.size-draft.added.size;const parts=[];if(draft.added.size)parts.push(`신규 ${draft.added.size}${unit}`);if(rew)parts.push(`재배정 ${rew}${unit}`);if(draft.adjusted.size)parts.push(`이후 확정 당번 ${draft.adjusted.size}${unit} 변경`);if(draft.awayDays?.size)parts.push(`빠지는 회원을 빼고 배정 ${draft.awayDays.size}${unit}`);if(draft.skipped?.size)parts.push(`남은 회원이 2명보다 적어 비운 ${unit==='주'?'주':'날'} ${draft.skipped.size}${unit}`);if(draft.dropped)parts.push(`예전 하루 단위 당번 ${draft.dropped}일은 주 단위로 바뀝니다`);if(draft.skipPrev?.length)parts.push(`지난번에 한 회원 ${draft.skipPrev.length}명은 이번에 뺐습니다`);if(namesFrom(forms[active].text).length===2)parts.push('두 명이 매회 같은 조로 배정됩니다.');$('draftText').textContent=parts.join(' · ');}
     $('adjustDetails').hidden=!draft?.adjusted.size;
     if(draft?.adjusted.size){const oldRows=new Map(records[active].rows.map(r=>[r.date,r]));$('adjustRows').innerHTML='<table class="stats-table"><thead><tr><th>날짜</th><th>기존 당번</th><th>변경 당번</th></tr></thead><tbody>'+draft.rows.filter(r=>draft.adjusted.has(r.date)).map(r=>`<tr><td>${r.date}</td><td>${Rotation.shown(oldRows.get(r.date)).map(escapeHtml).join(' · ')}</td><td>${Rotation.shown(r).map(escapeHtml).join(' · ')}</td></tr>`).join('')+'</tbody></table>';}else{$('adjustDetails').open=false;$('adjustRows').replaceChildren();}
     if(v.mode==='calendar'){
@@ -972,7 +988,14 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     try{const weeks=formWeeks(f),old=records.recycling,wf=old.weeklyFrom;
       // 고른 첫 주부터 뒤에 있는 예전 하루 단위 행은 주 단위로 바꿉니다.
       const keep=old.rows.filter(r=>r.date<weeks[0]||isWeekly(r,wf));
-      const draft=Rotation.plan({...old,rows:keep},names,weeks,!$('replaceLabel').hidden && v.replace,Math.random,undefined,d=>awayOn(d,plusDays(d,6)));
+      // 지난번에 한 회원은 이번에 빼기(2026-12-14 사용자 요청 "저번에 한사람은 중복되지 않게"): '지난번 당번' 칸의 이름(엑셀로 만든
+      // 예전 당번표)과, 확정 기록에서 이번 첫 주 바로 앞 같은 길이(주 수) 동안 맡은 회원. 남는 회원이 2명보다 적으면 빼지 않습니다.
+      const doAgain=!$('replaceLabel').hidden && v.replace,first=weeks[0],back=plusDays(first,-7*weeks.length);
+      const before=keep.filter(r=>r.date<first&&rowEnd(r,wf)>=back);
+      const fromPrev=namesFrom(f.prev||'').filter(n=>names.includes(n)),fromRec=[...new Set(before.flatMap(r=>Rotation.shown(r)))].filter(n=>names.includes(n));
+      let skip=new Set([...fromPrev,...fromRec]);if(names.length-skip.size<2)skip=new Set();
+      const draft=Rotation.plan({...old,rows:keep},names,weeks,doAgain,Math.random,undefined,d=>{const off=awayOn(d,plusDays(d,6));return skip.size?new Set([...off,...skip]):off;});
+      draft.awayDays=new Set([...(draft.awayDays||[])].filter(d=>names.some(n=>awayOn(d,plusDays(d,6)).has(n))));draft.skipPrev=[...skip];
       draft.weeklyFrom=wf&&wf<=weeks[0]?wf:weeks[0];draft.dropped=old.rows.length-keep.length;draft.base=old.rev;v.draft=draft;v.month=draft.cut.slice(0,7);renderBoard();renderStats();say('당번표를 만들었습니다. 짝을 확인한 뒤 배정을 확정하세요.');
       if(matchMedia('(max-width:785px)').matches)$('draftBar').scrollIntoView({behavior:'smooth',block:'center'});
     }catch(err){errorMessage(err.message);}
@@ -1194,9 +1217,9 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     textarea.addEventListener('dragover',e=>{if([...(e.dataTransfer?.items||[])].some(i=>i.kind==='file'))e.preventDefault();});
     textarea.addEventListener('drop',e=>{const files=capImages(e.dataTransfer?.files);if(!files.length)return;e.preventDefault();capRead(textarea,files);});
   }
-  document.querySelectorAll('.k-input-row textarea,#people').forEach(capWire);
+  document.querySelectorAll('.k-input-row textarea,#people,#prevPeople').forEach(capWire);
   // 손으로 적다 겹친 이름도 칸을 벗어나면 하나만 남깁니다.
-  document.querySelectorAll('.k-input-row textarea,#people').forEach(t=>t.addEventListener('change',()=>{const raw=namesFrom(t.value),uniq=[...new Set(raw)];if(uniq.length<raw.length){t.value=uniq.join(', ');t.dispatchEvent(new Event('input',{bubbles:true}));say(`겹친 이름 ${raw.length-uniq.length}개를 뺐습니다.`);}}));
+  document.querySelectorAll('.k-input-row textarea,#people,#prevPeople').forEach(t=>t.addEventListener('change',()=>{const raw=namesFrom(t.value),uniq=[...new Set(raw)];if(uniq.length<raw.length){t.value=uniq.join(', ');t.dispatchEvent(new Event('input',{bubbles:true}));say(`겹친 이름 ${raw.length-uniq.length}개를 뺐습니다.`);}}));
   document.addEventListener('click',e=>{const b=e.target.closest('[data-cap-for]');if(!b)return;capTarget=$(b.dataset.capFor);$('capFile').value='';$('capFile').click();});
   $('capFile').onchange=e=>{const files=capImages(e.target.files);if(capTarget&&files.length)capRead(capTarget,files);};
   function help(){showDialog('사용 안내',`<h3>주방 뒷정리</h3><p>평일 당번표와 주말 당번표는 따로 만듭니다. 위쪽에서 ‘평일 당번표’ 또는 ‘주말 당번표’를 고르고, 아침·점심·저녁에 가능한 회원 이름을 각 칸에 입력합니다. 같은 회원을 여러 시간대에 넣을 수 있습니다. 명단, 시작 주, 기간, 인쇄는 평일과 주말이 각각 따로입니다.</p><p>아침, 점심, 저녁에 각각 한 명을 뽑습니다. 평일은 월~금(5일)을 한 명이 맡고, 주말은 토~일(2일)이라 같은 회원이 두 주 연달아 맡습니다. 그래서 평일 1번과 주말 2번이 비슷한 몫이 되도록 횟수를 셉니다. ‘인쇄’를 누르면 지금 고른 표(평일 또는 주말)가 가로 A4 한 장에 4주씩 나옵니다. ‘인쇄할 때 표 아래 적을 말’에 적은 내용은 표 아래에 함께 인쇄됩니다. 가능한 회원이 많은 경우 한 사람이 같은 구간에 여러 끼를 맡는 일을 먼저 줄이고, 전체 주방 배정 횟수가 적은 회원을 우선합니다. 조건이 같은 후보 중 무작위로 뽑습니다. 비워 둔 시간대는 새로 배정하지 않습니다.</p><p>시작 주와 기간을 정하고 당번표 만들기, 배정 확정을 차례로 누르세요. ‘표 복사’로 엑셀에 붙여넣거나 ‘인쇄’로 게시용 당번표를 출력하세요.</p><h3>분리수거</h3><p>명단을 입력하고 기간을 정하면 한 주(월~일)마다 두 명이 한 조가 되어 그 주 내내 분리수거를 맡습니다. 같은 명단에서는 누적 횟수 차이가 최대 1회이며 가능한 짝을 모두 사용한 뒤 다시 추첨합니다.</p><h3>캡처에서 이름 읽기</h3><p>회원 명단을 캡처해 이름 칸을 누른 뒤 붙여넣기(Ctrl+V)하거나, 칸 옆 사진 단추로 캡처 파일을 고르면 이름을 읽어 칸 뒤에 넣습니다. 이미 있는 이름은 다시 넣지 않습니다. 성으로 시작하는 2~4글자 이름만 읽으므로 별칭은 직접 입력해 주세요. 글자 인식은 이 브라우저 안에서 하고 캡처는 밖으로 보내지 않습니다. 처음 한 번은 인터넷에서 글자 인식 프로그램을 받습니다.</p><h3>회원 사정</h3><p>위쪽 ‘회원 사정’에서 입원·외박·휴원·외래 진료처럼 당번을 할 수 없는 기간을 적어 두면, 그 기간에는 그 회원을 빼고 뽑습니다. 주방은 평일(월~금)이나 주말(토~일) 구간 중 하루라도 빠지면 그 구간에서 뺍니다. 빠진 기간 때문에 덜 맡은 횟수는 돌아온 뒤 몰아서 채우지 않습니다.</p><p>이미 확정된 당번표에 빠지는 회원이 있으면 화면 위에 알려 줍니다. ‘빠지는 회원만 바꾸기’를 누르면 그 날짜·시간대의 빠지는 회원만 다른 회원으로 바꾸고, 나머지 당번은 그대로 둡니다.</p><h3>공평하게 뽑는 방법</h3><p>주방은 누적 횟수가 적은 회원을 먼저 뽑고, 바로 앞 구간(지난주 평일, 같은 주 평일과 주말)에 맡은 회원이 연달아 맡지 않도록 합니다. 분리수거는 누적 횟수 차이를 줄이고 같은 짝이 되풀이되지 않게 모든 짝을 한 번씩 돌린 뒤 다시 뽑습니다. 참여 현황에서 회원별 횟수와 빠진 날을 확인할 수 있습니다.</p><h3>기록 보관</h3><p>명단과 확정 기록은 이 브라우저에 저장됩니다. 기록 관리에서 두 업무를 함께 백업하거나 불러올 수 있습니다. 이전 버전의 일별 주방 당번표는 별도로 열람할 수 있습니다.</p>`);}
@@ -1241,7 +1264,25 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     $('noUndo').onclick=closeDialog;$('yesUndo').onclick=async()=>{await withLock(()=>{const latest=latestRecords(),old=latest[job];closeDialog();if(old.rev!==expected || !old.undo){records=latest;refreshAfterConflict();return;}
       const next={...latest,[job]:{...old,rev:newId(),rows:[...old.rows.filter(r=>r.date<u.cut),...u.tail],undo:null,...(u.weeklyFrom!==undefined?{weeklyFrom:u.weeklyFrom||undefined}:{})}};const saved=writeKey(keys.data,next);records=next;ui[job].draft=null;ui[job].replace=false;chooseJob(job);say(saved?'최근 배정을 확정 전 상태로 되돌렸습니다.':'배정을 되돌렸습니다. 창을 닫기 전에 백업해 주세요.');});};
   }
-  function printSheet(){if(active==='dining'&&!legacyDining){kitchenView.print();return;}const {v,demo,byDate,visible}=boardData(),area=$('printArea');
+  // 분리수거 인쇄(2026-12-14 사용자 요청 "저번달 분리수거 당번표... 인쇄하면 이렇게"): 엑셀 "분리수거장 청소당번표"처럼 A4 세로,
+  // 제목·기간 아래에 날짜 | 청소회원 이름 | 청소여부 체크 | 담당직원 확인 표 두 개를 나란히 놓고 하루에 한 줄씩 적습니다.
+  // 고른 배정 기간(시작 주~종료일)의 당번을 4주(28일)씩 한 장에 인쇄합니다. 기간 안에 당번이 없으면 보고 있는 달을 인쇄합니다.
+  function printRecycling(){const v=ui.recycling,saved=records.recycling,area=$('printArea'),f=forms.recycling;
+    const wf=v.draft?v.draft.weeklyFrom:saved.weeklyFrom,rows=v.draft?.rows||saved.rows;
+    let from=null,to=null;try{const w=formWeeks(f);from=w[0];to=plusDays(w.at(-1),6);}catch{}
+    let pick=from?rows.filter(r=>rowEnd(r,wf)>=from&&r.date<=to):[];
+    if(!pick.length)pick=rows.filter(r=>r.date.slice(0,7)===v.month||rowEnd(r,wf).slice(0,7)===v.month);
+    if(!pick.length){area.innerHTML='<h1>분리수거 당번표</h1><p>참여자 명단을 입력해 당번표를 만든 뒤 인쇄하세요.</p>';return;}
+    const days=pick.flatMap(r=>{const n=isWeekly(r,wf)?7:1,pair=Rotation.shown(r).join('/');return Array.from({length:n},(_,i)=>({date:plusDays(r.date,i),pair}));});
+    const dot=d=>`${d.slice(0,4)}.${Number(d.slice(5,7))}.${Number(d.slice(8,10))}`,md=d=>`${Number(d.slice(5,7))}/${Number(d.slice(8,10))}`;
+    const head='<th>날짜</th><th>청소회원 이름</th><th>청소여부 체크<br>(○, × )</th><th>담당직원<br>확인</th>';
+    const pages=[];for(let i=0;i<days.length;i+=28){const part=days.slice(i,i+28),half=Math.ceil(part.length/2),rh=Math.min(12.5,180/half).toFixed(2);
+      const cell=x=>x?`<td>${md(x.date)}</td><td class="r-names">${escapeHtml(x.pair)}</td><td></td><td></td>`:'<td></td><td></td><td></td><td></td>';
+      let body='';for(let j=0;j<half;j++)body+=`<tr style="height:${rh}mm">${cell(part[j])}${cell(part[j+half])}</tr>`;
+      pages.push(`<div class="r-page">${v.draft?'<p class="r-draft">배정 미리보기</p>':''}<h1 class="r-title">분리수거장 청소당번표<span>&lt;당번은 2인 1조로 진행되며 7일 단위로 교체됩니다.&gt;</span></h1><p class="r-period">(${dot(part[0].date)} ~ ${dot(part.at(-1).date)} 까지)</p><table class="r-table"><colgroup>${'<col class="r-c1"><col class="r-c2"><col class="r-c3"><col class="r-c4">'.repeat(2)}</colgroup><thead><tr>${head}${head}</tr></thead><tbody>${body}</tbody></table></div>`);}
+    area.innerHTML=pages.join('');
+  }
+  function printSheet(){if(active==='dining'&&!legacyDining){kitchenView.print();return;}if(active==='recycling'){printRecycling();return;}const {v,demo,byDate,visible}=boardData(),area=$('printArea');
     if(demo||!visible.length){area.innerHTML='<h1>청소 당번표</h1><p>참여자 명단을 입력해 당번표를 만든 뒤 인쇄하세요.</p>';return;}
     const isDraft=visible.some(r=>v.draft?.touched.has(r.date)),cells=monthCells(v.month);let table='<table class="print-grid"><thead><tr>'+weekdays.map((d,i)=>`<th class="${dayColor(i)}">${d}요일</th>`).join('')+'</tr></thead><tbody>';
     for(let j=0;j<cells.length;j+=7){table+='<tr>'+cells.slice(j,j+7).map(c=>{if(!c.inMonth)return '<td class="print-empty"></td>';const row=byDate.get(c.date);const badge=row&&v.draft?.touched.has(row.date)?'<small class="print-mark">미리보기</small>':'';return `<td><b class="${dayColor(c.w)}">${c.number}일${badge}</b>${row?'<span class="printed-pair">'+Rotation.shown(row).map(escapeHtml).join(' · ')+'</span>':''}</td>`;}).join('')+'</tr>';}
@@ -1252,7 +1293,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
   window.addEventListener('hashchange',()=>chooseJob(linkedJob()));
   $('jobDining').onclick=()=>openJob('dining');$('jobRecycling').onclick=()=>openJob('recycling');$('helpBtn').onclick=help;$('manageBtn').onclick=manage;$('awayBtn').onclick=()=>awayDialog();
   $('closeDialog').onclick=closeDialog;$('dialog').addEventListener('click',e=>{if(e.target===$('dialog')){const r=$('dialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog();}});
-  $('people').addEventListener('input',()=>editForm({text:$('people').value}));$('startDate').addEventListener('input',()=>editForm({from:$('startDate').value}));$('endDate').addEventListener('input',()=>editForm({to:$('endDate').value}));
+  $('people').addEventListener('input',()=>editForm({text:$('people').value}));$('prevPeople').addEventListener('input',()=>editForm({prev:$('prevPeople').value}));$('startDate').addEventListener('input',()=>editForm({from:$('startDate').value}));$('endDate').addEventListener('input',()=>editForm({to:$('endDate').value}));
   $('weekButtons').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=Number(b.dataset.day),f=forms[active];editForm({days:f.days.includes(i)?f.days.filter(d=>d!==i):[...f.days,i]});});
   $('wholeMonth').onclick=()=>{const month=ui[active].month;editForm({from:month+'-01',to:monthEnd(month)});renderForm(true);};
   $('weekPreset').onclick=()=>editForm({days:$('weekPreset').textContent==='매일'?[1,2,3,4,5,6,0]:[1,2,3,4,5]});
