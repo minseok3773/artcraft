@@ -1090,21 +1090,72 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
   let ocrScript=null,ocrWorker=null;
   function ocrLoad(){if(window.Tesseract)return Promise.resolve();return ocrScript||=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=OCR.lib;sc.integrity=OCR.sri;sc.crossOrigin='anonymous';sc.onload=ok;sc.onerror=()=>{ocrScript=null;sc.remove();no(new Error('load'));};document.head.append(sc);});}
   async function ocrGet(){await ocrLoad();return ocrWorker||=window.Tesseract.createWorker('kor',1,{workerPath:OCR.worker,corePath:OCR.core,langPath:OCR.lang}).catch(e=>{ocrWorker=null;throw e;});}
-  async function ocrPrepare(blob){
-    const img=await new Promise((ok,no)=>{const u=URL.createObjectURL(blob),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);ok(i);};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('image'));};i.src=u;});
-    const w=img.naturalWidth,h=img.naturalHeight;if(!w||!h)throw new Error('image');
-    const scale=Math.min(3,Math.max(1,1400/w),4000/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*scale);c.height=Math.round(h*scale);
-    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(img,0,0,c.width,c.height);
-    // 흑백으로 바꾸고, 엑셀 캡처의 표 테두리처럼 긴 가로·세로 선을 지웁니다(선이 있으면 글자를 거의 못 읽음).
+  function ocrImage(blob){return new Promise((ok,no)=>{const u=URL.createObjectURL(blob),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);if(!i.naturalWidth||!i.naturalHeight)no(new Error('image'));else ok(i);};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('image'));};i.src=u;});}
+  // 그림을 scale배로 키워 흑백으로 바꾸고, 엑셀 캡처의 표 테두리처럼 긴 가로·세로 선을 지웁니다(선이 있으면 글자를 거의 못 읽음).
+  function ocrPrepare(img,scale,gray=false){
+    const w=img.naturalWidth,h=img.naturalHeight,c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
+    const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(img,0,0,c.width,c.height);
     const W=c.width,H=c.height,d=g.getImageData(0,0,W,H),px=d.data,dark=new Uint8Array(W*H);
     for(let i=0,j=0;j<W*H;i+=4,j++){const v=.299*px[i]+.587*px[i+1]+.114*px[i+2];dark[j]=v<165?1:0;}
-    const erase=new Uint8Array(W*H),TH=Math.max(90,W*.12),TV=Math.max(90,H*.12);
+    const erase=new Uint8Array(W*H),TH=Math.max(Math.min(90,W*.8),W*.12),TV=Math.max(Math.min(90,H*.8),H*.12);
     for(let y=0;y<H;y++){let run=0;for(let x=0;x<=W;x++){if(x<W&&dark[y*W+x])run++;else{if(run>=TH)for(let k=x-run;k<x;k++)erase[y*W+k]=1;run=0;}}}
     for(let x=0;x<W;x++){let run=0;for(let y=0;y<=H;y++){if(y<H&&dark[y*W+x])run++;else{if(run>=TV)for(let k=y-run;k<y;k++)erase[k*W+x]=1;run=0;}}}
     // 선이 만나는 곳에 남는 점까지 지우도록 지운 자리를 2칸 넓힙니다.
     const wide=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!erase[y*W+x])continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const yy=y+dy,xx=x+dx;if(yy>=0&&yy<H&&xx>=0&&xx<W)wide[yy*W+xx]=1;}}
-    for(let i=0,j=0;j<W*H;i+=4,j++){const v=dark[j]&&!wide[j]?0:255;px[i]=px[i+1]=px[i+2]=v;}
-    g.putImageData(d,0,0);return c;
+    const ink=new Uint8Array(W*H);
+    for(let i=0,j=0;j<W*H;i+=4,j++){const on=dark[j]&&!wide[j];ink[j]=on?1:0;const l=.299*px[i]+.587*px[i+1]+.114*px[i+2],v=wide[j]?255:gray?(l>200?255:Math.round(l)):on?0:255;px[i]=px[i+1]=px[i+2]=v;}
+    g.putImageData(d,0,0);return {canvas:c,ink,W,H,scale};
+  }
+  // 글자 줄 찾기: 검은 점이 있는 가로줄 묶음. 글자 안의 작은 틈은 잇고, 선을 지우고 남은 작은 점은 버립니다.
+  function ocrBands({ink,W,H}){
+    const rows=new Uint16Array(H);for(let y=0;y<H;y++){let n=0;for(let x=0;x<W;x++)n+=ink[y*W+x];rows[y]=n;}
+    let raw=[];for(let y=0,s=-1;y<=H;y++){if(y<H&&rows[y]>0){if(s<0)s=y;}else if(s>=0){raw.push([s,y]);s=-1;}}
+    if(!raw.length)return [];
+    const hs=raw.map(([a,b])=>b-a).sort((a,b)=>a-b),big=hs[Math.floor(hs.length*.75)];
+    const merged=[];for(const r of raw){const last=merged.at(-1);if(last&&r[0]-last[1]<Math.max(2,big*.4))last[1]=r[1];else merged.push([...r]);}
+    const mh=merged.map(([a,b])=>b-a).sort((a,b)=>a-b),med=mh[Math.floor(mh.length/2)];
+    return merged.filter(([a,b])=>b-a>=Math.max(3,med*.35));
+  }
+  function ocrCrop({canvas,W,H},[a,b]){
+    const pad=Math.round((b-a)*.6),m=24,c=document.createElement('canvas');c.width=W+m*2;c.height=b-a+pad*2;
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+    const y0=Math.max(0,a-pad),y1=Math.min(H,b+pad);g.drawImage(canvas,0,y0,W,y1-y0,m,y0-(a-pad),W,y1-y0);return c;
+  }
+  // 캡처 한 장 읽기(2026-12-14 사용자 "캡쳐해서 올리면 몇개의 이름을 못읽어"): 글자 크기를 재서 알맞게 키운 뒤
+  // 한 줄씩 따로 읽고(한 줄 모드), 두 가지 크기로 읽어 줄마다 더 확실한(신뢰도 높은) 쪽을 씁니다.
+  // 줄을 찾지 못하면 예전처럼 그림 전체를 읽습니다.
+  async function ocrNamesFrom(worker,blob){
+    const img=await ocrImage(blob),w=img.naturalWidth,h=img.naturalHeight,fit=s=>Math.min(s,Math.sqrt(9e6/(w*h)));
+    const base=ocrPrepare(img,fit(Math.min(3,Math.max(1,1400/w),4000/Math.max(w,h)))),bands=ocrBands(base);
+    const whole=async()=>{await worker.setParameters({tessedit_pageseg_mode:'6'});const {data}=await worker.recognize(base.canvas);return capNames(data.text||'');};
+    if(!bands.length||bands.length>80)return whole();
+    const hs=bands.map(([a,b])=>b-a).sort((a,b)=>a-b),textH=hs[Math.floor(hs.length/2)]/base.scale;
+    await worker.setParameters({tessedit_pageseg_mode:'7'});
+    // 세 번째·네 번째는 흑백으로 바꾸지 않은 회색 그림(작은 글자에서 획이 덜 뭉개짐)이며, 아직 확실하지 않은 줄만 다시 읽습니다.
+    const passes=[[34,false],[50,false],[42,true],[60,true]];
+    // 줄마다 읽은 결과를 모아 같은 이름이 여러 번 나오면 신뢰도를 더합니다(여러 번 같게 읽힌 이름이 이김).
+    const votes=bands.map(()=>new Map()),sure=k=>{const v=[...votes[k].values()];return v.length===1&&v[0].n>=2&&v[0].min>=85;};
+    try{for(const [target,gray] of passes){if(gray&&bands.every((_,k)=>sure(k)))break;
+      const sc=fit(Math.max(.5,Math.min(8,target/textH))),pass=!gray&&Math.abs(sc-base.scale)<.05?base:ocrPrepare(img,sc,gray);
+      const pb=pass===base?bands:ocrBands(pass);
+      for(const band of pb){const mid=(band[0]+band[1])/2/pass.scale;
+        let k=0;for(let i=1;i<bands.length;i++)if(Math.abs((bands[i][0]+bands[i][1])/2/base.scale-mid)<Math.abs((bands[k][0]+bands[k][1])/2/base.scale-mid))k=i;
+        if(gray&&sure(k))continue;
+        const {data}=await worker.recognize(ocrCrop(pass,band),{},{text:true,blocks:true});const names=capNames(data.text||'');
+        // 줄 전체가 아니라 이름 낱말의 신뢰도로 견줍니다(앞뒤에 남은 점·선 때문에 줄 신뢰도가 낮아지는 일이 있음).
+        const words=(data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines.flatMap(l=>l.words)));
+        const confs=names.map(n=>{const part=words.map(w=>(w.text||'').normalize('NFC').replace(/[^가-힣]/gu,'')).map((t,i)=>[t,words[i].confidence]).filter(([t])=>t&&n.includes(t));return part.length?Math.min(...part.map(x=>x[1])):0;}),conf=names.length?Math.min(...confs):0;
+        if(names.length){const key=names.join(','),v=votes[k].get(key)||{names,sum:0,n:0,min:100,confs:names.map(()=>0)};v.sum+=Math.max(conf,1);v.n++;v.min=Math.min(v.min,conf);names.forEach((_,i)=>v.confs[i]+=Math.max(confs[i],1));votes[k].set(key,v);}}
+    }}finally{await worker.setParameters({tessedit_pageseg_mode:'6'});}
+    // 한 줄에 이름이 여럿(나란히 붙인 캡처)이면 자리마다 따로 표를 셉니다.
+    const out=[];out.unsure=[];for(const m of votes){const all=[...m.values()];if(!all.length)continue;
+      const byLen=new Map();for(const v of all)byLen.set(v.names.length,(byLen.get(v.names.length)||0)+v.n);
+      const L=[...byLen].sort((a,b)=>b[1]-a[1]||b[0]-a[0])[0][0],same=all.filter(v=>v.names.length===L);
+      for(let i=0;i<L;i++){const tally=new Map();for(const v of same)tally.set(v.names[i],(tally.get(v.names[i])||0)+v.confs[i]);
+        const [n,score]=[...tally].sort((a,b)=>b[1]-a[1])[0];if(!out.includes(n))out.push(n);
+        // 표가 갈렸거나 신뢰도가 낮은 이름은 알림에 "확인" 표시
+        if(tally.size>1&&score<150||score<70)out.unsure.push(n);}}
+    return out.length?out:whole();
   }
   const SURNAMES=new Set('김이박최정강조윤장임한오서신권황안송류유전홍고문양손배백허남심노하곽성차주우구민진나지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예봉경사부'.split(''));
   const CAP_STOP=new Set(['아침','점심','저녁','평일','주말','회원','명단','이름','성명','번호','가능','당번','기간','뒷정리','설거지','시간대','참여자','분리수거','주방','비고','합계','시작','종료','오전','오후','명단표','당번표','주간','월간','이용자','담당','담당자','요일','날짜','기타','주의','연번','순번','성별','남자','여자','전화','연락처','주소','생년월일','사진','캡처','입력','가능한']);
@@ -1120,8 +1171,8 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
   async function capRead(textarea,blobs){
     if(textarea.dataset.reading)return;textarea.dataset.reading='1';textarea.classList.add('reading');const was=textarea.readOnly;textarea.readOnly=true;
     say('캡처에서 이름을 읽는 중입니다. 처음에는 글자 인식 프로그램을 받느라 조금 걸립니다.');
-    try{const worker=await ocrGet();const found=[];
-      for(const b of blobs){const {data}=await worker.recognize(await ocrPrepare(b));for(const n of capNames(data.text||''))if(!found.includes(n))found.push(n);}
+    try{const worker=await ocrGet();const found=[],unsure=[];
+      for(const b of blobs){const got=await ocrNamesFrom(worker,b);for(const n of got)if(!found.includes(n))found.push(n);for(const n of got.unsure||[])if(!unsure.includes(n))unsure.push(n);}
       const raw=namesFrom(textarea.value),have=[...new Set(raw)],dup=raw.length-have.length;
       // 이미 있는 이름과 한 글자만 다른 이름(글자 인식이 잘못 읽은 경우가 많음)은 넣지 않고 알려 줍니다.
       const near=n=>have.find(h=>h!==n&&h.length===n.length&&n.length>=3&&h[0]===n[0]&&[...h].filter((ch,i)=>ch!==n[i]).length===1);
@@ -1130,6 +1181,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
       if(added.length||dup){textarea.value=[...have,...added].join(', ');textarea.dispatchEvent(new Event('input',{bubbles:true}));}
       const msg=[];if(added.length)msg.push(`이름 ${added.length}명을 넣었습니다: ${added.join(', ')}`);else msg.push('새로 넣을 이름이 없습니다');
       const skipped=found.filter(n=>have.includes(n)).length;if(skipped)msg.push(`이미 있는 이름 ${skipped}명은 뺐습니다`);if(dup)msg.push(`칸 안에 겹쳐 있던 이름 ${dup}개를 정리했습니다`);
+      const check=unsure.filter(n=>added.includes(n));if(check.length)msg.push(`흐리게 읽혀 틀렸을 수 있는 이름: ${check.join(', ')} — 확인해 주세요`);
       if(similar.length)msg.push(`비슷한 이름이라 넣지 않았습니다: ${similar.join(', ')} — 다른 사람이면 직접 적어 주세요`);
       say(msg.join(' · ')+'.');
     }catch(e){say(e.message==='image'?'그림을 열 수 없습니다. 다른 캡처로 다시 해 주세요.':'글자 인식 프로그램을 받지 못했습니다. 인터넷 연결을 확인해 주세요.');}
