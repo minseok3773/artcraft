@@ -1174,15 +1174,16 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     try{const worker=await ocrGet();const found=[],unsure=[];
       for(const b of blobs){const got=await ocrNamesFrom(worker,b);for(const n of got)if(!found.includes(n))found.push(n);for(const n of got.unsure||[])if(!unsure.includes(n))unsure.push(n);}
       const raw=namesFrom(textarea.value),have=[...new Set(raw)],dup=raw.length-have.length;
-      // 이미 있는 이름과 한 글자만 다른 이름(글자 인식이 잘못 읽은 경우가 많음)은 넣지 않고 알려 줍니다.
-      const near=n=>have.find(h=>h!==n&&h.length===n.length&&n.length>=3&&h[0]===n[0]&&[...h].filter((ch,i)=>ch!==n[i]).length===1);
-      const added=[],similar=[];for(const n of found){if(have.includes(n)||added.includes(n))continue;const m=near(n);if(m)similar.push(`${n}(${m}?)`);else added.push(n);}
+      // 이미 있는 이름과 한 글자만 다른 이름은 넣고 알림으로 확인을 부탁합니다(2026-12-14 김영윤·김영훈이 따로 캡처되어 빠진 일).
+      // 단, 같은 캡처에서 두 이름이 모두 읽혔으면(김영윤·김영훈처럼 다른 줄) 다른 사람이므로 넣습니다(2026-12-14).
+      const near=n=>have.find(h=>h!==n&&!found.includes(h)&&h.length===n.length&&n.length>=3&&h[0]===n[0]&&[...h].filter((ch,i)=>ch!==n[i]).length===1);
+      const added=[],similar=[];for(const n of found){if(have.includes(n)||added.includes(n))continue;const m=near(n);if(m)similar.push(`${n}(${m}${(m.charCodeAt(m.length-1)-0xAC00)%28?'과':'와'} 비슷)`);added.push(n);}
       if(!found.length){say('캡처에서 이름을 찾지 못했습니다. 이름이 잘 보이게 크게 캡처하거나 직접 입력해 주세요.');return;}
       if(added.length||dup){textarea.value=[...have,...added].join(', ');textarea.dispatchEvent(new Event('input',{bubbles:true}));}
       const msg=[];if(added.length)msg.push(`이름 ${added.length}명을 넣었습니다: ${added.join(', ')}`);else msg.push('새로 넣을 이름이 없습니다');
       const skipped=found.filter(n=>have.includes(n)).length;if(skipped)msg.push(`이미 있는 이름 ${skipped}명은 뺐습니다`);if(dup)msg.push(`칸 안에 겹쳐 있던 이름 ${dup}개를 정리했습니다`);
       const check=unsure.filter(n=>added.includes(n));if(check.length)msg.push(`흐리게 읽혀 틀렸을 수 있는 이름: ${check.join(', ')} — 확인해 주세요`);
-      if(similar.length)msg.push(`비슷한 이름이라 넣지 않았습니다: ${similar.join(', ')} — 다른 사람이면 직접 적어 주세요`);
+      if(similar.length)msg.push(`이미 있는 이름과 한 글자만 다른 이름: ${similar.join(', ')} — 같은 사람을 잘못 읽은 것이면 지워 주세요`);
       say(msg.join(' · ')+'.');
     }catch(e){say(e.message==='image'?'그림을 열 수 없습니다. 다른 캡처로 다시 해 주세요.':'글자 인식 프로그램을 받지 못했습니다. 인터넷 연결을 확인해 주세요.');}
     finally{delete textarea.dataset.reading;textarea.classList.remove('reading');textarea.readOnly=was;}
