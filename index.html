@@ -559,18 +559,8 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     const fresh=units.flatMap(u=>u.starts.map(start=>({start,meal:u.meal,name:u.name})));
     const blocks=[...fixed,...fresh].sort(order);
     const added=fresh.filter(e=>!oldMap.has(key(e))).length;
-    // 대체자(2026-12-11 사용자 요청 "표 아래에 대체자로 해서 미배정된 사람중에 한명이 하도록"): 이번에 뽑은 평일표·주말표마다
-    // 그 기간에 한 번도 맡지 않은 회원 가운데 한 명. 한 번도 맡아 본 적 없는 회원 → 지금까지 덜 맡은 회원 → 무작위 순서.
-    // 그 기간 내내 빠지는 회원은 고르지 않습니다. 고른 기간과 겹치는 예전 대체자는 바꿉니다. 비어 있는 자리 다시 뽑기는 그대로 둡니다.
-    let subs=(record.kitchenSubs||[]).slice();
-    if(!onlyKeys){for(const type of types){const ss=spans.filter(p=>p.type===type).map(p=>p.start);if(!ss.length)continue;
-      const from=ss[0],to=ss.at(-1),inRange=new Set(blocks.filter(e=>kind(e.start)===type&&e.start>=from&&e.start<=to).map(e=>e.name));
-      const ever=new Set(blocks.filter(e=>kind(e.start)===type).map(e=>e.name));
-      const cands=[...new Set(meals.flatMap(m=>pools[type][m]))].filter(n=>!inRange.has(n)&&ss.some(st=>!awayFor(st).has(n)));
-      const pick=shuffle(cands,random).sort((a,b)=>(ever.has(a)-ever.has(b))||(cur(a)-cur(b)))[0];
-      subs=subs.filter(x=>!(x.type===type&&x.from<=to&&x.to>=from));
-      if(pick)subs.push({type,from,to,name:pick});}
-      subs.sort((a,b)=>a.from.localeCompare(b.from));}
+    // 대체자 기능은 2026-12-15 사용자 요청("대체자는 빼자 헷갈린당")으로 뺐습니다. 예전 기록(kitchenSubs)은 지우지 않고 그대로 둡니다.
+    const subs=(record.kitchenSubs||[]).slice();
     let repeated=0;for(const start of requested.keys()){const names=blocks.filter(e=>e.start===start).map(e=>e.name);if(new Set(names).size<names.length)repeated++;}
     // 이 당번표(평일 또는 주말) 명단 회원의 횟수 차이와, 차이를 만드는 끼
     const totals=new Map();for(const e of blocks)increment(totals,e.name,W(kind(e.start)));
@@ -634,28 +624,8 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     return {spans,entries,shown,demo};
   }
   const noteOf=type=>(settings().notes?.[type]||'').trim();
-  function subsFor(type,spans){if(!spans.length)return [];const a=spans[0].start,b=spans.at(-1).start;
-    return ((draft?draft.subs:getRecord().kitchenSubs)||[]).filter(x=>x.type===type&&x.from<=b&&x.to>=a);}
-  function subText(type,spans){const list=subsFor(type,spans);if(!list.length)return '';
-    return list.length===1?list[0].name:list.map(x=>`${x.name}(${range(x.from,K.endOf(x.to))})`).join(', ');}
-  // 대체자 기록이 없는 예전 확정 표(대체자 기능 전에 확정한 표)에도 한 번 골라 저장합니다(2026-12-11 "왜 여기에는 대체자 안보여?").
-  function fillSub(type,spans,entries){
-    const record=getRecord(),mine=spans.filter(p=>K.meals.some(m=>entries.has(K.key({start:p.start,meal:m}))));
-    if(draft||!mine.length||!(record.blocks||[]).length||subsFor(type,mine).length)return;
-    let pools;try{pools=K.poolsFor({...settings(),separate:true,weekday:true,weekend:true},parse);}catch{return;}
-    const from=mine[0].start,to=mine.at(-1).start,blocks=record.blocks.filter(e=>K.kind(e.start)===type);
-    const inRange=new Set(blocks.filter(e=>e.start>=from&&e.start<=to).map(e=>e.name)),count=new Map();
-    for(const e of blocks)count.set(e.name,(count.get(e.name)||0)+1);
-    const cands=[...new Set(K.meals.flatMap(m=>pools[type][m]))].filter(n=>!inRange.has(n)&&mine.some(p=>!awayOn(p.start,K.endOf(p.start)).has(n)));
-    if(!cands.length)return;
-    const random=Rotation.seeded(Number(from.replaceAll('-',''))),order=cands.map(n=>[n,random()]);
-    order.sort((a,b)=>((count.get(a[0])||0)-(count.get(b[0])||0))||(a[1]-b[1]));
-    saveSubs([...(record.kitchenSubs||[]),{type,from,to,name:order[0][0]}].sort((a,b)=>a.from.localeCompare(b.from)));
-  }
   function sheet(type,spans,entries,print=false){
     if(!spans.length)return '';
-    if(!print)fillSub(type,spans,entries);
-    const sub=subText(type,spans);
     const heading=K.meals.map(m=>`<th scope="col">${K.titles[m]}</th>`).join('');
     const confirmed=byId(getRecord().blocks||[]);
     const rows=spans.map(({start})=>{
@@ -667,7 +637,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
       }).join('');
       return `<tr><th class="date-range" scope="row">${range(start,K.endOf(start))}</th>${cells}</tr>`;
     }).join('');
-    return `<section class="k-sheet ${type}"><div class="k-sheet-head"><h3>${K.titles[type]} 뒷정리 당번표</h3><p>${print?longCaption(spans[0].start,K.endOf(spans.at(-1).start)):periodCaption(spans[0].start,K.endOf(spans.at(-1).start))}</p></div><div class="k-scroll" tabindex="0" aria-label="${K.titles[type]} 당번표"><table class="k-table"><colgroup><col class="k-date-col"><col><col><col></colgroup><thead><tr><th scope="col">기간</th>${heading}</tr></thead><tbody>${rows}</tbody></table></div>${sub?`<p class="k-sub"><span>대체자</span><b>${escapeHtml(sub)}</b></p>`:''}${print&&noteOf(type)?`<p class="k-sheet-note">${escapeHtml(noteOf(type))}</p>`:''}</section>`;
+    return `<section class="k-sheet ${type}"><div class="k-sheet-head"><h3>${K.titles[type]} 뒷정리 당번표</h3><p>${print?longCaption(spans[0].start,K.endOf(spans.at(-1).start)):periodCaption(spans[0].start,K.endOf(spans.at(-1).start))}</p></div><div class="k-scroll" tabindex="0" aria-label="${K.titles[type]} 당번표"><table class="k-table"><colgroup><col class="k-date-col"><col><col><col></colgroup><thead><tr><th scope="col">기간</th>${heading}</tr></thead><tbody>${rows}</tbody></table></div>${print&&noteOf(type)?`<p class="k-sheet-note">${escapeHtml(noteOf(type))}</p>`:''}</section>`;
   }
   function renderStats(){
     const rows=getRecord().blocks||[], people=[...new Set([...uniqueNames(),...rows.map(r=>r.name)])].sort((a,b)=>a.localeCompare(b,'ko'));
@@ -730,7 +700,6 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
       let html=`<tr><th colspan="4">${title}</th></tr><tr><td colspan="4">${period}</td></tr><tr><th>기간</th>${K.meals.map(m=>`<th>${K.titles[m]}</th>`).join('')}</tr>`;
       for(const {start} of part){const dates=range(start,K.endOf(start)),names=K.meals.map(meal=>safe(entries.get(K.key({start,meal}))?.name||''));out.push([dates,...names].join('\t'));
         html+=`<tr><td>${dates}</td>${names.map(n=>`<td>${escapeHtml(n)}</td>`).join('')}</tr>`;}
-      const sub=subText(type,part);if(sub){out.push(['대체자',safe(sub)].join('\t'));html+=`<tr><td>대체자</td><td colspan="3">${escapeHtml(sub)}</td></tr>`;}
       out.push('');tables.push(html);
     }
     return {text:out.join('\r\n'),html:'<table border="1">'+tables.join('<tr><td colspan="4"></td></tr>')+'</table>'};
@@ -1087,9 +1056,8 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     const count=new Map();for(const e of blocks)count.set(e.name,(count.get(e.name)||0)+(Kitchen.kind(e.start)==='weekend'?.5:1));
     const off=awayOn(start,end),sameWeek=new Set(blocks.filter(e=>e.start===start&&e.meal!==meal).map(e=>e.name));
     const rc=records.recycling,recBusy=new Set(rc.rows.filter(r=>r.date<=end&&rowEnd(r,rc.weeklyFrom)>=start).flatMap(r=>Rotation.shown(r)));
-    const subName=(rec.kitchenSubs||[]).find(x=>x.type===type&&x.from<=start&&x.to>=start)?.name;
-    const opts=everyone.filter(n=>n!==entry.name).map(n=>{const notes=[];if(n===subName)notes.push('대체자');if(!inMeal.includes(n))notes.push('이 시간대 명단 밖');if(sameWeek.has(n))notes.push('이 주 다른 끼');if(recBusy.has(n))notes.push('같은 주 분리수거');if(off.has(n))notes.push('빠지는 기간');
-      return {name:n,count:Math.round((count.get(n)||0)*10)/10,notes,off:off.has(n),rank:(n===subName?-2:0)+(inMeal.includes(n)?0:5)+(sameWeek.has(n)||recBusy.has(n)?2:0)+(count.get(n)||0)};}).sort((a,b)=>a.rank-b.rank||a.name.localeCompare(b.name,'ko'));
+    const opts=everyone.filter(n=>n!==entry.name).map(n=>{const notes=[];if(!inMeal.includes(n))notes.push('이 시간대 명단 밖');if(sameWeek.has(n))notes.push('이 주 다른 끼');if(recBusy.has(n))notes.push('같은 주 분리수거');if(off.has(n))notes.push('빠지는 기간');
+      return {name:n,count:Math.round((count.get(n)||0)*10)/10,notes,off:off.has(n),rank:(inMeal.includes(n)?0:5)+(sameWeek.has(n)||recBusy.has(n)?2:0)+(count.get(n)||0)};}).sort((a,b)=>a.rank-b.rank||a.name.localeCompare(b.name,'ko'));
     const firstOpt=opts.find(o=>!o.off);if(firstOpt)firstOpt.notes.unshift('추천');const first=firstOpt?.name;
     showDialog('당번 한 명 바꾸기',`<p><strong>${Kitchen.titles[type]} ${md(start)}~${md(end)} ${Kitchen.titles[meal]}</strong> · 지금 맡은 회원: <strong>${escapeHtml(entry.name)}</strong></p>
       <form class="away-form" id="swapForm" novalidate><label class="wide">바꿀 회원<select id="swapName">${swapOptions(opts,first)}</select></label><label class="wide">명단에 없는 회원이면 직접 쓰기<input id="swapFree" type="text" autocomplete="off" placeholder="비워 두면 위에서 고른 회원"></label>
@@ -1099,8 +1067,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
       await withLock(()=>{const latest=latestRecords(),old=latest.dining;closeDialog();if(old.rev!==rec.rev){records=latest;refreshAfterConflict();return;}
         const prevBlock=(old.blocks||[]).find(x=>Kitchen.key(x)===id);if(!prevBlock)return;
         const blocks2=(old.blocks||[]).map(x=>Kitchen.key(x)===id?{...x,name}:x);
-        // 대체자가 그 자리를 맡으면 그 표의 대체자는 비워서 새로 고르게 합니다.
-        const subs=(old.kitchenSubs||[]).filter(x=>!(x.type===type&&x.from<=start&&x.to>=start&&x.name===name));
+        const subs=old.kitchenSubs||[];
         const next={...latest,dining:{...old,rev:newId(),blocks:blocks2,kitchenSubs:subs,kitchenUndo:{keys:[id],previous:[prevBlock],subs:old.kitchenSubs||[]}}};
         const saved=writeKey(keys.data,next);records=next;kitchenView.invalidate();refreshScreen();
         say(`${md(start)} ${Kitchen.titles[meal]}: ${entry.name} → ${name}(으)로 바꿨습니다.${saved?'':' 창을 닫기 전에 백업해 주세요.'}`);});};
