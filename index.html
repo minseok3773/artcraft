@@ -781,6 +781,9 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
 function createCleaningView({$,escapeHtml,icon,today,parse,say,showDialog,closeDialog,readKey,writeKey}){
   const KEY='duty-note.v2.cleaning';
   const PLACES=[['탕비실',1],['식당',1],['정수기&쓰레기통',1],['외부출입구(좌)',1],['외부출입구(우)',1],['현관유리창',1],['현관 및 신발장',1],['생활실 유리창 및 화장대',1],['1층 로비',2],['3층 프로그램실',1],['3층 체력단련실',1],['2층 창문, 유리창',1],['2층 복도',1],['1층 복도',1],['2층세탁실&정수기',1],['2층 샤워실',1],['세면장',1],['2층 로비',2],['쓰레기통&외부출입구(월~목)',1],['쓰레기통&외부출입구(금~일)',1],['이불방',1],['1~2층 계단',1],['3~4층 계단',1],['엘레베이터',1]];
+  // 여자·남자 생활실 구역(2026-12-17 사용자가 알려 줌). 나머지는 공동. 띄어쓰기·쉼표는 무시하고 이름으로 맞춥니다.
+  const AREA_PRESET={f:['탕비실','식당','정수기&쓰레기통','생활실 유리창 및 화장대'],m:['2층 창문, 유리창','2층 복도','2층세탁실&정수기','2층 샤워실','세면장','2층 로비','1~2층 계단','3~4층 계단']};
+  const placeKey=n=>n.replace(/[\s,]/g,''),presetArea=n=>AREA_PRESET.f.some(x=>placeKey(x)===placeKey(n))?'f':AREA_PRESET.m.some(x=>placeKey(x)===placeKey(n))?'m':'common';
   const ym=d=>d.slice(0,7),addMonths=(m,n)=>{let y=Number(m.slice(0,4)),k=Number(m.slice(5,7))-1+n;y+=Math.floor(k/12);k=((k%12)+12)%12;return `${y}-${String(k+1).padStart(2,'0')}`;};
   const quarterOf=m=>{const k=Math.floor((Number(m.slice(5,7))-1)/3)*3;return `${m.slice(0,4)}-${String(k+1).padStart(2,'0')}`;};
   const validMonth=m=>typeof m==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(m);
@@ -792,10 +795,12 @@ function createCleaningView({$,escapeHtml,icon,today,parse,say,showDialog,closeD
   const validPlace=p=>p&&typeof p.name==='string'&&Number.isInteger(p.count)&&p.count>=1&&p.count<=6&&typeof p.fixed==='string'&&validArea(p.area);
   const validRow=r=>r&&typeof r.place==='string'&&validArea(r.area)&&Array.isArray(r.names)&&r.names.every(n=>typeof n==='string')&&Array.isArray(r.fixed)&&r.fixed.every(n=>typeof n==='string');
   const validQuarter=q=>q&&typeof q.id==='string'&&validMonth(q.from)&&validMonth(q.to)&&q.from<=q.to&&Array.isArray(q.rows)&&q.rows.every(validRow)&&(q.left===undefined||(Array.isArray(q.left)&&q.left.every(n=>typeof n==='string')));
-  function valid(d){return d&&d.form&&validMonth(d.form.from)&&validMonth(d.form.to)&&typeof d.form.members==='string'&&(d.form.women===undefined||typeof d.form.women==='string')&&(d.form.men===undefined||typeof d.form.men==='string')&&Array.isArray(d.form.places)&&d.form.places.every(validPlace)&&Array.isArray(d.quarters)&&d.quarters.every(validQuarter);}
-  function fresh(){const from=addMonths(quarterOf(ym(today)),3);return {form:{from,to:addMonths(from,2),members:'',women:'',men:'',places:PLACES.map(([name,count])=>({name,count,fixed:'',area:'common'}))},quarters:[],undo:null,draft:null};}
+  function valid(d){return d&&d.form&&validMonth(d.form.from)&&validMonth(d.form.to)&&typeof d.form.members==='string'&&(d.form.women===undefined||typeof d.form.women==='string')&&(d.form.men===undefined||typeof d.form.men==='string')&&(d.form.areaPreset===undefined||d.form.areaPreset===1)&&Array.isArray(d.form.places)&&d.form.places.every(validPlace)&&Array.isArray(d.quarters)&&d.quarters.every(validQuarter);}
+  function fresh(){const from=addMonths(quarterOf(ym(today)),3);return {form:{from,to:addMonths(from,2),members:'',women:'',men:'',places:PLACES.map(([name,count])=>({name,count,fixed:'',area:presetArea(name)})),areaPreset:1},quarters:[],undo:null,draft:null};}
   let data=readKey(KEY,null);if(!valid(data))data=fresh();if(data.draft&&!validQuarter(data.draft))data.draft=null;if(data.undo&&!(Array.isArray(data.undo.quarters)&&data.undo.quarters.every(validQuarter)))data.undo=null;
   if(data.form.women===undefined)data.form.women='';if(data.form.men===undefined)data.form.men='';for(const p of data.form.places)if(!p.area)p.area='common';
+  // 이미 저장된 구역에도 한 번만 여자·남자 구분을 넣습니다(사용자가 직접 바꾼 구역은 그대로).
+  if(!data.form.areaPreset){for(const p of data.form.places)if(p.area==='common')p.area=presetArea(p.name);data.form.areaPreset=1;writeKey(KEY,data);}
   let view=null,error='';
   const save=()=>writeKey(KEY,data);
   const sorted=()=>data.quarters.slice().sort((a,b)=>a.from.localeCompare(b.from));
