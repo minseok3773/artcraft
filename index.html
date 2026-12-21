@@ -36,11 +36,11 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #d4c
 </header>
 <main class="frame">
   <section class="hero" aria-labelledby="pageTitle">
-    <div class="hero-copy"><h1 id="pageTitle">청소 당번표</h1><p>주방 뒷정리, 분리수거, 대청소의 담당자와 일정을 한눈에 확인하세요.</p></div>
+    <div class="hero-copy"><h1 id="pageTitle">청소 당번표</h1><p>주방 뒷정리, 분리수거, 대청소, 남자화장실의 담당자와 일정을 한눈에 확인하세요.</p></div>
     <div class="hero-art" aria-hidden="true"><div class="grid-paper"></div><i class="art-orbit one"></i><i class="art-orbit two"></i><div class="back-note"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="clip-board"><span class="clip"></span><div class="paper-title"></div><div class="paper-row"><i></i><b></b><u>✓</u></div><div class="paper-row"><i></i><b></b><u>✓</u></div><div class="paper-row"><i></i><b></b><u></u></div></div><div class="duo-ticket"><i class="figure"></i><i class="figure"></i></div></div>
   </section>
   <div class="workspace-nav">
-    <div class="job-switch" role="group" aria-label="당번 업무 선택"><button id="jobDining" class="job-tab" aria-pressed="true"><span data-icon="utensils"></span>주방 뒷정리</button><button id="jobRecycling" class="job-tab" aria-pressed="false"><span data-icon="recycle"></span>분리수거</button><button id="jobCleaning" class="job-tab" aria-pressed="false"><span data-icon="broom"></span>대청소</button></div>
+    <div class="job-switch" role="group" aria-label="당번 업무 선택"><button id="jobDining" class="job-tab" aria-pressed="true"><span data-icon="utensils"></span>주방 뒷정리</button><button id="jobRecycling" class="job-tab" aria-pressed="false"><span data-icon="recycle"></span>분리수거</button><button id="jobCleaning" class="job-tab" aria-pressed="false"><span data-icon="broom"></span>대청소</button><button id="jobToilet" class="job-tab" aria-pressed="false"><span data-icon="toilet"></span>남자화장실</button></div>
     <span class="today-date"><span data-icon="calendarDay"></span><span id="todayText"></span></span>
   </div>
   <div class="alert persistent" id="storageAlert" role="alert" hidden></div>
@@ -119,10 +119,42 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #d4c
       <details class="panel stats"><summary><div class="heading-group"><span class="icon-tile" data-icon="chart"></span><h2>참여 현황</h2></div><span class="stats-summary" id="cStatsSummary"></span><span class="disclosure" data-icon="chevron"></span></summary><div id="cStats" class="stats-content"></div></details>
     </div>
   </div>
+  <div id="toiletWorkspace" class="workspace" hidden>
+    <aside class="panel setup" aria-labelledby="tSetupTitle">
+      <div class="panel-head"><div class="heading-group"><span class="icon-tile" data-icon="sliders"></span><h2 id="tSetupTitle">남자화장실 설정</h2></div></div>
+      <form id="tForm" novalidate><div class="form-body">
+        <div class="field-block"><div class="label-row"><label for="tMen">남자 회원</label><span id="tMenCount" class="counter">0명</span></div><textarea id="tMen" rows="4" spellcheck="false" placeholder="예) 가온, 나래, 다온 (캡처를 붙여넣어도 됩니다)"></textarea><button type="button" class="inline-btn cap-btn" data-cap-for="tMen"><span data-icon="camera"></span><span>캡처에서 이름 읽기</span></button> <button type="button" id="tFromClean" class="inline-btn" hidden>대청소 남자 명단 가져오기</button></div>
+        <div class="field-block"><div class="label-row"><span class="field-title">화장실 · 인원</span></div><div id="tPlaces" class="c-places"></div><button type="button" id="tAddPlace" class="inline-btn">+ 화장실 추가</button></div>
+        <div class="field-block"><div class="label-row"><span class="field-title">배정 기간</span></div><div class="k-period-fields"><label for="tStart">시작 (수요일)<input type="date" id="tStart" required></label><label for="tWeeks">기간 (주)<input type="number" inputmode="numeric" min="1" max="52" step="1" id="tWeeks" required></label></div><p class="field-hint" id="tStartHint"></p><p class="field-hint" id="tOverlap" hidden>이 기간에 확정된 주가 있습니다. 새로 만들어 확정하면 바뀝니다.</p></div>
+        <div class="form-error" role="alert" id="tError" hidden></div>
+        <button type="submit" class="primary large"><span data-icon="shuffle"></span>당번표 만들기</button>
+      </div></form>
+    </aside>
+    <div class="board-column">
+      <section class="panel schedule" aria-labelledby="tBoardTitle"><div class="panel-head board-head"><div class="heading-group"><span class="icon-tile" data-icon="calendar"></span><h2 id="tBoardTitle">남자화장실 당번표</h2></div><div class="board-tools"><button class="outline-btn" type="button" id="tCopy" title="표를 복사해 엑셀에 붙여넣습니다."><span data-icon="copy"></span><span>표 복사</span></button><button class="outline-btn print-control" type="button" id="tPrint"><span data-icon="print"></span><span>인쇄</span></button></div></div>
+        <div id="tDraftBar" class="draft-bar" hidden><div><strong>배정 미리보기</strong><p id="tDraftText"></p></div><div class="draft-actions"><button class="outline-btn" id="tCancel">취소</button><button class="primary" id="tConfirm"><span data-icon="check"></span>배정 확정</button></div></div>
+        <div class="month-bar"><div class="month-controls"><button class="square-btn" id="tPrev" aria-label="이전 달"><span data-icon="prev"></span></button><h3 id="tPeriod"></h3><button class="square-btn" id="tNext" aria-label="다음 달"><span data-icon="next"></span></button></div><span id="tBadge" class="state-badge"></span></div>
+        <div id="tSchedule"></div><div class="board-foot" id="tFoot"></div>
+      </section>
+      <details class="panel stats"><summary><div class="heading-group"><span class="icon-tile" data-icon="chart"></span><h2>참여 현황</h2></div><span class="stats-summary" id="tStatsSummary"></span><span class="disclosure" data-icon="chevron"></span></summary><div id="tStats" class="stats-content"></div></details>
+    </div>
+  </div>
 </main>
 <dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle"></h2><button class="square-btn" id="closeDialog" aria-label="닫기"><span data-icon="close"></span></button></div><div class="dialog-body" id="dialogBody"></div></dialog>
 <input type="file" accept="application/json,.json" id="backupFile" hidden><input type="file" accept="image/*" id="capFile" multiple hidden>
 <div class="toast" id="toast" role="status" hidden></div><div id="printArea" aria-hidden="true"></div>
+<style>
+@media(max-width:580px){.job-switch{display:grid;grid-template-columns:1fr 1fr}.job-tab{white-space:nowrap}}
+#toiletWorkspace .field-block,#toiletWorkspace .form-error,#toiletWorkspace .primary.large{grid-column:1/-1}
+.t-place{display:grid;grid-template-columns:minmax(0,1fr) 70px 30px;gap:5px;align-items:center}.t-place input,.t-place select{min-width:0;width:100%;height:34px;padding:4px 7px;border:1px solid #cfdacf;border-radius:7px;font:inherit;font-size:.9rem;background:#fff}
+.t-place .c-pdel{grid-area:auto}#tAddPlace{margin-top:6px}#tFromClean{margin-left:10px}
+.t-table{max-width:640px}.t-table .t-when{white-space:nowrap}.t-table tr.t-now td{background:#eef7ee}.t-now-tag{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;background:#dcefdf;color:#2f6a43;font-size:.72rem;font-weight:700}
+@media(max-width:580px){.t-table{font-size:.88rem}.t-table th,.t-table td{padding:6px 4px}.t-table .t-when{white-space:normal}}
+@page toilet{size:A4 portrait;margin:16mm 15mm}
+@media print{#printArea .t-page{page:toilet;break-after:page;font-family:'Malgun Gothic','맑은 고딕',sans-serif;color:#000}#printArea .t-page:last-child{break-after:auto}#printArea .t-page .c-ptitle{margin-bottom:2mm}
+#printArea .t-psub{text-align:center;font-size:12pt;margin:0 0 1.5mm}#printArea .t-pperiod{text-align:center;font-size:12pt;margin:0 0 6mm}
+#printArea .t-table{width:100%;max-width:none;font-size:14pt;table-layout:fixed}#printArea .t-table th,#printArea .t-table td{border:.3mm solid #000;color:#000;background:#fff;height:22mm;padding:0 2mm}#printArea .t-table th{background:#d9d9d9;font-size:13pt;height:13mm}#printArea .t-table .t-when{font-size:12pt;white-space:normal}}
+</style>
 <style>
 #cleanWorkspace .field-block,#cleanWorkspace .form-error,#cleanWorkspace .primary.large{grid-column:1/-1}.c-places{display:grid;gap:6px}.c-place{display:grid;grid-template-columns:62px 66px minmax(0,1fr) 30px;grid-template-areas:"n n n d" "c a f f";gap:5px;align-items:center;padding:6px;border-radius:8px;border:1px solid #eae3e9}.c-pname{grid-area:n}.c-pcount{grid-area:c}.c-pdel{grid-area:d}.c-pfixed{grid-area:f}.c-parea{grid-area:a}.c-place.area-f{border-color:#efc3cf;border-left:4px solid #d9879c}.c-place.area-m{border-color:#bcd0ea;border-left:4px solid #6f97cc}.c-area{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;font-size:.72rem;font-weight:700;vertical-align:1px}.c-area.f{background:#fbe5eb;color:#a4405c}.c-area.m{background:#e3edf9;color:#33639f}.c-place.has-fixed{background:#e6e6e6}
 .c-place input,.c-place select{min-width:0;width:100%;height:34px;padding:4px 7px;border:1px solid #e2d8ee;border-radius:7px;font:inherit;font-size:.9rem;background:#fff}
@@ -945,9 +977,144 @@ function createCleaningView({$,escapeHtml,icon,today,parse,say,showDialog,closeD
   return {render,print,undo,canUndo:()=>!!data.undo,
     backup:()=>({form:data.form,quarters:data.quarters}),
     validBackup:b=>valid({...b,form:b?.form}),
+    menList:()=>data.form.men||'',
     restore:b=>{data={form:b.form,quarters:b.quarters,undo:null,draft:null};view=null;save();},
     reload:()=>{const d=readKey(KEY,null);if(valid(d)){data=d;render();}},
     count:()=>data.quarters.length};
+}
+</script><script>// 남자화장실 청소당번(2026-12-21 사용자 요청 "남자화장실 청소당번표도 만들어줘 돌아가는 기간은 일주일에 한 번씩, 수요일부터 다음 주 화요일까지,
+// 1층, 2층 화장실이 2개라 남자들끼리 랜덤으로 돌아갈거야"): 수요일~다음 주 화요일을 한 주로, 화장실마다 정한 인원(기본 1명)을 남자 회원 중에서 뽑습니다.
+// 지금까지 덜 맡은 회원 → 지난주에 맡지 않은 회원 → 무작위 순으로 뽑고, 화장실은 덜 맡은 쪽·지난번과 다른 쪽으로 나눕니다. 회원 사정으로 그 주에 빠지는 회원은 뽑지 않습니다.
+// 기록은 따로 localStorage 'duty-note.v2.toilet'에 둡니다.
+function createToiletView({$,escapeHtml,icon,today,parse,say,showDialog,closeDialog,readKey,writeKey,awayOn=()=>new Set(),menFromCleaning=()=>''}){
+  const KEY='duty-note.v2.toilet',DOW=['일','월','화','수','목','금','토'];
+  const dt=s=>new Date(s+'T12:00:00Z'),iso=d=>d.toISOString().slice(0,10),add=(s,n)=>{const d=dt(s);d.setUTCDate(d.getUTCDate()+n);return iso(d);};
+  const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&iso(dt(s))===s;
+  const wed=s=>add(s,(3-dt(s).getUTCDay()+7)%7);  // 그날이거나 그 뒤 첫 수요일
+  const wedBefore=s=>add(s,-((dt(s).getUTCDay()-3+7)%7)); // 그날이 든 주(수~화)의 수요일
+  const md=s=>`${Number(s.slice(5,7))}/${Number(s.slice(8,10))}`,mdw=s=>`${md(s)}(${DOW[dt(s).getUTCDay()]})`;
+  const span=s=>`${mdw(s)} ~ ${mdw(add(s,6))}`;
+  const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const validPlace=p=>p&&typeof p.name==='string'&&Number.isInteger(p.count)&&p.count>=1&&p.count<=4;
+  const validRow=r=>r&&validDate(r.start)&&dt(r.start).getUTCDay()===3&&Array.isArray(r.cells)&&r.cells.every(c=>c&&typeof c.place==='string'&&Array.isArray(c.names)&&c.names.every(n=>typeof n==='string'));
+  const validRows=list=>Array.isArray(list)&&list.every(validRow);
+  function valid(d){return d&&d.form&&validDate(d.form.start)&&Number.isInteger(d.form.weeks)&&d.form.weeks>=1&&d.form.weeks<=52&&typeof d.form.men==='string'&&Array.isArray(d.form.places)&&d.form.places.length>=1&&d.form.places.every(validPlace)&&validRows(d.rows);}
+  function fresh(){return {form:{start:wed(today),weeks:4,men:'',places:[{name:'1층 화장실',count:1},{name:'2층 화장실',count:1}]},rows:[],undo:null,draft:null};}
+  let data=readKey(KEY,null);if(!valid(data))data=fresh();if(data.draft&&!validRows(data.draft.rows))data.draft=null;if(data.undo&&!validRows(data.undo.rows))data.undo=null;
+  let month=null,error='';
+  const save=()=>writeKey(KEY,data);
+  const men=()=>[...new Set(parse(data.form.men))];
+  const shuffle=list=>{const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  function plan(){
+    const f=data.form;if(!validDate(f.start))throw new Error('시작 날짜를 골라 주세요.');
+    const places=f.places.filter(p=>p.name.trim());if(!places.length)throw new Error('화장실을 하나 이상 적어 주세요.');
+    const list=men(),need=places.reduce((s,p)=>s+p.count,0);if(!list.length)throw new Error('남자 회원 명단을 넣어 주세요.');
+    const first=wed(f.start),starts=Array.from({length:f.weeks},(_,i)=>add(first,i*7));
+    const earlier=data.rows.filter(r=>r.start<first).sort((a,b)=>a.start.localeCompare(b.start));
+    const total=new Map(),per=new Map(),lastPlace=new Map();const bump=(n,p)=>{total.set(n,(total.get(n)||0)+1);const k=n+'\u0001'+p;per.set(k,(per.get(k)||0)+1);lastPlace.set(n,p);};
+    for(const r of earlier)for(const c of r.cells)for(const n of c.names)bump(n,c.place);
+    let prev=new Set(earlier.at(-1)?.start===add(first,-7)?earlier.at(-1).cells.flatMap(c=>c.names):[]);
+    const rows=[],info={short:0,repeat:0};
+    for(const start of starts){
+      const off=awayOn(start,add(start,6)),avail=list.filter(n=>!off.has(n));
+      const rnd=new Map(avail.map(n=>[n,Math.random()]));
+      // 자리마다 덜 맡은 회원 → 지난주에 안 맡은 회원 → 그 화장실을 덜 맡은 회원 → 지난번과 다른 화장실 → 무작위 순으로 고릅니다.
+      const cells=places.map(p=>({place:p.name.trim(),names:[]})),chosen=[];
+      for(const i of shuffle(places.flatMap((p,i)=>Array(p.count).fill(i)))){const pl=cells[i].place;
+        const key=n=>[total.get(n)||0,prev.has(n)?1:0,per.get(n+'\u0001'+pl)||0,lastPlace.get(n)===pl?1:0,rnd.get(n)];
+        const cmp=(x,y)=>{const a=key(x),b=key(y);for(let k=0;k<a.length;k++)if(a[k]!==b[k])return a[k]-b[k];return 0;};
+        const pick=avail.filter(n=>!chosen.includes(n)).sort(cmp)[0];if(pick===undefined){info.short++;continue;}chosen.push(pick);cells[i].names.push(pick);}
+      info.repeat+=chosen.filter(n=>prev.has(n)).length;
+      for(const c of cells)for(const n of c.names)bump(n,c.place);
+      rows.push({start,cells});prev=new Set(chosen);
+    }
+    const overlap=data.rows.filter(r=>starts.includes(r.start)).length;
+    return {rows,info:{...info,overlap}};
+  }
+  const confirmedIn=m=>data.rows.filter(r=>r.start.slice(0,7)===m||add(r.start,6).slice(0,7)===m).sort((a,b)=>a.start.localeCompare(b.start));
+  function shownRows(){if(data.draft)return data.draft.rows;if(!month)month=(data.rows.find(r=>r.start<=today&&add(r.start,6)>=today)?.start||today).slice(0,7);return confirmedIn(month);}
+  function counts(){const m=new Map();for(const r of data.rows)for(const c of r.cells)for(const n of c.names){const x=m.get(n)||{total:0,by:{},last:''};x.total++;x.by[c.place]=(x.by[c.place]||0)+1;if(r.start>x.last)x.last=r.start;m.set(n,x);}return m;}
+  function nameHtml(r,ci,ni,n,canEdit){return canEdit?`<span class="c-name editable" data-t="${r.start}/${ci}/${ni}" tabindex="0" role="button" title="눌러서 다른 회원으로 바꾸기">${escapeHtml(n)}</span>`:escapeHtml(n);}
+  function placeNames(rows){const names=[];for(const r of rows)for(const c of r.cells)if(!names.includes(c.place))names.push(c.place);return names.length?names:data.form.places.map(p=>p.name);}
+  function table(rows,print=false){
+    const places=placeNames(rows),editable=!print&&!data.draft;
+    const head=`<tr><th>기간</th>${places.map(p=>`<th>${escapeHtml(p)}</th>`).join('')}${print?'<th>청소여부<br>(○, ×)</th><th>담당직원<br>확인</th>':''}</tr>`;
+    const body=rows.map(r=>{const now=!print&&r.start<=today&&add(r.start,6)>=today;return `<tr${now?' class="t-now"':''}><td class="t-when">${span(r.start)}${now?' <span class="t-now-tag">이번 주</span>':''}</td>${places.map(p=>{const ci=r.cells.findIndex(c=>c.place===p),c=r.cells[ci];if(!c||!c.names.length)return `<td>${print?'':'<span class="c-empty">미배정</span>'}</td>`;return `<td>${c.names.map((n,ni)=>nameHtml(r,ci,ni,n,editable)).join(', ')}</td>`;}).join('')}${print?'<td></td><td></td>':''}</tr>`;}).join('');
+    return `<table class="c-table t-table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+  }
+  function renderForm(){
+    $('tStart').value=data.form.start;$('tWeeks').value=String(data.form.weeks);
+    if(document.activeElement!==$('tMen'))$('tMen').value=data.form.men;$('tMenCount').textContent=`${men().length}명`;
+    $('tPlaces').innerHTML=data.form.places.map((p,i)=>`<div class="t-place" data-i="${i}"><input class="t-pname" value="${escapeHtml(p.name)}" aria-label="${i+1}번째 화장실 이름"><select class="t-pcount" aria-label="인원">${[1,2,3].map(n=>`<option value="${n}"${p.count===n?' selected':''}>${n}명</option>`).join('')}</select>${data.form.places.length>1?`<button type="button" class="c-pdel t-pdel" aria-label="${escapeHtml(p.name)} 지우기" title="지우기">${icon('close')}</button>`:'<span></span>'}</div>`).join('');
+    const s=wed(data.form.start||today);$('tStartHint').textContent=validDate(data.form.start)?`${span(s)}부터 ${data.form.weeks}주 (${mdw(s)} ~ ${mdw(add(s,data.form.weeks*7-1))})`:'';
+    const has=data.rows.some(r=>r.start>=s&&r.start<add(s,data.form.weeks*7));$('tOverlap').hidden=!has;
+    $('tError').textContent=error;$('tError').hidden=!error;$('tFromClean').hidden=!menFromCleaning().trim();
+  }
+  function renderBoard(){
+    const rows=shownRows();$('tDraftBar').hidden=!data.draft;
+    if(data.draft){const i=data.draft.info||{},parts=[`${data.draft.rows.length}주`,'지금까지 덜 맡은 회원부터 뽑았습니다'];
+      if(i.repeat)parts.push(`두 주 연달아 맡는 회원 ${i.repeat}번(인원이 모자라 피할 수 없었음)`);else parts.push('두 주 연달아 맡는 회원 없음');
+      if(i.short)parts.push(`회원이 모자라 빈 자리 ${i.short}곳`);if(i.overlap)parts.push(`이미 확정된 ${i.overlap}주는 확정하면 바뀝니다`);
+      $('tDraftText').textContent=parts.join(' · ');}
+    $('tPrev').disabled=!!data.draft;$('tNext').disabled=!!data.draft;
+    $('tPeriod').textContent=data.draft?`${md(rows[0].start)} ~ ${md(add(rows.at(-1).start,6))}`:`${Number(month.slice(0,4))}년 ${Number(month.slice(5,7))}월`;
+    $('tBadge').textContent=data.draft?'미리보기':rows.length?'확정':'';$('tBadge').className='state-badge '+(data.draft?'preview':'saved');
+    $('tPrint').disabled=!rows.length;$('tCopy').disabled=!rows.length;
+    $('tSchedule').innerHTML=rows.length?`<div class="c-sheet"><h3>남자화장실 청소당번표</h3>${table(rows)}</div>`:'<p class="empty c-blank">이 달에 확정된 당번이 없습니다. 남자 회원 명단을 넣고 ‘당번표 만들기’를 누르세요.</p>';
+    $('tFoot').innerHTML=icon('info')+'<span>'+(data.draft?'확인한 뒤 ‘배정 확정’을 누르세요.':'수요일부터 다음 주 화요일까지 한 주씩 맡습니다. 이름을 누르면 그 사람만 바꿀 수 있습니다.')+'</span>';
+  }
+  function renderStats(){
+    const c=counts(),people=[...new Set([...men(),...c.keys()])].sort((a,b)=>a.localeCompare(b,'ko')),places=placeNames(data.rows);
+    $('tStatsSummary').textContent=data.rows.length?`확정 ${data.rows.length}주`:'확정 기록 기준';
+    if(!people.length||!data.rows.length){$('tStats').innerHTML='<p class="empty">당번표를 확정하면 회원별 횟수가 나옵니다.</p>';return;}
+    $('tStats').innerHTML=`<div class="k-stat-scroll"><table class="stats-table c-stat"><thead><tr><th>회원</th>${places.map(p=>`<th>${escapeHtml(p)}</th>`).join('')}<th>합계</th><th>마지막</th></tr></thead><tbody>${people.map(n=>{const x=c.get(n);return `<tr><td>${escapeHtml(n)}${x?'':' <span class="k-none-tag">아직 없음</span>'}</td>${places.map(p=>`<td>${x?.by[p]||0}</td>`).join('')}<td>${x?.total||0}</td><td>${x?span(x.last):'-'}</td></tr>`;}).join('')}</tbody></table></div>`;
+  }
+  function render(){renderForm();renderBoard();renderStats();}
+  function setForm(patch,redraw=false){Object.assign(data.form,patch);error='';save();if(redraw)renderForm();else $('tMenCount').textContent=`${men().length}명`;}
+  function confirm(){const d=data.draft;if(!d)return;const starts=new Set(d.rows.map(r=>r.start));
+    data.undo={rows:data.rows};data.rows=[...data.rows.filter(r=>!starts.has(r.start)),...d.rows].sort((a,b)=>a.start.localeCompare(b.start));
+    const last=d.rows.at(-1).start;data.draft=null;month=d.rows[0].start.slice(0,7);data.form.start=add(last,7);const ok=save();render();say(ok?`남자화장실 당번 ${d.rows.length}주를 확정했습니다.`:'확정했습니다. 창을 닫기 전에 기록 관리에서 백업해 주세요.');}
+  function edit(code){if(data.draft)return;const [start,ci,ni]=code.split('/');const r=data.rows.find(x=>x.start===start),cell=r?.cells[Number(ci)],old=cell?.names[Number(ni)];if(!old)return;
+    const c=counts(),inWeek=new Map();r.cells.forEach((x,i)=>x.names.forEach((n,j)=>inWeek.set(n,{i,j})));
+    const prevW=new Set((data.rows.find(x=>x.start===add(start,-7))?.cells||[]).flatMap(x=>x.names)),nextW=new Set((data.rows.find(x=>x.start===add(start,7))?.cells||[]).flatMap(x=>x.names));
+    const off=awayOn(start,add(start,6));
+    const opts=men().filter(n=>n!==old).map(n=>{const notes=[];if(inWeek.has(n))notes.push(`이 주 ${r.cells[inWeek.get(n).i].place} (서로 맞바꿈)`);if(prevW.has(n)||nextW.has(n))notes.push('앞뒤 주에도 맡음');if(off.has(n))notes.push('빠지는 기간');return {n,notes,off:off.has(n),rank:(c.get(n)?.total||0)+(inWeek.has(n)?5:0)+(prevW.has(n)||nextW.has(n)?2:0)};}).sort((a,b)=>a.rank-b.rank||a.n.localeCompare(b.n,'ko'));
+    const first=opts.find(o=>!o.off);if(first)first.notes.unshift('추천');
+    showDialog('남자화장실 당번 바꾸기',`<p><b>${span(start)} · ${escapeHtml(cell.place)}</b> · 지금 <b>${escapeHtml(old)}</b></p><form class="away-form" id="tSwapForm" novalidate><label class="wide">바꿀 회원<select id="tSwapName">${opts.map(o=>`<option value="${escapeHtml(o.n)}"${o.off?' disabled':''}${o===first?' selected':''}>${escapeHtml(o.n)} · ${c.get(o.n)?.total||0}회${o.notes.length?' ('+o.notes.join(', ')+')':''}</option>`).join('')}</select></label><label class="wide">명단에 없는 회원이면 직접 쓰기<input id="tSwapFree" type="text" autocomplete="off" placeholder="비워 두면 위에서 고른 회원"></label><div class="dialog-actions wide"><button type="button" class="outline-btn" id="tNoSwap">취소</button><button type="submit" class="primary" id="tYesSwap">바꾸기</button></div></form>`);
+    $('tNoSwap').onclick=closeDialog;$('tSwapForm').onsubmit=e=>{e.preventDefault();const pick=$('tSwapFree').value.trim()||$('tSwapName').value;if(!pick||pick===old){closeDialog();return;}
+      const other=inWeek.get(pick);const nr={...r,cells:r.cells.map(x=>({...x,names:x.names.slice()}))};nr.cells[Number(ci)].names[Number(ni)]=pick;if(other)nr.cells[other.i].names[other.j]=old;
+      data.undo={rows:data.rows};data.rows=data.rows.map(x=>x.start===start?nr:x);const ok=save();closeDialog();render();
+      say((other?`${md(start)} 주: ${old} ↔ ${pick} 화장실을 맞바꿨습니다.`:`${md(start)} 주 ${cell.place}: ${old} → ${pick}(으)로 바꿨습니다.`)+(ok?'':' 창을 닫기 전에 백업해 주세요.'));};
+  }
+  function undo(){if(!data.undo)return;data.rows=data.undo.rows;data.undo=null;data.draft=null;const ok=save();render();say(ok?'남자화장실 최근 확정을 되돌렸습니다.':'되돌렸습니다. 창을 닫기 전에 백업해 주세요.');}
+  const dot=s=>`${s.slice(0,4)}.${Number(s.slice(5,7))}.${Number(s.slice(8,10))}`;
+  function print(){const rows=shownRows(),area=$('printArea');if(!rows.length){area.innerHTML='<h1>남자화장실 청소당번표</h1><p>당번표를 만든 뒤 인쇄하세요.</p>';return;}
+    const pages=[];for(let i=0;i<rows.length;i+=8){const part=rows.slice(i,i+8);
+      pages.push(`<div class="t-page">${data.draft?'<p class="r-draft">배정 미리보기</p>':''}<h1 class="c-ptitle">남자화장실 청소당번표</h1><p class="t-psub">&lt;수요일부터 다음 주 화요일까지 7일 단위로 교체됩니다.&gt;</p><p class="t-pperiod">(${dot(part[0].start)} ~ ${dot(add(part.at(-1).start,6))} 까지)</p>${table(part,true)}</div>`);}
+    area.innerHTML=pages.join('');}
+  function copy(){const rows=shownRows();if(!rows.length)return;const places=placeNames(rows);
+    const text=['남자화장실 청소당번표','',['기간',...places].join('\t'),...rows.map(r=>[span(r.start),...places.map(p=>(r.cells.find(c=>c.place===p)?.names||[]).join(', '))].join('\t'))].join('\n');
+    const html=`<table><tr><th>기간</th>${places.map(p=>`<th>${escapeHtml(p)}</th>`).join('')}</tr>${rows.map(r=>`<tr><td>${span(r.start)}</td>${places.map(p=>`<td>${escapeHtml((r.cells.find(c=>c.place===p)?.names||[]).join(', '))}</td>`).join('')}</tr>`).join('')}</table>`;
+    const done=()=>say('표를 복사했습니다. 엑셀에 붙여넣으세요.');
+    if(navigator.clipboard&&window.ClipboardItem)navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([text],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]).then(done,()=>navigator.clipboard.writeText(text).then(done,()=>say('복사하지 못했습니다.')));
+    else if(navigator.clipboard)navigator.clipboard.writeText(text).then(done,()=>say('복사하지 못했습니다.'));else say('이 브라우저에서는 복사할 수 없습니다.');}
+  $('tForm').addEventListener('submit',e=>{e.preventDefault();try{data.draft=plan();error='';save();render();say('남자화장실 당번표 미리보기를 만들었습니다. 확인 뒤 ‘배정 확정’을 누르세요.');}catch(err){error=err.message;renderForm();}});
+  $('tStart').addEventListener('change',()=>{const v=$('tStart').value;if(!validDate(v))return;const w=wed(v);setForm({start:w},true);if(w!==v)say(`수요일부터 시작하므로 ${mdw(w)}로 맞췄습니다.`);});
+  $('tWeeks').addEventListener('change',()=>{const n=Math.round(Number($('tWeeks').value));if(n>=1&&n<=52)setForm({weeks:n},true);else renderForm();});
+  $('tMen').addEventListener('input',()=>setForm({men:$('tMen').value}));
+  $('tFromClean').onclick=()=>{const v=menFromCleaning();$('tMen').value=v;setForm({men:v});say(`대청소의 남자 회원 ${parse(v).length}명을 가져왔습니다.`);};
+  $('tPlaces').addEventListener('input',e=>{const row=e.target.closest('.t-place');if(!row||!e.target.classList.contains('t-pname'))return;data.form.places[Number(row.dataset.i)].name=e.target.value;setForm({});});
+  $('tPlaces').addEventListener('change',e=>{const row=e.target.closest('.t-place');if(!row||!e.target.classList.contains('t-pcount'))return;data.form.places[Number(row.dataset.i)].count=Number(e.target.value);setForm({});});
+  $('tPlaces').addEventListener('click',e=>{const b=e.target.closest('.t-pdel');if(!b)return;data.form.places.splice(Number(b.closest('.t-place').dataset.i),1);setForm({},true);});
+  $('tAddPlace').onclick=()=>{data.form.places.push({name:`${data.form.places.length+1}층 화장실`,count:1});setForm({},true);};
+  $('tConfirm').onclick=confirm;$('tCancel').onclick=()=>{data.draft=null;save();render();say('미리보기를 취소했습니다.');};
+  const turn=d=>{const [y,m]=month.split('-').map(Number),k=y*12+m-1+d;month=`${Math.floor(k/12)}-${String(k%12+1).padStart(2,'0')}`;renderBoard();};
+  $('tPrev').onclick=()=>turn(-1);$('tNext').onclick=()=>turn(1);
+  $('tPrint').onclick=()=>{print();window.print();};$('tCopy').onclick=copy;
+  const pick=e=>{const s=e.target.closest('[data-t]');if(!s||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();edit(s.dataset.t);};
+  $('tSchedule').addEventListener('click',pick);$('tSchedule').addEventListener('keydown',pick);
+  return {render,print,undo,canUndo:()=>!!data.undo,backup:()=>({form:data.form,rows:data.rows}),validBackup:b=>valid(b),
+    restore:b=>{data={form:b.form,rows:b.rows,undo:null,draft:null};month=null;save();},reload:()=>{const d=readKey(KEY,null);if(valid(d)){data=d;render();}}};
 }
 </script><script>(() => {
   'use strict';
@@ -972,6 +1139,7 @@ function createCleaningView({$,escapeHtml,icon,today,parse,say,showDialog,closeD
     save:'<path d="M12 3v11m-4-4 4 4 4-4M4 15v5h16v-5"/>',upload:'<path d="M12 15V4m-4 4 4-4 4 4M4 16v4h16v-4"/>',undo:'<path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12"/>',
     camera:'<path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/>',
     broom:'<path d="M15 3 11 11M7.5 11h8l2.5 10h-13z"/><path d="M9 15v6m4-6v6"/>',
+    toilet:'<path d="M6 3h4v8H6zM4 11h14a1 1 0 0 1 1 1 7 7 0 0 1-7 7H9l-1 2M8 15h7"/>',
     away:'<circle cx="9" cy="8" r="3.4"/><path d="M3 20c.6-3.6 3-5.6 6-5.6 1.6 0 3 .5 4 1.5M15.5 16.5h6"/>'
   };
   const icon = key => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[key] || ''}</svg>`;
@@ -1081,7 +1249,7 @@ function createCleaningView({$,escapeHtml,icon,today,parse,say,showDialog,closeD
   function takeDraft(job){try{const d=unpackDraft(keptDrafts[job]);if(!d||d.base!==records[job].rev)return null;
     if(job==='dining'?!(Kitchen.validEntries(d.blocks)&&d.targets instanceof Set):!(Array.isArray(d.rows)&&d.touched instanceof Set&&d.targets instanceof Set&&d.added instanceof Set&&d.adjusted instanceof Set))return null;
     if(job==='recycling')validateRecord({rev:'x',groups:d.groups,rows:d.rows});return d;}catch{return null;}}
-  let active='dining',legacyDining=false,cleanOpen=false;
+  let active='dining',legacyDining=false,cleanOpen=false,toiletOpen=false;
   const other = () => active==='dining'?'recycling':'dining';
   function otherNames(){
     if(other()!=='dining')return forms.recycling.text;
@@ -1119,7 +1287,8 @@ function createCleaningView({$,escapeHtml,icon,today,parse,say,showDialog,closeD
     renderStats();
   }
   function refreshScreen(){
-    $('cleanWorkspace').hidden=!cleanOpen;
+    $('cleanWorkspace').hidden=!cleanOpen;$('toiletWorkspace').hidden=!toiletOpen;
+    if(toiletOpen){$('kitchenWorkspace').hidden=true;$('dailyWorkspace').hidden=true;$('legacyBack').hidden=true;$('awayBar').hidden=true;toiletView.render();return;}
     if(cleanOpen){$('kitchenWorkspace').hidden=true;$('dailyWorkspace').hidden=true;$('legacyBack').hidden=true;$('awayBar').hidden=true;cleaningView.render();return;}
     if(!records.dining.rows.length)legacyDining=false;
     const weekly=active==='dining' && !legacyDining, historic=active==='dining' && legacyDining;
@@ -1131,8 +1300,8 @@ function createCleaningView({$,escapeHtml,icon,today,parse,say,showDialog,closeD
     renderForm(true);renderBoard();renderStats();
   }
   function chooseJob(job){
-    cleanOpen=job==='cleaning';if(!cleanOpen)active=job;legacyDining=false;document.body.dataset.job=job;
-    $('jobDining').setAttribute('aria-pressed',String(job==='dining'));$('jobRecycling').setAttribute('aria-pressed',String(job==='recycling'));$('jobCleaning').setAttribute('aria-pressed',String(job==='cleaning'));
+    cleanOpen=job==='cleaning';toiletOpen=job==='toilet';if(!cleanOpen&&!toiletOpen)active=job;legacyDining=false;document.body.dataset.job=job;
+    $('jobDining').setAttribute('aria-pressed',String(job==='dining'));$('jobRecycling').setAttribute('aria-pressed',String(job==='recycling'));$('jobCleaning').setAttribute('aria-pressed',String(job==='cleaning'));$('jobToilet').setAttribute('aria-pressed',String(job==='toilet'));
     refreshScreen();
   }
   const demoCache=new Map();
@@ -1242,6 +1411,7 @@ function createCleaningView({$,escapeHtml,icon,today,parse,say,showDialog,closeD
     saveForm:()=>writeKey(keys.form+'dining',forms.dining),saveDraft:saveKitchenDraft,say,showDialog,awayOn,keepDraft:d=>keepDraft('dining',d),editCell:id=>editKitchenCell(id),recycleOn:(a,b)=>{const r=records.recycling,wf=r.weeklyFrom;return new Set(r.rows.filter(x=>x.date<=b&&rowEnd(x,wf)>=a).flatMap(x=>Rotation.shown(x)));},saveSubs:list=>{const latest=latestRecords();if(latest.dining.rev!==records.dining.rev)return;records={...latest,dining:{...latest.dining,kitchenSubs:list}};writeKey(keys.data,records);},
     showLegacy:()=>{legacyDining=true;ui.dining.month=records.dining.rows.at(-1).date.slice(0,7);refreshScreen();}});
   const cleaningView=createCleaningView({$,escapeHtml,icon,today,parse:namesFrom,say,showDialog,closeDialog,readKey,writeKey});
+  const toiletView=createToiletView({$,escapeHtml,icon,today,parse:namesFrom,say,showDialog,closeDialog,readKey,writeKey,awayOn,menFromCleaning:()=>cleaningView.menList()});
   $('legacyBack').onclick=()=>chooseJob('dining');
   const md=d=>`${Number(d.slice(5,7))}/${Number(d.slice(8,10))}`;
   const spanText=a=>a.from===a.to?md(a.from):`${md(a.from)}~${md(a.to)}`;
@@ -1486,21 +1656,21 @@ function createCleaningView({$,escapeHtml,icon,today,parse,say,showDialog,closeD
     textarea.addEventListener('dragover',e=>{if([...(e.dataTransfer?.items||[])].some(i=>i.kind==='file'))e.preventDefault();});
     textarea.addEventListener('drop',e=>{const files=capImages(e.dataTransfer?.files);if(!files.length)return;e.preventDefault();capRead(textarea,files);});
   }
-  document.querySelectorAll('.k-input-row textarea,#people,#prevPeople,#cMembers,#cWomen,#cMen').forEach(capWire);
+  document.querySelectorAll('.k-input-row textarea,#people,#prevPeople,#cMembers,#cWomen,#cMen,#tMen').forEach(capWire);
   // 손으로 적다 겹친 이름도 칸을 벗어나면 하나만 남깁니다.
-  document.querySelectorAll('.k-input-row textarea,#people,#prevPeople,#cMembers,#cWomen,#cMen').forEach(t=>t.addEventListener('change',()=>{const raw=namesFrom(t.value),uniq=[...new Set(raw)];if(uniq.length<raw.length){t.value=uniq.join(', ');t.dispatchEvent(new Event('input',{bubbles:true}));say(`겹친 이름 ${raw.length-uniq.length}개를 뺐습니다.`);}}));
+  document.querySelectorAll('.k-input-row textarea,#people,#prevPeople,#cMembers,#cWomen,#cMen,#tMen').forEach(t=>t.addEventListener('change',()=>{const raw=namesFrom(t.value),uniq=[...new Set(raw)];if(uniq.length<raw.length){t.value=uniq.join(', ');t.dispatchEvent(new Event('input',{bubbles:true}));say(`겹친 이름 ${raw.length-uniq.length}개를 뺐습니다.`);}}));
   document.addEventListener('click',e=>{const b=e.target.closest('[data-cap-for]');if(!b)return;capTarget=$(b.dataset.capFor);$('capFile').value='';$('capFile').click();});
   $('capFile').onchange=e=>{const files=capImages(e.target.files);if(capTarget&&files.length)capRead(capTarget,files);};
-  function help(){showDialog('사용 안내',`<h3>대청소</h3><p>분기(석 달)마다 담당 구역을 정합니다. 시작 달·끝 달을 고르고 회원 명단을 넣은 뒤, 구역마다 인원과 고정 당번을 적습니다. 고정 당번이 있는 구역은 회색으로 칠해지고 그 사람은 늘 그 구역에 들어갑니다. 구역마다 공동·여자·남자를 고르면 여자 구역은 여자 회원끼리, 남자 구역은 남자 회원끼리, 공동 구역은 남녀 상관없이 돌아갑니다. 나머지 회원은 무작위로 나누되 지난 분기와 같은 구역은 피하고, 지난 분기에 자리가 없어 빠진 회원을 먼저 넣습니다. 확정한 뒤 이름을 누르면 그 사람만 바꿀 수 있습니다(다른 구역 회원을 고르면 서로 맞바꿉니다).</p><h3>한 명만 바꾸기</h3><p>확정된 당번표에서 이름(주방은 칸, 분리수거는 짝)을 누르면 그 자리만 다른 회원으로 바꿀 수 있습니다. 바꾼 회원이 맡은 것으로 세어 다음 배정 순번에 들어갑니다. 잘못 바꿨으면 기록 관리의 ‘최근 확정 되돌리기’로 되돌립니다.</p><h3>주방 뒷정리</h3><p>평일 당번표와 주말 당번표는 따로 만듭니다. 위쪽에서 ‘평일 당번표’ 또는 ‘주말 당번표’를 고르고, 아침·점심·저녁에 가능한 회원 이름을 각 칸에 입력합니다. 같은 회원을 여러 시간대에 넣을 수 있습니다. 명단, 시작 주, 기간, 인쇄는 평일과 주말이 각각 따로입니다.</p><p>아침, 점심, 저녁에 각각 한 명을 뽑습니다. 평일은 월~금(5일)을 한 명이 맡고, 주말은 토~일(2일)이라 같은 회원이 두 주 연달아 맡습니다. 그래서 평일 1번과 주말 2번이 비슷한 몫이 되도록 횟수를 셉니다. ‘인쇄’를 누르면 지금 고른 표(평일 또는 주말)가 가로 A4 한 장에 4주씩 나옵니다. ‘인쇄할 때 표 아래 적을 말’에 적은 내용은 표 아래에 함께 인쇄됩니다. 가능한 회원이 많은 경우 한 사람이 같은 구간에 여러 끼를 맡는 일을 먼저 줄이고, 전체 주방 배정 횟수가 적은 회원을 우선합니다. 조건이 같은 후보 중 무작위로 뽑습니다. 비워 둔 시간대는 새로 배정하지 않습니다.</p><p>시작 주와 기간을 정하고 당번표 만들기, 배정 확정을 차례로 누르세요. ‘표 복사’로 엑셀에 붙여넣거나 ‘인쇄’로 게시용 당번표를 출력하세요.</p><h3>분리수거</h3><p>명단을 입력하고 기간을 정하면 한 주(월~일)마다 두 명이 한 조가 되어 그 주 내내 분리수거를 맡습니다. 같은 명단에서는 누적 횟수 차이가 최대 1회이며 가능한 짝을 모두 사용한 뒤 다시 추첨합니다.</p><h3>캡처에서 이름 읽기</h3><p>회원 명단을 캡처해 이름 칸을 누른 뒤 붙여넣기(Ctrl+V)하거나, 칸 옆 사진 단추로 캡처 파일을 고르면 이름을 읽어 칸 뒤에 넣습니다. 이미 있는 이름은 다시 넣지 않습니다. 성으로 시작하는 2~4글자 이름만 읽으므로 별칭은 직접 입력해 주세요. 글자 인식은 이 브라우저 안에서 하고 캡처는 밖으로 보내지 않습니다. 처음 한 번은 인터넷에서 글자 인식 프로그램을 받습니다.</p><h3>회원 사정</h3><p>위쪽 ‘회원 사정’에서 입원·외박·휴원·외래 진료처럼 당번을 할 수 없는 기간을 적어 두면, 그 기간에는 그 회원을 빼고 뽑습니다. 주방은 평일(월~금)이나 주말(토~일) 구간 중 하루라도 빠지면 그 구간에서 뺍니다. 빠진 기간 때문에 덜 맡은 횟수는 돌아온 뒤 몰아서 채우지 않습니다.</p><p>이미 확정된 당번표에 빠지는 회원이 있으면 화면 위에 알려 줍니다. ‘빠지는 회원만 바꾸기’를 누르면 그 날짜·시간대의 빠지는 회원만 다른 회원으로 바꾸고, 나머지 당번은 그대로 둡니다.</p><h3>공평하게 뽑는 방법</h3><p>주방은 누적 횟수가 적은 회원을 먼저 뽑고, 바로 앞 구간(지난주 평일, 같은 주 평일과 주말)에 맡은 회원이 연달아 맡지 않도록 합니다. 분리수거는 누적 횟수 차이를 줄이고 같은 짝이 되풀이되지 않게 모든 짝을 한 번씩 돌린 뒤 다시 뽑습니다. 참여 현황에서 회원별 횟수와 빠진 날을 확인할 수 있습니다.</p><h3>기록 보관</h3><p>명단과 확정 기록은 이 브라우저에 저장됩니다. 기록 관리에서 두 업무를 함께 백업하거나 불러올 수 있습니다. 이전 버전의 일별 주방 당번표는 별도로 열람할 수 있습니다.</p>`);}
+  function help(){showDialog('사용 안내',`<h3>남자화장실</h3><p>수요일부터 다음 주 화요일까지 한 주씩 1층·2층 화장실 당번을 남자 회원 중에서 뽑습니다. 지금까지 덜 맡은 회원부터, 지난주에 맡지 않은 회원을 먼저 뽑고, 화장실도 번갈아 맡도록 나눕니다. 회원 사정으로 그 주에 빠지는 회원은 뽑지 않습니다. 확정한 뒤 이름을 누르면 그 사람만 바꿀 수 있습니다.</p><h3>대청소</h3><p>분기(석 달)마다 담당 구역을 정합니다. 시작 달·끝 달을 고르고 회원 명단을 넣은 뒤, 구역마다 인원과 고정 당번을 적습니다. 고정 당번이 있는 구역은 회색으로 칠해지고 그 사람은 늘 그 구역에 들어갑니다. 구역마다 공동·여자·남자를 고르면 여자 구역은 여자 회원끼리, 남자 구역은 남자 회원끼리, 공동 구역은 남녀 상관없이 돌아갑니다. 나머지 회원은 무작위로 나누되 지난 분기와 같은 구역은 피하고, 지난 분기에 자리가 없어 빠진 회원을 먼저 넣습니다. 확정한 뒤 이름을 누르면 그 사람만 바꿀 수 있습니다(다른 구역 회원을 고르면 서로 맞바꿉니다).</p><h3>한 명만 바꾸기</h3><p>확정된 당번표에서 이름(주방은 칸, 분리수거는 짝)을 누르면 그 자리만 다른 회원으로 바꿀 수 있습니다. 바꾼 회원이 맡은 것으로 세어 다음 배정 순번에 들어갑니다. 잘못 바꿨으면 기록 관리의 ‘최근 확정 되돌리기’로 되돌립니다.</p><h3>주방 뒷정리</h3><p>평일 당번표와 주말 당번표는 따로 만듭니다. 위쪽에서 ‘평일 당번표’ 또는 ‘주말 당번표’를 고르고, 아침·점심·저녁에 가능한 회원 이름을 각 칸에 입력합니다. 같은 회원을 여러 시간대에 넣을 수 있습니다. 명단, 시작 주, 기간, 인쇄는 평일과 주말이 각각 따로입니다.</p><p>아침, 점심, 저녁에 각각 한 명을 뽑습니다. 평일은 월~금(5일)을 한 명이 맡고, 주말은 토~일(2일)이라 같은 회원이 두 주 연달아 맡습니다. 그래서 평일 1번과 주말 2번이 비슷한 몫이 되도록 횟수를 셉니다. ‘인쇄’를 누르면 지금 고른 표(평일 또는 주말)가 가로 A4 한 장에 4주씩 나옵니다. ‘인쇄할 때 표 아래 적을 말’에 적은 내용은 표 아래에 함께 인쇄됩니다. 가능한 회원이 많은 경우 한 사람이 같은 구간에 여러 끼를 맡는 일을 먼저 줄이고, 전체 주방 배정 횟수가 적은 회원을 우선합니다. 조건이 같은 후보 중 무작위로 뽑습니다. 비워 둔 시간대는 새로 배정하지 않습니다.</p><p>시작 주와 기간을 정하고 당번표 만들기, 배정 확정을 차례로 누르세요. ‘표 복사’로 엑셀에 붙여넣거나 ‘인쇄’로 게시용 당번표를 출력하세요.</p><h3>분리수거</h3><p>명단을 입력하고 기간을 정하면 한 주(월~일)마다 두 명이 한 조가 되어 그 주 내내 분리수거를 맡습니다. 같은 명단에서는 누적 횟수 차이가 최대 1회이며 가능한 짝을 모두 사용한 뒤 다시 추첨합니다.</p><h3>캡처에서 이름 읽기</h3><p>회원 명단을 캡처해 이름 칸을 누른 뒤 붙여넣기(Ctrl+V)하거나, 칸 옆 사진 단추로 캡처 파일을 고르면 이름을 읽어 칸 뒤에 넣습니다. 이미 있는 이름은 다시 넣지 않습니다. 성으로 시작하는 2~4글자 이름만 읽으므로 별칭은 직접 입력해 주세요. 글자 인식은 이 브라우저 안에서 하고 캡처는 밖으로 보내지 않습니다. 처음 한 번은 인터넷에서 글자 인식 프로그램을 받습니다.</p><h3>회원 사정</h3><p>위쪽 ‘회원 사정’에서 입원·외박·휴원·외래 진료처럼 당번을 할 수 없는 기간을 적어 두면, 그 기간에는 그 회원을 빼고 뽑습니다. 주방은 평일(월~금)이나 주말(토~일) 구간 중 하루라도 빠지면 그 구간에서 뺍니다. 빠진 기간 때문에 덜 맡은 횟수는 돌아온 뒤 몰아서 채우지 않습니다.</p><p>이미 확정된 당번표에 빠지는 회원이 있으면 화면 위에 알려 줍니다. ‘빠지는 회원만 바꾸기’를 누르면 그 날짜·시간대의 빠지는 회원만 다른 회원으로 바꾸고, 나머지 당번은 그대로 둡니다.</p><h3>공평하게 뽑는 방법</h3><p>주방은 누적 횟수가 적은 회원을 먼저 뽑고, 바로 앞 구간(지난주 평일, 같은 주 평일과 주말)에 맡은 회원이 연달아 맡지 않도록 합니다. 분리수거는 누적 횟수 차이를 줄이고 같은 짝이 되풀이되지 않게 모든 짝을 한 번씩 돌린 뒤 다시 뽑습니다. 참여 현황에서 회원별 횟수와 빠진 날을 확인할 수 있습니다.</p><h3>기록 보관</h3><p>명단과 확정 기록은 이 브라우저에 저장됩니다. 기록 관리에서 두 업무를 함께 백업하거나 불러올 수 있습니다. 이전 버전의 일별 주방 당번표는 별도로 열람할 수 있습니다.</p>`);}
   const menuBtn=(id,ico,label,disabled=false)=>`<button class="menu-item" id="${id}" ${disabled?'disabled':''}>${icon(ico)}${label}</button>`;
   function manage(){
-    showDialog('기록 관리',`<p>이 브라우저에 저장된 세 업무의 명단과 확정 기록을 관리합니다.</p>${menuBtn('exportData','save','백업 파일 내려받기')}${menuBtn('importData','upload','백업 파일 불러오기')}${cleanOpen?menuBtn('undoPlan','undo','대청소 최근 확정 되돌리기',!cleaningView.canUndo()):menuBtn('undoPlan','undo',jobs[active]+' 최근 확정 되돌리기',active==='dining'?legacyDining||!records.dining.kitchenUndo:!records.recycling.undo)}${location.protocol==='file:'?'':'<a class="menu-item" href="./index.html" download="청소당번표.html">'+icon('save')+'오프라인 프로그램 내려받기</a>'}`);
-    $('exportData').onclick=exportBackup;$('importData').onclick=()=>{$('backupFile').value='';$('backupFile').click();};$('undoPlan').onclick=cleanOpen?()=>{showDialog('대청소 되돌리기','<p>대청소에서 마지막으로 확정하거나 바꾼 것을 그 전 상태로 되돌립니다.</p><div class="dialog-actions"><button class="outline-btn" id="noCUndo">취소</button><button class="primary" id="yesCUndo">되돌리기</button></div>');$('noCUndo').onclick=closeDialog;$('yesCUndo').onclick=()=>{closeDialog();cleaningView.undo();};}:active==='dining'?promptKitchenUndo:promptUndo;
+    showDialog('기록 관리',`<p>이 브라우저에 저장된 네 업무의 명단과 확정 기록을 관리합니다.</p>${menuBtn('exportData','save','백업 파일 내려받기')}${menuBtn('importData','upload','백업 파일 불러오기')}${toiletOpen?menuBtn('undoPlan','undo','남자화장실 최근 확정 되돌리기',!toiletView.canUndo()):cleanOpen?menuBtn('undoPlan','undo','대청소 최근 확정 되돌리기',!cleaningView.canUndo()):menuBtn('undoPlan','undo',jobs[active]+' 최근 확정 되돌리기',active==='dining'?legacyDining||!records.dining.kitchenUndo:!records.recycling.undo)}${location.protocol==='file:'?'':'<a class="menu-item" href="./index.html" download="청소당번표.html">'+icon('save')+'오프라인 프로그램 내려받기</a>'}`);
+    $('exportData').onclick=exportBackup;$('importData').onclick=()=>{$('backupFile').value='';$('backupFile').click();};$('undoPlan').onclick=toiletOpen?()=>{showDialog('남자화장실 되돌리기','<p>남자화장실에서 마지막으로 확정하거나 바꾼 것을 그 전 상태로 되돌립니다.</p><div class="dialog-actions"><button class="outline-btn" id="noTUndo">취소</button><button class="primary" id="yesTUndo">되돌리기</button></div>');$('noTUndo').onclick=closeDialog;$('yesTUndo').onclick=()=>{closeDialog();toiletView.undo();};}:cleanOpen?()=>{showDialog('대청소 되돌리기','<p>대청소에서 마지막으로 확정하거나 바꾼 것을 그 전 상태로 되돌립니다.</p><div class="dialog-actions"><button class="outline-btn" id="noCUndo">취소</button><button class="primary" id="yesCUndo">되돌리기</button></div>');$('noCUndo').onclick=closeDialog;$('yesCUndo').onclick=()=>{closeDialog();cleaningView.undo();};}:active==='dining'?promptKitchenUndo:promptUndo;
   }
   function download(blob,filename){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);}
   function exportBackup(){
     const data={format:'duty-note',version:2,createdAt:new Date().toISOString(),forms:{},records:{}};
-    data.away=away;data.cleaning=cleaningView.backup();
+    data.away=away;data.cleaning=cleaningView.backup();data.toilet=toiletView.backup();
     const latest=latestRecords();for(const job of Object.keys(jobs)){data.forms[job]=forms[job];const {rev,groups,rows,weeklyFrom}=latest[job];data.records[job]={rev,groups,rows,...(weeklyFrom?{weeklyFrom}:{})};if(job==='dining'){data.records[job].blocks=latest.dining.blocks||[];if(latest.dining.kitchenSubs)data.records[job].kitchenSubs=latest.dining.kitchenSubs;}}
     download(new Blob([JSON.stringify(data)],{type:'application/json'}),`당번노트_백업_${today}.json`);say('백업 파일을 내려받습니다.');
   }
@@ -1511,13 +1681,14 @@ function createCleaningView({$,escapeHtml,icon,today,parse,say,showDialog,closeD
       for(const job of Object.keys(jobs)){if(!validForm(data.forms[job]))throw Error();validateRecord(data.records[job]);}
       if(data.away!==undefined && !validAway(data.away))throw Error();
       if(data.cleaning!==undefined && !cleaningView.validBackup(data.cleaning))throw Error();
+      if(data.toilet!==undefined && !toiletView.validBackup(data.toilet))throw Error();
       const base=latestRecords();const revisions=Object.fromEntries(Object.keys(jobs).map(j=>[j,base[j].rev]));
-      showDialog('백업 파일 불러오기',`<p><strong>${escapeHtml(file.name)}</strong></p><p>주방 뒷정리 ${(data.records.dining.blocks||[]).length}회, 이전 일별 주방 당번 ${data.records.dining.rows.length}일, 분리수거 ${data.records.recycling.rows.length}일${data.cleaning?`, 대청소 ${data.cleaning.quarters.length}분기`:''}의 확정 기록${data.away?.length?`, 회원 사정 ${data.away.length}건`:''}이 들어 있습니다. 불러오면 현재 ${data.cleaning?'세':'두'} 업무의 명단과 기록을 이 파일의 내용으로 교체합니다.</p><div class="dialog-actions"><button class="outline-btn" id="noImport">취소</button><button class="primary" id="yesImport">불러오기</button></div>`);
+      showDialog('백업 파일 불러오기',`<p><strong>${escapeHtml(file.name)}</strong></p><p>주방 뒷정리 ${(data.records.dining.blocks||[]).length}회, 이전 일별 주방 당번 ${data.records.dining.rows.length}일, 분리수거 ${data.records.recycling.rows.length}일${data.cleaning?`, 대청소 ${data.cleaning.quarters.length}분기`:''}${data.toilet?`, 남자화장실 ${data.toilet.rows.length}주`:''}의 확정 기록${data.away?.length?`, 회원 사정 ${data.away.length}건`:''}이 들어 있습니다. 불러오면 현재 ${data.toilet?'네':data.cleaning?'세':'두'} 업무의 명단과 기록을 이 파일의 내용으로 교체합니다.</p><div class="dialog-actions"><button class="outline-btn" id="noImport">취소</button><button class="primary" id="yesImport">불러오기</button></div>`);
       $('noImport').onclick=closeDialog;$('yesImport').onclick=async()=>{await withLock(()=>{const now=latestRecords();if(Object.keys(jobs).some(j=>now[j].rev!==revisions[j])){closeDialog();records=now;refreshAfterConflict();return;}
         const incoming={};for(const job of Object.keys(jobs)){const {groups,rows,weeklyFrom}=data.records[job];incoming[job]={rev:newId(),groups,rows,undo:null,...(weeklyFrom?{weeklyFrom}:{})};if(job==='dining'){incoming[job].blocks=data.records.dining.blocks||[];if(data.records.dining.kitchenSubs)incoming[job].kitchenSubs=data.records.dining.kitchenSubs;}}
-        const saved=writeKey(keys.data,incoming);records=incoming;if(data.away){away=data.away;writeKey(keys.away,away);}if(data.cleaning)cleaningView.restore(data.cleaning);
+        const saved=writeKey(keys.data,incoming);records=incoming;if(data.away){away=data.away;writeKey(keys.away,away);}if(data.cleaning)cleaningView.restore(data.cleaning);if(data.toilet)toiletView.restore(data.toilet);
         for(const job of Object.keys(jobs)){forms[job]=prepareForm(job,data.forms[job]);writeKey(keys.form+job,forms[job]);ui[job].draft=null;ui[job].replace=false;ui[job].error='';const last=records[job].rows.at(-1);ui[job].month=(last?.date || (validDate(forms[job].from)?forms[job].from:today)).slice(0,7);}
-        kitchenView.invalidate();closeDialog();chooseJob(cleanOpen?'cleaning':active);say(saved?'백업 파일의 명단과 기록을 불러왔습니다.':'백업을 열었습니다. 이 창에서는 기기 저장이 제한됩니다.');});};
+        kitchenView.invalidate();closeDialog();chooseJob(toiletOpen?'toilet':cleanOpen?'cleaning':active);say(saved?'백업 파일의 명단과 기록을 불러왔습니다.':'백업을 열었습니다. 이 창에서는 기기 저장이 제한됩니다.');});};
     }catch{showDialog('백업 파일 확인','<p>당번노트에서 내려받은 유효한 백업 파일을 선택해 주세요. 현재 기록은 그대로 보관되어 있습니다.</p>');}
   }
   function promptKitchenUndo(){
@@ -1552,16 +1723,16 @@ function createCleaningView({$,escapeHtml,icon,today,parse,say,showDialog,closeD
       pages.push(`<div class="r-page">${v.draft?'<p class="r-draft">배정 미리보기</p>':''}<h1 class="r-title">분리수거장 청소당번표<span>&lt;당번은 2인 1조로 진행되며 7일 단위로 교체됩니다.&gt;</span></h1><p class="r-period">(${dot(part[0].date)} ~ ${dot(part.at(-1).date)} 까지)</p><table class="r-table"><colgroup>${'<col class="r-c1"><col class="r-c2"><col class="r-c3"><col class="r-c4">'.repeat(2)}</colgroup><thead><tr>${head}${head}</tr></thead><tbody>${body}</tbody></table></div>`);}
     area.innerHTML=pages.join('');
   }
-  function printSheet(){if(cleanOpen){cleaningView.print();return;}if(active==='dining'&&!legacyDining){kitchenView.print();return;}if(active==='recycling'){printRecycling();return;}const {v,demo,byDate,visible}=boardData(),area=$('printArea');
+  function printSheet(){if(toiletOpen){toiletView.print();return;}if(cleanOpen){cleaningView.print();return;}if(active==='dining'&&!legacyDining){kitchenView.print();return;}if(active==='recycling'){printRecycling();return;}const {v,demo,byDate,visible}=boardData(),area=$('printArea');
     if(demo||!visible.length){area.innerHTML='<h1>청소 당번표</h1><p>참여자 명단을 입력해 당번표를 만든 뒤 인쇄하세요.</p>';return;}
     const isDraft=visible.some(r=>v.draft?.touched.has(r.date)),cells=monthCells(v.month);let table='<table class="print-grid"><thead><tr>'+weekdays.map((d,i)=>`<th class="${dayColor(i)}">${d}요일</th>`).join('')+'</tr></thead><tbody>';
     for(let j=0;j<cells.length;j+=7){table+='<tr>'+cells.slice(j,j+7).map(c=>{if(!c.inMonth)return '<td class="print-empty"></td>';const row=byDate.get(c.date);const badge=row&&v.draft?.touched.has(row.date)?'<small class="print-mark">미리보기</small>':'';return `<td><b class="${dayColor(c.w)}">${c.number}일${badge}</b>${row?'<span class="printed-pair">'+Rotation.shown(row).map(escapeHtml).join(' · ')+'</span>':''}</td>`;}).join('')+'</tr>';}
     area.innerHTML=`<h1>${jobs[active]} 당번표</h1><p class="print-sub">${monthTitle(v.month)} · ${isDraft?'배정 미리보기':'확정'} · ${active==='recycling'?'한 주(월~일) 2인 1조':'2인 1조'}</p>${table}</tbody></table>`;
   }
-  const linkedJob=()=>location.hash==='#recycling'?'recycling':location.hash==='#cleaning'?'cleaning':'dining';
+  const linkedJob=()=>location.hash==='#recycling'?'recycling':location.hash==='#cleaning'?'cleaning':location.hash==='#toilet'?'toilet':'dining';
   function openJob(job){if(location.hash==='#'+job)chooseJob(job);else location.hash=job;}
   window.addEventListener('hashchange',()=>chooseJob(linkedJob()));
-  $('jobDining').onclick=()=>openJob('dining');$('jobRecycling').onclick=()=>openJob('recycling');$('jobCleaning').onclick=()=>openJob('cleaning');$('helpBtn').onclick=help;$('manageBtn').onclick=manage;$('awayBtn').onclick=()=>awayDialog();
+  $('jobDining').onclick=()=>openJob('dining');$('jobRecycling').onclick=()=>openJob('recycling');$('jobCleaning').onclick=()=>openJob('cleaning');$('jobToilet').onclick=()=>openJob('toilet');$('helpBtn').onclick=help;$('manageBtn').onclick=manage;$('awayBtn').onclick=()=>awayDialog();
   $('closeDialog').onclick=closeDialog;$('dialog').addEventListener('click',e=>{if(e.target===$('dialog')){const r=$('dialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog();}});
   $('people').addEventListener('input',()=>editForm({text:$('people').value}));$('prevPeople').addEventListener('input',()=>editForm({prev:$('prevPeople').value}));$('startDate').addEventListener('input',()=>editForm({from:$('startDate').value}));$('endDate').addEventListener('input',()=>editForm({to:$('endDate').value}));
   $('weekButtons').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=Number(b.dataset.day),f=forms[active];editForm({days:f.days.includes(i)?f.days.filter(d=>d!==i):[...f.days,i]});});
@@ -1574,6 +1745,7 @@ function createCleaningView({$,escapeHtml,icon,today,parse,say,showDialog,closeD
   $('printBtn').onclick=()=>{printSheet();window.print();};window.addEventListener('beforeprint',printSheet);$('backupFile').onchange=e=>importBackup(e.target.files[0]);
   window.addEventListener('storage',e=>{
     if(e.key==='duty-note.v2.cleaning'||e.key===null)cleaningView.reload();
+    if(e.key==='duty-note.v2.toilet'||e.key===null)toiletView.reload();
     if(e.key===keys.away || e.key===null){const list=readKey(keys.away,[]);if(validAway(list)){away=list;ui.recycling.draft=null;kitchenView.invalidate();refreshScreen();}}
     if(e.key===keys.data || e.key===null){
       const fresh=readKey(keys.data,emptyRecords());try{for(const job of Object.keys(jobs))validateRecord(fresh[job]);}catch{return;}
