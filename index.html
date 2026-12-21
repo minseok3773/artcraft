@@ -1455,8 +1455,12 @@ function createToiletView({$,escapeHtml,icon,today,parse,say,showDialog,closeDia
     const count=new Map();for(const e of blocks)count.set(e.name,(count.get(e.name)||0)+(Kitchen.kind(e.start)==='weekend'?.5:1));
     const off=awayOn(start,end),sameWeek=new Set(blocks.filter(e=>e.start===start&&e.meal!==meal).map(e=>e.name));
     const rc=records.recycling,recBusy=new Set(rc.rows.filter(r=>r.date<=end&&rowEnd(r,rc.weeklyFrom)>=start).flatMap(r=>Rotation.shown(r)));
-    const opts=everyone.filter(n=>n!==entry.name).map(n=>{const notes=[];if(!inMeal.includes(n))notes.push('이 시간대 명단 밖');if(sameWeek.has(n))notes.push('이 주 다른 끼');if(recBusy.has(n))notes.push('같은 주 분리수거');if(off.has(n))notes.push('빠지는 기간');
-      return {name:n,count:Math.round((count.get(n)||0)*10)/10,notes,off:off.has(n),rank:(inMeal.includes(n)?0:5)+(sameWeek.has(n)||recBusy.has(n)?2:0)+(count.get(n)||0)};}).sort((a,b)=>a.rank-b.rank||a.name.localeCompare(b.name,'ko'));
+    // 앞뒤 4주 안에 평일·주말 당번이 있으면 이름 옆에 적습니다(2026-12-21 사용자 요청 "회원명단을 클릭했을 때 평일이나 주말에 들어가 있으면 들어가 있다고 표시").
+    const lo=Kitchen.offset(start,-28),hi=Kitchen.offset(end,28),near=new Map();
+    for(const e of blocks){if(e.start===start||e.start<lo||e.start>hi)continue;const list=near.get(e.name)||[];list.push(e);near.set(e.name,list);}
+    const nearText=n=>(near.get(n)||[]).sort((a,b)=>a.start.localeCompare(b.start)).map(e=>`${Kitchen.titles[Kitchen.kind(e.start)]} ${md(e.start)} ${Kitchen.titles[e.meal]}`);
+    const opts=everyone.filter(n=>n!==entry.name).map(n=>{const notes=[],nt=nearText(n),otherKind=(near.get(n)||[]).some(e=>Kitchen.kind(e.start)!==type);if(!inMeal.includes(n))notes.push('이 시간대 명단 밖');if(sameWeek.has(n))notes.push('이 주 다른 끼');if(nt.length)notes.push(nt.join(', ')+' 당번');if(recBusy.has(n))notes.push('같은 주 분리수거');if(off.has(n))notes.push('빠지는 기간');
+      return {name:n,count:Math.round((count.get(n)||0)*10)/10,notes,off:off.has(n),rank:(inMeal.includes(n)?0:5)+(sameWeek.has(n)||recBusy.has(n)?2:0)+(otherKind?3:nt.length?1:0)+(count.get(n)||0)};}).sort((a,b)=>a.rank-b.rank||a.name.localeCompare(b.name,'ko'));
     const firstOpt=opts.find(o=>!o.off);if(firstOpt)firstOpt.notes.unshift('추천');const first=firstOpt?.name;
     showDialog('당번 한 명 바꾸기',`<p><strong>${Kitchen.titles[type]} ${md(start)}~${md(end)} ${Kitchen.titles[meal]}</strong> · 지금 맡은 회원: <strong>${escapeHtml(entry.name)}</strong></p>
       <form class="away-form" id="swapForm" novalidate><label class="wide">바꿀 회원<select id="swapName">${swapOptions(opts,first)}</select></label><label class="wide">명단에 없는 회원이면 직접 쓰기<input id="swapFree" type="text" autocomplete="off" placeholder="비워 두면 위에서 고른 회원"></label>
