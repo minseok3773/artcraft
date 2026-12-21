@@ -131,7 +131,7 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #d4c
       </div></form>
     </aside>
     <div class="board-column">
-      <section class="panel schedule" aria-labelledby="tBoardTitle"><div class="panel-head board-head"><div class="heading-group"><span class="icon-tile" data-icon="calendar"></span><h2 id="tBoardTitle">남자화장실 당번표</h2></div><div class="board-tools"><button class="outline-btn" type="button" id="tCopy" title="표를 복사해 엑셀에 붙여넣습니다."><span data-icon="copy"></span><span>표 복사</span></button><button class="outline-btn print-control" type="button" id="tPrint"><span data-icon="print"></span><span>인쇄</span></button></div></div>
+      <section class="panel schedule" aria-labelledby="tBoardTitle"><div class="panel-head board-head"><div class="heading-group"><span class="icon-tile" data-icon="calendar"></span><h2 id="tBoardTitle">남자화장실 당번표</h2></div><div class="board-tools"><button class="outline-btn" type="button" id="tCopy" title="표를 복사해 엑셀에 붙여넣습니다."><span data-icon="copy"></span><span>표 복사</span></button><button class="outline-btn" type="button" id="tHwp" title="한글에서 열 수 있는 파일(.docx)로 내려받습니다."><span data-icon="save"></span><span>한글 파일</span></button><button class="outline-btn print-control" type="button" id="tPrint"><span data-icon="print"></span><span>인쇄</span></button></div></div>
         <div id="tDraftBar" class="draft-bar" hidden><div><strong>배정 미리보기</strong><p id="tDraftText"></p></div><div class="draft-actions"><button class="outline-btn" id="tCancel">취소</button><button class="primary" id="tConfirm"><span data-icon="check"></span>배정 확정</button></div></div>
         <div class="month-bar"><div class="month-controls"><button class="square-btn" id="tPrev" aria-label="이전 달"><span data-icon="prev"></span></button><h3 id="tPeriod"></h3><button class="square-btn" id="tNext" aria-label="다음 달"><span data-icon="next"></span></button></div><span id="tBadge" class="state-badge"></span></div>
         <div id="tSchedule"></div><div class="board-foot" id="tFoot"></div>
@@ -153,10 +153,12 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #d4c
 .t-place .c-pdel{grid-area:auto}#tAddPlace{margin-top:6px}#tFromClean{margin-left:10px}
 .t-table{max-width:640px}.t-table .t-when{white-space:nowrap}.t-table tr.t-now td{background:#eef7ee}.t-now-tag{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;background:#dcefdf;color:#2f6a43;font-size:.72rem;font-weight:700}
 @media(max-width:580px){.t-table{font-size:.88rem}.t-table th,.t-table td{padding:6px 4px}.t-table .t-when{white-space:normal}}
-@page toilet{size:A4 portrait;margin:16mm 15mm}
-@media print{#printArea .t-page{page:toilet;break-after:page;font-family:'Malgun Gothic','맑은 고딕',sans-serif;color:#000}#printArea .t-page:last-child{break-after:auto}#printArea .t-page .c-ptitle{margin-bottom:2mm}
-#printArea .t-psub{text-align:center;font-size:12pt;margin:0 0 1.5mm}#printArea .t-pperiod{text-align:center;font-size:12pt;margin:0 0 6mm}
-#printArea .t-table{width:100%;max-width:none;font-size:14pt;table-layout:fixed}#printArea .t-table th,#printArea .t-table td{border:.3mm solid #000;color:#000;background:#fff;height:22mm;padding:0 2mm}#printArea .t-table th{background:#d9d9d9;font-size:13pt;height:13mm}#printArea .t-table .t-when{font-size:12pt;white-space:normal}}
+@page toilet{size:A4 landscape;margin:10mm 10mm}
+@media print{#printArea .t-sheet{page:toilet;break-after:page;font-family:'Malgun Gothic','맑은 고딕','Batang',serif;color:#000}#printArea .t-sheet:last-child{break-after:auto}
+#printArea .t-stitle{text-align:center;font-size:17pt;font-weight:700;text-decoration:underline;text-underline-offset:2mm;margin:2mm 0 6mm;color:#000;letter-spacing:0}
+#printArea .t-grid{width:100%;table-layout:fixed;border-collapse:collapse}#printArea .t-grid .t-c0{width:21mm}#printArea .t-grid th,#printArea .t-grid td{border:.3mm solid #000;text-align:center;padding:0;color:#000;background:#fff}
+#printArea .t-grid .t-day{height:9mm;font-size:10pt;font-weight:400}#printArea .t-grid .t-head{font-size:11pt}#printArea .t-grid .t-who{height:18mm;background:#d9d9d9;font-size:11pt}#printArea .t-grid .t-who.narrow{font-size:7pt;line-height:1.15}#printArea .t-grid .t-who.short{font-size:8.5pt}
+#printArea .t-grid .t-item{font-size:10.5pt;font-weight:700;background:#fff}#printArea .t-grid tbody tr{height:15.5mm}}
 </style>
 <style>
 #cleanWorkspace .field-block,#cleanWorkspace .form-error,#cleanWorkspace .primary.large{grid-column:1/-1}.c-places{display:grid;gap:6px}.c-place{display:grid;grid-template-columns:62px 66px minmax(0,1fr) 30px;grid-template-areas:"n n n d" "c a f f";gap:5px;align-items:center;padding:6px;border-radius:8px;border:1px solid #eae3e9}.c-pname{grid-area:n}.c-pcount{grid-area:c}.c-pdel{grid-area:d}.c-pfixed{grid-area:f}.c-parea{grid-area:a}.c-place.area-f{border-color:#efc3cf;border-left:4px solid #d9879c}.c-place.area-m{border-color:#bcd0ea;border-left:4px solid #6f97cc}.c-area{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;font-size:.72rem;font-weight:700;vertical-align:1px}.c-area.f{background:#fbe5eb;color:#a4405c}.c-area.m{background:#e3edf9;color:#33639f}.c-place.has-fixed{background:#e6e6e6}
@@ -1062,7 +1064,7 @@ function createToiletView({$,escapeHtml,icon,today,parse,say,showDialog,closeDia
     $('tPrev').disabled=!!data.draft;$('tNext').disabled=!!data.draft;
     $('tPeriod').textContent=data.draft?`${md(rows[0].start)} ~ ${md(add(rows.at(-1).start,6))}`:`${Number(month.slice(0,4))}년 ${Number(month.slice(5,7))}월`;
     $('tBadge').textContent=data.draft?'미리보기':rows.length?'확정':'';$('tBadge').className='state-badge '+(data.draft?'preview':'saved');
-    $('tPrint').disabled=!rows.length;$('tCopy').disabled=!rows.length;
+    $('tPrint').disabled=!rows.length;$('tCopy').disabled=!rows.length;$('tHwp').disabled=!rows.length;
     $('tSchedule').innerHTML=rows.length?`<div class="c-sheet"><h3>남자화장실 청소당번표</h3>${table(rows)}</div>`:'<p class="empty c-blank">이 달에 확정된 당번이 없습니다. 남자 회원 명단을 넣고 ‘당번표 만들기’를 누르세요.</p>';
     $('tFoot').innerHTML=icon('info')+'<span>'+(data.draft?'확인한 뒤 ‘배정 확정’을 누르세요.':'수요일부터 다음 주 화요일까지 한 주씩 맡습니다. 이름을 누르면 그 사람만 바꿀 수 있습니다.')+'</span>';
   }
@@ -1091,10 +1093,61 @@ function createToiletView({$,escapeHtml,icon,today,parse,say,showDialog,closeDia
   }
   function undo(){if(!data.undo)return;data.rows=data.undo.rows;data.undo=null;data.draft=null;const ok=save();render();say(ok?'남자화장실 최근 확정을 되돌렸습니다.':'되돌렸습니다. 창을 닫기 전에 백업해 주세요.');}
   const dot=s=>`${s.slice(0,4)}.${Number(s.slice(5,7))}.${Number(s.slice(8,10))}`;
-  function print(){const rows=shownRows(),area=$('printArea');if(!rows.length){area.innerHTML='<h1>남자화장실 청소당번표</h1><p>당번표를 만든 뒤 인쇄하세요.</p>';return;}
-    const pages=[];for(let i=0;i<rows.length;i+=8){const part=rows.slice(i,i+8);
-      pages.push(`<div class="t-page">${data.draft?'<p class="r-draft">배정 미리보기</p>':''}<h1 class="c-ptitle">남자화장실 청소당번표</h1><p class="t-psub">&lt;수요일부터 다음 주 화요일까지 7일 단위로 교체됩니다.&gt;</p><p class="t-pperiod">(${dot(part[0].start)} ~ ${dot(add(part.at(-1).start,6))} 까지)</p>${table(part,true)}</div>`);}
-    area.innerHTML=pages.join('');}
+  // 인쇄·한글 파일(2026-12-21 사용자가 보낸 "남자화장실_청소대장.hwp" 모양): 달마다 화장실마다 A4 가로 한 장.
+  // 제목 "( 1 월)  화장실 청소 리스트(1층)", 표: 목록 | 그 달 1일~말일, 둘째 줄은 맡은 회원(회색, 맡은 날짜만큼 합침), 아래 점검 항목 8줄.
+  const ITEMS=['바닥/벽면','세면대 거울','대변기/ 소변기','쓰레기통','소모품','청소도구','배수구','확인자'];
+  const monthEnd=m=>{const d=dt(m+'-01');d.setUTCMonth(d.getUTCMonth()+1,0);return iso(d);};
+  const floorOf=p=>p.replace(/\s*화장실\s*$/,'').trim()||p;
+  function sheets(){
+    const rows=data.draft?data.draft.rows:data.rows,months=data.draft?[...new Set(data.draft.rows.flatMap(r=>[r.start.slice(0,7),add(r.start,6).slice(0,7)]))].sort():[month];
+    const out=[];
+    for(const m of months){const last=Number(monthEnd(m).slice(8)),inMonth=rows.filter(r=>r.start<=monthEnd(m)&&add(r.start,6)>=m+'-01');if(!inMonth.length)continue;
+      for(const place of placeNames(inMonth)){const segs=[];let d=1;
+        while(d<=last){const day=`${m}-${String(d).padStart(2,'0')}`,r=inMonth.find(x=>x.start<=day&&add(x.start,6)>=day),name=r?(r.cells.find(c=>c.place===place)?.names||[]).join(', '):'';
+          const prevSeg=segs.at(-1);if(prevSeg&&prevSeg.row===r)prevSeg.len++;else segs.push({row:r,name,len:1});d++;}
+        out.push({month:m,place,last,segs});}}
+    return out;
+  }
+  const stack=n=>[...n].map(escapeHtml).join('<br>');
+  function sheetHtml(s){
+    const days=Array.from({length:s.last},(_,i)=>`<th class="t-day">${i+1}</th>`).join('');
+    const names=s.segs.map(g=>`<td class="t-who${g.len<=1?' narrow':g.len===2?' short':''}" colspan="${g.len}">${g.len<=1?stack(g.name):escapeHtml(g.name)}</td>`).join('');
+    const body=ITEMS.map(it=>`<tr><th class="t-item">${escapeHtml(it)}</th>${'<td></td>'.repeat(s.last)}</tr>`).join('');
+    return `<div class="t-sheet">${data.draft?'<p class="r-draft">배정 미리보기</p>':''}<h1 class="t-stitle">( ${Number(s.month.slice(5,7))} 월)&nbsp; 화장실 청소 리스트(${escapeHtml(floorOf(s.place))})</h1><table class="t-grid"><colgroup><col class="t-c0">${'<col>'.repeat(s.last)}</colgroup><thead><tr><th class="t-item t-head" rowspan="2">목&nbsp;&nbsp;&nbsp;&nbsp;록</th>${days}</tr><tr>${names}</tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+  function print(){const list=sheets(),area=$('printArea');area.innerHTML=list.length?list.map(sheetHtml).join(''):'<h1>남자화장실 청소 리스트</h1><p>당번표를 만든 뒤 인쇄하세요.</p>';}
+  // 한글에서 여는 파일: 한글(2010 이후)이 바로 여는 워드 문서(.docx)를 브라우저에서 만듭니다. 한글에서 열어 '다른 이름으로 저장 → 한글 문서(*.hwp)'로 바꿀 수 있습니다.
+  const xml=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const crcTable=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+  const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=crcTable[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};
+  function zip(files){const enc=new TextEncoder(),parts=[],central=[];let offset=0;
+    for(const [name,text] of files){const nb=enc.encode(name),db=enc.encode(text),crc=crc32(db);
+      const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint32(14,crc,true);h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(26,nb.length,true);
+      parts.push(new Uint8Array(h.buffer),nb,db);
+      const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,db.length,true);c.setUint32(24,db.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,offset,true);
+      central.push(new Uint8Array(c.buffer),nb);offset+=30+nb.length+db.length;}
+    const size=central.reduce((s,a)=>s+a.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,size,true);e.setUint32(16,offset,true);
+    return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});}
+  function docx(list){
+    const W=15398,c0=1300,dayW=s=>Math.floor((W-c0)/s.last);
+    const run=(t,o={})=>`<w:r><w:rPr><w:rFonts w:ascii="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>${o.b?'<w:b/>':''}${o.u?'<w:u w:val="single"/>':''}<w:sz w:val="${o.sz||18}"/></w:rPr><w:t xml:space="preserve">${xml(t)}</w:t></w:r>`;
+    const para=(inner,o={})=>`<w:p><w:pPr>${o.pb?'<w:pageBreakBefore/>':''}<w:spacing w:before="0" w:after="${o.after||0}" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/></w:pPr>${inner}</w:p>`;
+    const cell=(w,content,o={})=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.span>1?`<w:gridSpan w:val="${o.span}"/>`:''}${o.vm?`<w:vMerge${o.vm==='start'?' w:val="restart"':''}/>`:''}${o.fill?`<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>`:''}<w:vAlign w:val="center"/></w:tcPr>${content}</w:tc>`;
+    const pages=list.map((s,i)=>{const dw=dayW(s),grid=`<w:tblGrid><w:gridCol w:w="${c0}"/>${`<w:gridCol w:w="${dw}"/>`.repeat(s.last)}</w:tblGrid>`;
+      const row=(h,cells)=>`<w:tr><w:trPr><w:trHeight w:val="${h}" w:hRule="exact"/></w:trPr>${cells}</w:tr>`;
+      const r1=row(520,cell(c0,para(run('목    록',{b:1,sz:20})),{vm:'start'})+Array.from({length:s.last},(_,d)=>cell(dw,para(run(String(d+1),{sz:18})))).join(''));
+      const r2=row(1000,cell(c0,para(''),{vm:'cont'})+s.segs.map(g=>cell(dw*g.len,g.len<=1?[...g.name].map(ch=>para(run(ch,{sz:14}))).join('')||para(''):para(run(g.name,{sz:g.len===2?16:20})),{span:g.len,fill:'D9D9D9'})).join(''));
+      const rest=ITEMS.map(it=>row(800,cell(c0,para(run(it,{b:1,sz:20})))+Array.from({length:s.last},()=>cell(dw,para(''))).join(''))).join('');
+      const border='<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(b=>`<w:${b} w:val="single" w:sz="6" w:space="0" w:color="000000"/>`).join('')+'</w:tblBorders>';
+      return para(run(`( ${Number(s.month.slice(5,7))} 월)  화장실 청소 리스트(${floorOf(s.place)})`,{b:1,u:1,sz:32}),{pb:i>0,after:240})+`<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:jc w:val="center"/>${border}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="20" w:type="dxa"/><w:right w:w="20" w:type="dxa"/></w:tblCellMar></w:tblPr>${grid}${r1}${r2}${rest}</w:tbl>`;}).join('');
+    const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${pages}<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+    return zip([['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+      ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+      ['word/document.xml',doc]]);
+  }
+  function download(){const list=sheets();if(!list.length){say('내려받을 당번표가 없습니다.');return;}const blob=docx(list),a=document.createElement('a'),url=URL.createObjectURL(blob);
+    a.href=url;a.download=`남자화장실_청소리스트_${list[0].month}${list.at(-1).month!==list[0].month?'~'+list.at(-1).month:''}.docx`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+    say('한글에서 여는 파일(.docx)을 내려받습니다. 한글로 열어 ‘다른 이름으로 저장 → 한글 문서’로 바꿀 수 있습니다.');}
   function copy(){const rows=shownRows();if(!rows.length)return;const places=placeNames(rows);
     const text=['남자화장실 청소당번표','',['기간',...places].join('\t'),...rows.map(r=>[span(r.start),...places.map(p=>(r.cells.find(c=>c.place===p)?.names||[]).join(', '))].join('\t'))].join('\n');
     const html=`<table><tr><th>기간</th>${places.map(p=>`<th>${escapeHtml(p)}</th>`).join('')}</tr>${rows.map(r=>`<tr><td>${span(r.start)}</td>${places.map(p=>`<td>${escapeHtml((r.cells.find(c=>c.place===p)?.names||[]).join(', '))}</td>`).join('')}</tr>`).join('')}</table>`;
@@ -1113,7 +1166,7 @@ function createToiletView({$,escapeHtml,icon,today,parse,say,showDialog,closeDia
   $('tConfirm').onclick=confirm;$('tCancel').onclick=()=>{data.draft=null;save();render();say('미리보기를 취소했습니다.');};
   const turn=d=>{const [y,m]=month.split('-').map(Number),k=y*12+m-1+d;month=`${Math.floor(k/12)}-${String(k%12+1).padStart(2,'0')}`;renderBoard();};
   $('tPrev').onclick=()=>turn(-1);$('tNext').onclick=()=>turn(1);
-  $('tPrint').onclick=()=>{print();window.print();};$('tCopy').onclick=copy;
+  $('tPrint').onclick=()=>{print();window.print();};$('tCopy').onclick=copy;$('tHwp').onclick=download;
   const pick=e=>{const s=e.target.closest('[data-t]');if(!s||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();edit(s.dataset.t);};
   $('tSchedule').addEventListener('click',pick);$('tSchedule').addEventListener('keydown',pick);
   return {render,print,undo,canUndo:()=>!!data.undo,backup:()=>({form:data.form,rows:data.rows}),validBackup:b=>valid(b),
