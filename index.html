@@ -527,7 +527,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
   // (볼록 비용 최소 흐름과 같아 횟수 차이가 가장 작게 됩니다). 그 뒤 같은 끼·같은 무게의 자리끼리 맞바꿔
   // 한 주에 두 끼를 맡거나 연달아 맡는 일을 줄입니다. 맞바꾸기는 횟수를 바꾸지 않습니다.
   // awayOn(first,last): 그 구간에 하루라도 빠지는 회원. 그 구간에서 빼고, 평균 몫을 credit으로 쳐 줍니다.
-  function plan(record,settings,parse,replace=false,random=Math.random,awayOn=null,onlyKeys=null,recycleOn=null){
+  function plan(record,settings,parse,replace=false,random=Math.random,awayOn=null,onlyKeys=null,recycleOn=null,toiletOn=null){
     const pools=poolsFor(settings,parse), old=record.blocks||[];
     const spans=onlyKeys?[...new Set([...onlyKeys].map(k=>k.split('/')[0]))].sort().map(start=>({start,type:kind(start)})):periods(settings);
     const awayFor=start=>awayOn?awayOn(start,endOf(start)):new Set();
@@ -576,9 +576,11 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     const otherBusy=new Set(fixed.filter(e=>!types.has(kind(e.start))&&e.start<=hi&&endOf(e.start)>=lo).map(e=>e.name));
     // 같은 날 분리수거 당번인 회원도 되도록 피합니다(recycleOn(first,last): 그 사이 분리수거 당번 이름).
     const recBusy=u=>{const out=new Set();if(recycleOn)for(const st of u.starts)for(const n of recycleOn(st,endOf(st)))out.add(n);return out;};
-    let placing=null;const cur=n=>load.get(n)||0,held=new Map(),pickCost=n=>cur(n)+(otherBusy.has(n)?.3:0)+(placing&&placing.rec.has(n)?.3:0);
+    // 같은 기간 남자화장실 당번은 훨씬 더 강하게 피합니다(2026-12-22 사용자 요청: 겹치더라도 분리수거와 뒷정리만 겹치게).
+    const toiBusy=u=>{const out=new Set();if(toiletOn)for(const st of u.starts)for(const n of toiletOn(st,endOf(st)))out.add(n);return out;};
+    let placing=null;const cur=n=>load.get(n)||0,held=new Map(),pickCost=n=>cur(n)+(otherBusy.has(n)?.3:0)+(placing&&placing.rec.has(n)?.3:0)+(placing&&placing.toi.has(n)?50:0);
     const sequence=shuffle(units,random).sort((a,b)=>a.eligible.length-b.eligible.length);
-    for(const u of units)u.rec=recBusy(u);
+    for(const u of units){u.rec=recBusy(u);u.toi=toiBusy(u);}
     for(const u of sequence){placing=u;
       const parent=new Map(),queue=[];
       for(const n of u.eligible){if(!parent.has(n)){parent.set(n,{via:u,from:null});queue.push(n);}}
@@ -604,7 +606,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
         if(unitsOf(o).length)continue;
         const prev=new Map([[o,null]]),queue=[o];let found=null;
         for(let qi=0;qi<queue.length&&!found;qi++){const n=queue[qi];
-          const cand=shuffle(units.filter(u=>u.eligible.includes(n)&&u.name!==n),random).sort((a,b)=>cur(b.name)-cur(a.name));
+          const cand=shuffle(units.filter(u=>u.eligible.includes(n)&&u.name!==n),random).sort((a,b)=>(a.toi.has(n)?1:0)-(b.toi.has(n)?1:0)||cur(b.name)-cur(a.name));
           for(const u of cand){if(prev.has(u.name))continue;prev.set(u.name,{from:n,unit:u});
             if(canGive(u.name)){found=u.name;break;}queue.push(u.name);}}
         if(!found){notPlaced.push(o+(units.some(u=>u.eligible.includes(o))?'(맡을 시간대 자리가 모자람)':'(이 기간에 빠짐)'));continue;}
@@ -620,7 +622,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
       for(const e of fixed)put(e.start,e.name,null);for(const u of units)for(const st of u.starts)put(st,u.name,u);
       let p=0;for(const [k,list] of at){if(list.length>1)p+=100*(list.length-1);
         const [st,name]=k.split('|'),i=index.get(st);if(i>0){const prev=at.get(timeline[i-1]+'|'+name);if(prev&&!(list.length===1&&prev.length===1&&list[0]&&list[0]===prev[0]))p+=1;}}
-      for(const u of units){if(otherBusy.has(u.name))p+=5;if(u.rec.has(u.name))p+=5;}
+      for(const u of units){if(otherBusy.has(u.name))p+=5;if(u.rec.has(u.name))p+=5;if(u.toi.has(u.name))p+=1000;}
       return p;}
     let score=penalty();
     for(let t=0;t<Math.min(4000,units.length*60)&&score>0;t++){
@@ -654,7 +656,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
   }
   return {validSubs,meals,titles,types,offset,monday,kind,endOf,key,order,defaults,validSettings,validEntries,periods,poolsFor,plan};
 })();
-</script><script>function createKitchenView({$,parse,escapeHtml,icon,today,getRecord,getForm,saveForm,saveDraft,say,showLegacy,showDialog,awayOn=()=>new Set(),keepDraft=()=>{},saveSubs=()=>{},recycleOn=null,editCell=()=>{}}) {
+</script><script>function createKitchenView({$,parse,escapeHtml,icon,today,getRecord,getForm,saveForm,saveDraft,say,showLegacy,showDialog,awayOn=()=>new Set(),keepDraft=()=>{},saveSubs=()=>{},recycleOn=null,toiletOn=null,editCell=()=>{}}) {
   const K=Kitchen;
   let draft=null, replace=false, saving=false, statMonth=null;
   const settings=()=>getForm().kitchen;
@@ -765,7 +767,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     $('kFoot').innerHTML=icon(demo||draft?'info':'calendarDay')+'<span>'+foot+'</span>';renderStats();keepDraft(draft);
   }
   function draw(event){event.preventDefault();setError('');try{
-    draft=K.plan(getRecord(),typed(),parse,replace,Math.random,awayOn,null,recycleOn);render();say(`${K.titles[tab()]} 당번표를 만들었습니다. 배정을 확정해 주세요.`);
+    draft=K.plan(getRecord(),typed(),parse,replace,Math.random,awayOn,null,recycleOn,toiletOn);render();say(`${K.titles[tab()]} 당번표를 만들었습니다. 배정을 확정해 주세요.`);
     if(matchMedia('(max-width:785px)').matches)$('kDraftBar').scrollIntoView({behavior:'smooth',block:'center'});
   }catch(e){setError(e.message);}}
   function move(direction){const spans=visiblePeriods();if(!spans.length){setError('배정 기간을 먼저 선택해 주세요.');return;}
@@ -798,7 +800,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
   // Re-assign only the given confirmed slots (members who became away).
   function redoKeys(keys){setError('');try{
     const first=[...keys].sort()[0].split('/')[0];if(K.kind(first)!==tab()){settings().tab=K.kind(first);saveForm();}
-    draft=K.plan(getRecord(),{...settings(),separate:true,weekday:true,weekend:true},parse,true,Math.random,awayOn,new Set(keys),recycleOn);draft.only=true;render(true);say('빠지는 회원이 있는 시간대만 다시 뽑았습니다. 확인 뒤 배정을 확정해 주세요.');
+    draft=K.plan(getRecord(),{...settings(),separate:true,weekday:true,weekend:true},parse,true,Math.random,awayOn,new Set(keys),recycleOn,toiletOn);draft.only=true;render(true);say('빠지는 회원이 있는 시간대만 다시 뽑았습니다. 확인 뒤 배정을 확정해 주세요.');
     $('kDraftBar').scrollIntoView({behavior:'smooth',block:'center'});
   }catch(e){setError(e.message);}}
   $('kForm').onsubmit=draw;$('kStart').oninput=()=>change(tab()==='weekday'?{start:$('kStart').value}:{wStart:$('kStart').value});$('kWeeks').oninput=()=>change(tab()==='weekday'?{weeks:$('kWeeks').value}:{wWeeks:$('kWeeks').value});
@@ -992,7 +994,7 @@ function createCleaningView({$,escapeHtml,icon,today,parse,say,showDialog,closeD
 // 1층, 2층 화장실이 2개라 남자들끼리 랜덤으로 돌아갈거야"): 수요일~다음 주 화요일을 한 주로, 화장실마다 정한 인원(기본 1명)을 남자 회원 중에서 뽑습니다.
 // 지금까지 덜 맡은 회원 → 지난주에 맡지 않은 회원 → 무작위 순으로 뽑고, 화장실은 덜 맡은 쪽·지난번과 다른 쪽으로 나눕니다. 회원 사정으로 그 주에 빠지는 회원은 뽑지 않습니다.
 // 기록은 따로 localStorage 'duty-note.v2.toilet'에 둡니다.
-function createToiletView({$,escapeHtml,icon,today,parse,say,showDialog,closeDialog,readKey,writeKey,awayOn=()=>new Set(),menFromCleaning=()=>''}){
+function createToiletView({$,escapeHtml,icon,today,parse,say,showDialog,closeDialog,readKey,writeKey,awayOn=()=>new Set(),menFromCleaning=()=>'',busyOn=()=>new Set()}){
   const KEY='duty-note.v2.toilet',DOW=['일','월','화','수','목','금','토'];
   const dt=s=>new Date(s+'T12:00:00Z'),iso=d=>d.toISOString().slice(0,10),add=(s,n)=>{const d=dt(s);d.setUTCDate(d.getUTCDate()+n);return iso(d);};
   const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&iso(dt(s))===s;
@@ -1024,17 +1026,17 @@ function createToiletView({$,escapeHtml,icon,today,parse,say,showDialog,closeDia
     const total=new Map(),per=new Map(),lastPlace=new Map();const bump=(n,p)=>{total.set(n,(total.get(n)||0)+1);const k=n+'\u0001'+p;per.set(k,(per.get(k)||0)+1);lastPlace.set(n,p);};
     for(const r of earlier)for(const c of r.cells)for(const n of c.names)bump(n,c.place);
     let prev=new Set(earlier.at(-1)?.start===add(first,-7)?earlier.at(-1).cells.flatMap(c=>c.names):[]);
-    const rows=[],info={short:0,repeat:0},usedHeld=new Set();
+    const rows=[],info={short:0,repeat:0,busy:0},usedHeld=new Set();
     for(const start of starts){
       const off=awayOn(start,add(start,6)),avail=list.filter(n=>!off.has(n)),inFirst=start.slice(0,7)===firstMonth;
-      const rnd=new Map(avail.map(n=>[n,Math.random()]));
+      const rnd=new Map(avail.map(n=>[n,Math.random()])),busy=busyOn(start,add(start,6));
       // 자리마다 덜 맡은 회원 → 지난주에 안 맡은 회원 → 그 화장실을 덜 맡은 회원 → 지난번과 다른 화장실 → 무작위 순으로 고릅니다.
       const cells=places.map(p=>({place:p.name.trim(),names:[]})),chosen=[];
       for(const i of shuffle(places.flatMap((p,i)=>Array(p.count).fill(i)))){const pl=cells[i].place;
-        const key=n=>[total.get(n)||0,inFirst?hold.get(n)||0:0,prev.has(n)?1:0,per.get(n+'\u0001'+pl)||0,lastPlace.get(n)===pl?1:0,rnd.get(n)];
+        const key=n=>[busy.has(n)?1:0,total.get(n)||0,inFirst?hold.get(n)||0:0,prev.has(n)?1:0,per.get(n+'\u0001'+pl)||0,lastPlace.get(n)===pl?1:0,rnd.get(n)];
         const cmp=(x,y)=>{const a=key(x),b=key(y);for(let k=0;k<a.length;k++)if(a[k]!==b[k])return a[k]-b[k];return 0;};
         const pick=avail.filter(n=>!chosen.includes(n)).sort(cmp)[0];if(pick===undefined){info.short++;continue;}chosen.push(pick);cells[i].names.push(pick);}
-      info.repeat+=chosen.filter(n=>prev.has(n)).length;if(inFirst)for(const n of chosen)if(hold.has(n))usedHeld.add(n);
+      info.repeat+=chosen.filter(n=>prev.has(n)).length;info.busy+=chosen.filter(n=>busy.has(n)).length;if(inFirst)for(const n of chosen)if(hold.has(n))usedHeld.add(n);
       for(const c of cells)for(const n of c.names)bump(n,c.place);
       rows.push({start,cells});prev=new Set(chosen);
     }
@@ -1066,6 +1068,7 @@ function createToiletView({$,escapeHtml,icon,today,parse,say,showDialog,closeDia
     if(data.draft){const i=data.draft.info||{},parts=[`${data.draft.rows.length}주`,'지금까지 덜 맡은 회원부터 뽑았습니다'];
       if(i.held)parts.push(i.usedHeld&&i.usedHeld.length?`${i.heldMonth}월은 지난달에 안 한 회원부터 넣고, 모자라 지난달 일찍 한 ${i.usedHeld.length}명(${i.usedHeld.join(', ')})을 넣었습니다`:`지난달 당번 ${i.held}명은 ${i.heldMonth}월에 넣지 않았습니다`);
       if(i.repeat)parts.push(`두 주 연달아 맡는 회원 ${i.repeat}번(인원이 모자라 피할 수 없었음)`);else parts.push('두 주 연달아 맡는 회원 없음');
+      if(i.busy)parts.push(`같은 주 주방 뒷정리·분리수거 당번과 겹친 자리 ${i.busy}곳(인원이 모자라 피할 수 없었음)`);
       if(i.short)parts.push(`회원이 모자라 빈 자리 ${i.short}곳`);if(i.overlap)parts.push(`이미 확정된 ${i.overlap}주는 확정하면 바뀝니다`);
       $('tDraftText').textContent=parts.join(' · ');}
     $('tPrev').disabled=!!data.draft;$('tNext').disabled=!!data.draft;
@@ -1236,7 +1239,7 @@ function createToiletView({$,escapeHtml,icon,today,parse,say,showDialog,closeDia
   $('tPrint').onclick=()=>{print();window.print();};$('tCopy').onclick=copy;$('tHwp').onclick=downloadHwpx;$('tDocx').onclick=download;$('tXlsx').onclick=downloadXlsx;
   const pick=e=>{const s=e.target.closest('[data-t]');if(!s||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();edit(s.dataset.t);};
   $('tSchedule').addEventListener('click',pick);$('tSchedule').addEventListener('keydown',pick);
-  return {render,print,undo,canUndo:()=>!!data.undo,backup:()=>({form:data.form,rows:data.rows}),validBackup:b=>valid(b),
+  return {render,print,undo,canUndo:()=>!!data.undo,namesOn:(a,b)=>new Set(data.rows.filter(r=>r.start<=b&&add(r.start,6)>=a).flatMap(r=>r.cells.flatMap(c=>c.names))),backup:()=>({form:data.form,rows:data.rows}),validBackup:b=>valid(b),
     restore:b=>{data={form:b.form,rows:b.rows,undo:null,draft:null};month=null;save();},reload:()=>{const d=readKey(KEY,null);if(valid(d)){data=d;render();}}};
 }
 </script><script>(() => {
@@ -1502,7 +1505,9 @@ function createToiletView({$,escapeHtml,icon,today,parse,say,showDialog,closeDia
       let skip=new Set([...fromPrev,...fromRec]);if(names.length-skip.size<2)skip=new Set();
       // 같은 주에 주방 뒷정리 당번인 회원도 그 주에서 빼 봅니다(남는 회원이 4명 이상일 때만).
       const kitchenOn=(x,y)=>new Set((records.dining.blocks||[]).filter(e=>e.start<=y&&Kitchen.endOf(e.start)>=x).map(e=>e.name));
-      const draft=Rotation.plan({...old,rows:keep},names,weeks,doAgain,Math.random,undefined,d=>{const off=awayOn(d,plusDays(d,6)),base=skip.size?new Set([...off,...skip]):off;
+      // 같은 주 남자화장실 당번은 빼고(남는 회원이 2명 이상일 때), 주방 뒷정리와는 되도록만 피합니다(2026-12-22 사용자 요청).
+      const draft=Rotation.plan({...old,rows:keep},names,weeks,doAgain,Math.random,undefined,d=>{const off0=awayOn(d,plusDays(d,6)),offT=new Set([...off0,...toiletView.namesOn(d,plusDays(d,6))]),off=names.filter(n=>!offT.has(n)).length>=2?offT:off0;
+        const withSkip=new Set([...off,...skip]),base=skip.size&&names.filter(n=>!withSkip.has(n)).length>=2?withSkip:off;
         const more=new Set([...base,...kitchenOn(d,plusDays(d,6))]);return names.filter(n=>!more.has(n)).length>=4?more:base;});
       draft.awayDays=new Set([...(draft.awayDays||[])].filter(d=>names.some(n=>awayOn(d,plusDays(d,6)).has(n))));draft.skipPrev=[...skip];
       draft.weeklyFrom=wf&&wf<=weeks[0]?wf:weeks[0];draft.dropped=old.rows.length-keep.length;draft.base=old.rev;v.draft=draft;v.month=draft.cut.slice(0,7);renderBoard();renderStats();say('당번표를 만들었습니다. 짝을 확인한 뒤 배정을 확정하세요.');
@@ -1531,10 +1536,10 @@ function createToiletView({$,escapeHtml,icon,today,parse,say,showDialog,closeDia
     });
   }
   const kitchenView=createKitchenView({$,parse:namesFrom,escapeHtml,icon,today,getRecord:()=>records.dining,getForm:()=>forms.dining,
-    saveForm:()=>writeKey(keys.form+'dining',forms.dining),saveDraft:saveKitchenDraft,say,showDialog,awayOn,keepDraft:d=>keepDraft('dining',d),editCell:id=>editKitchenCell(id),recycleOn:(a,b)=>{const r=records.recycling,wf=r.weeklyFrom;return new Set(r.rows.filter(x=>x.date<=b&&rowEnd(x,wf)>=a).flatMap(x=>Rotation.shown(x)));},saveSubs:list=>{const latest=latestRecords();if(latest.dining.rev!==records.dining.rev)return;records={...latest,dining:{...latest.dining,kitchenSubs:list}};writeKey(keys.data,records);},
+    saveForm:()=>writeKey(keys.form+'dining',forms.dining),saveDraft:saveKitchenDraft,say,showDialog,awayOn,keepDraft:d=>keepDraft('dining',d),editCell:id=>editKitchenCell(id),toiletOn:(a,b)=>toiletView.namesOn(a,b),recycleOn:(a,b)=>{const r=records.recycling,wf=r.weeklyFrom;return new Set(r.rows.filter(x=>x.date<=b&&rowEnd(x,wf)>=a).flatMap(x=>Rotation.shown(x)));},saveSubs:list=>{const latest=latestRecords();if(latest.dining.rev!==records.dining.rev)return;records={...latest,dining:{...latest.dining,kitchenSubs:list}};writeKey(keys.data,records);},
     showLegacy:()=>{legacyDining=true;ui.dining.month=records.dining.rows.at(-1).date.slice(0,7);refreshScreen();}});
   const cleaningView=createCleaningView({$,escapeHtml,icon,today,parse:namesFrom,say,showDialog,closeDialog,readKey,writeKey});
-  const toiletView=createToiletView({$,escapeHtml,icon,today,parse:namesFrom,say,showDialog,closeDialog,readKey,writeKey,awayOn,menFromCleaning:()=>cleaningView.menList()});
+  const toiletView=createToiletView({$,escapeHtml,icon,today,parse:namesFrom,say,showDialog,closeDialog,readKey,writeKey,awayOn,menFromCleaning:()=>cleaningView.menList(),busyOn:(a,b)=>{const r=records.recycling,wf=r.weeklyFrom;return new Set([...(records.dining.blocks||[]).filter(e=>e.start<=b&&Kitchen.endOf(e.start)>=a).map(e=>e.name),...r.rows.filter(x=>x.date<=b&&rowEnd(x,wf)>=a).flatMap(x=>Rotation.shown(x))]);}});
   $('legacyBack').onclick=()=>chooseJob('dining');
   const md=d=>`${Number(d.slice(5,7))}/${Number(d.slice(8,10))}`;
   const spanText=a=>a.from===a.to?md(a.from):`${md(a.from)}~${md(a.to)}`;
