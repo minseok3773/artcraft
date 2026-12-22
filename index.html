@@ -65,8 +65,9 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #d4c
     </aside>
     <div class="board-column">
       <section class="panel schedule" aria-labelledby="kBoardTitle"><div class="panel-head board-head"><div class="heading-group"><span class="icon-tile" data-icon="calendar"></span><h2 id="kBoardTitle">주방 뒷정리 당번표</h2></div><div class="board-tools"><button class="outline-btn" type="button" id="kCopy" title="표를 복사해 엑셀에 붙여넣습니다."><span data-icon="copy"></span><span>표 복사</span></button><button class="outline-btn print-control" type="button" id="kPrint"><span data-icon="print"></span><span>인쇄</span></button></div></div>
-        <div id="kDraftBar" class="draft-bar" hidden><div><strong>배정 미리보기</strong><p id="kDraftText"></p></div><div class="draft-actions"><button class="outline-btn" id="kCancel">취소</button><button class="primary" id="kConfirm"><span data-icon="check"></span>배정 확정</button></div></div>
+        <div id="kDraftBar" class="draft-bar k-draft-bar" hidden><div><strong>배정 미리보기</strong><p id="kDraftText"></p><ul id="kDraftNotes" class="k-lines"></ul></div><div class="draft-actions"><button class="outline-btn" id="kCancel">취소</button><button class="primary" id="kConfirm"><span data-icon="check"></span>배정 확정</button></div></div>
         <div class="month-bar k-view-bar"><div class="month-controls"><button class="square-btn" id="kPrev" aria-label="이전 기간"><span data-icon="prev"></span></button><h3 id="kPeriodTitle"></h3><button class="square-btn" id="kNext" aria-label="다음 기간"><span data-icon="next"></span></button></div><span id="kBadge" class="state-badge"></span></div>
+        <div id="kCheck" class="k-checkbox" hidden></div>
         <div id="kSchedule"></div><div class="board-foot" id="kFoot"></div>
       </section>
       <details class="panel stats"><summary><div class="heading-group"><span class="icon-tile" data-icon="chart"></span><h2>참여 현황</h2></div><span class="stats-summary" id="kStatsSummary"></span><span class="disclosure" data-icon="chevron"></span></summary><div id="kStats" class="stats-content"></div></details>
@@ -146,6 +147,11 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #d4c
 <input type="file" accept="application/json,.json" id="backupFile" hidden><input type="file" accept="image/*" id="capFile" multiple hidden>
 <div class="toast" id="toast" role="status" hidden></div><div id="printArea" aria-hidden="true"></div>
 <style>
+.k-draft-bar{align-items:flex-start}.k-draft-bar>div:first-child{min-width:0;flex:1 1 300px}.k-lines{list-style:none;margin:6px 0 0;padding:0;font-size:.86rem;line-height:1.55;color:#5d4f30}.k-lines li{padding-left:.75em;text-indent:-.75em;margin-top:2px;overflow-wrap:anywhere}.k-lines li.good{color:#2f5a3a;font-weight:600;padding-left:1.35em;text-indent:-1.35em}.k-lines li.bad{color:#9a3412;font-weight:600;padding-left:1.35em;text-indent:-1.35em}
+.k-checkbox{margin:12px 20px;padding:10px 14px;border-radius:9px;border:1px solid #cde1c9;background:#eaf4e9;color:#2f5a3a;font-size:.9rem;line-height:1.55}.k-checkbox.bad{border-color:#ecc9b6;background:#fff3eb;color:#6e3318}.k-checkbox strong{font-size:.93rem}.k-checkbox .k-lines{color:inherit;margin-top:4px}.k-checkbox .outline-btn{margin-top:8px;background:#fff}.k-checkbox p{margin-top:3px}
+.swap-moves{display:grid;gap:8px}.swap-moves:empty{display:none}.swap-moves label{background:#fdf4e3;border:1px solid #edd3a8;border-radius:8px;padding:8px 10px;color:#6b4f1d}.away-form .k-check{display:flex;flex-direction:row;align-items:center;color:var(--ink);margin-top:0}.away-form .k-check input{width:15px}
+.k-where small{color:#8a82a3}.k-where-none.two{background:#fff3eb;color:#9a3412}
+@media(max-width:580px){.k-checkbox{margin:10px 12px;padding:9px 11px}}
 .persist{margin:8px 0 12px;padding:9px 12px;border-radius:9px;font-size:.88rem;line-height:1.55}.persist.on{background:#eaf4e9;border:1px solid #cde1c9;color:#2f5a3a}.persist.off{background:#fdf4e3;border:1px solid #edd3a8;color:#6b4f1d}.persist .text-btn{margin-left:4px}
 </style>
 <style>
@@ -520,134 +526,249 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     return {weekday:common,weekend:settings.separate?parsePool(settings.weekendPool,'weekend',settings.weekend):common};
   }
   const increment=(map,k,w=1)=>map.set(k,(map.get(k)||0)+w);
+  // 날짜를 날·주(월~일)·달 번호로 바꿉니다. 1970-01-05가 월요일입니다.
+  const dayNo=d=>Math.round(+dateOf(d)/864e5),weekNo=d=>Math.floor((dayNo(d)-4)/7),monthNo=d=>Number(d.slice(0,4))*12+Number(d.slice(5,7))-1;
+  // 평일 한 주 = 1회, 주말 하나 = 0.5회(같은 회원이 두 주 맡으므로 주말 두 주 = 1회)
+  const share=t=>t==='weekend'?.5:1;
+  const dutyOf=e=>{const z=endOf(e.start),t=kind(e.start);return {s:dayNo(e.start),e:dayNo(z),wk:weekNo(e.start),m1:monthNo(e.start),m2:monthNo(z),t,w:share(t),meal:e.meal,start:e.start,was:e.was||''};};
+  // 한 사람의 당번을 차례로 묶습니다. 같은 끼를 맡은 잇닿은 두 주말은 한 차례입니다.
+  function turnsOf(list){const out=[];for(const d of [...list].sort((a,b)=>a.s-b.s)){const p=d.t==='weekend'&&out.find(x=>x.t==='weekend'&&x.meal===d.meal&&x.n===1&&d.wk-x.wk===1);
+    if(p){p.n=2;p.e=d.e;p.m2=d.m2;p.wk2=d.wk;p.was=p.was||d.was;p.starts.push(d.start);}else out.push({...d,n:1,wk2:d.wk,starts:[d.start]});}return out;}
   function shuffle(list,random){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  // 비용이 가장 적은 짝짓기(헝가리안 방법). cost[줄][칸], 줄 수 ≤ 칸 수. 줄마다 고른 칸 번호를 돌려줍니다.
+  function match(cost){const n=cost.length,m=cost[0].length,u=new Float64Array(n+1),v=new Float64Array(m+1),p=new Int32Array(m+1),way=new Int32Array(m+1);
+    for(let i=1;i<=n;i++){p[0]=i;let j0=0;const low=new Float64Array(m+1).fill(Infinity),used=new Uint8Array(m+1);
+      do{used[j0]=1;const i0=p[j0];let step=Infinity,j1=0;
+        for(let j=1;j<=m;j++)if(!used[j]){const c=cost[i0-1][j-1]-u[i0]-v[j];if(c<low[j]){low[j]=c;way[j]=j0;}if(low[j]<step){step=low[j];j1=j;}}
+        for(let j=0;j<=m;j++)if(used[j]){u[p[j]]+=step;v[j]-=step;}else low[j]-=step;
+        j0=j1;}while(p[j0]);
+      do{const j1=way[j0];p[j0]=p[j1];j0=j1;}while(j0);}
+    const out=new Array(n).fill(-1);for(let j=1;j<=m;j++)if(p[j])out[p[j]-1]=j-1;return out;}
 
-  // 모두가 같은 횟수(2026-12-11 사용자 요청: 아침 칸 인원이 많고 점심 칸이 적어도 모두 같은 횟수).
-  // 한 주씩 차례로 뽑지 않고 고른 기간 전체를 한꺼번에 나눕니다. 자리(구간×끼)를 하나씩 놓을 때마다
-  // 이미 놓인 자리를 다른 가능한 회원에게 넘기는 길까지 찾아, 지금까지 가장 적게 맡은 회원이 받게 합니다
-  // (볼록 비용 최소 흐름과 같아 횟수 차이가 가장 작게 됩니다). 그 뒤 같은 끼·같은 무게의 자리끼리 맞바꿔
-  // 한 주에 두 끼를 맡거나 연달아 맡는 일을 줄입니다. 맞바꾸기는 횟수를 바꾸지 않습니다.
-  // awayOn(first,last): 그 구간에 하루라도 빠지는 회원. 그 구간에서 빼고, 평균 몫을 credit으로 쳐 줍니다.
-  function plan(record,settings,parse,replace=false,random=Math.random,awayOn=null,onlyKeys=null,recycleOn=null,toiletOn=null){
-    const pools=poolsFor(settings,parse), old=record.blocks||[];
-    const spans=onlyKeys?[...new Set([...onlyKeys].map(k=>k.split('/')[0]))].sort().map(start=>({start,type:kind(start)})):periods(settings);
+  // 순번제 배정(2026-12-22 사용자 요청: "평일 주말 겹침 막기", "○○○은 2달동안 미배정이야 / 이런상황이 발생하면 안되는거",
+  // "평일당번이 갑자기 일이생겨 변경되는경우 … 다음달에 당번에서 빠져야 하는데 또 들어가는 불상사", "누구는 배정되고 누구는배정이 안되는 불의의 사고가 생기지 않도록").
+  // 4주씩 끊어, 그 안의 자리(평일 한 주, 주말 두 주)와 회원의 모든 짝에 벌점을 매기고 벌점 합이 가장 적은 조합을 고릅니다.
+  // 지키는 순서(위의 것 하나가 아래 것 모두보다 무겁습니다):
+  //  block 같은 구간 두 끼 · week 같은 주 평일+주말 · toilet 같은 주 남자화장실 · must 앞 4주에 쉰 회원은 꼭 넣기 · months 달력으로 두 달 연속 미배정
+  //  twice 4주 안에 두 차례 · stand 앞 4주에 남의 당번을 대신 맡은 회원은 쉬기 · month 같은 달(달력)에 두 차례 · after 대신 맡은 달의 다음 달까지 쉬기 · stay 고치기에서 지금 담당자 그대로
+  //  even·count 덜 맡은 회원 먼저(회원보다 자리가 많으면 even) · 당번 사이 넉넉히(pen) · 같은 주 분리수거 피하기 · order 오래 쉰 회원일수록 앞 주에.
+  // 평일표와 주말표는 따로 만들지만, 요즘 쓰는 다른 표가 그 주에 아직 없으면 그 자리까지 함께 셈해(ghost) 나중에 만들 표에서 막히지 않게 합니다.
+  // awayOn(first,last): 그 구간에 하루라도 빠지는 회원. recycleOn·toiletOn(first,last): 그 사이 분리수거·화장실 당번.
+  // opts.today: 이미 시작한 주는 다시 뽑지 않음. opts.repair: 확정된 앞으로의 당번에서 규칙에 어긋난 자리만 되도록 적게 바꿈(opts.align: 4주를 끊는 기준 월요일, opts.free: 손으로 바꾼 자리 가운데 바꿔도 되는 곳).
+  const COST={none:1e15,block:5e13,week:1e13,toilet:1e12,must:1e11,months:6e10,twice:1e10,stand:2e9,month:5e8,after:3e8,stay:1e8,even:4e7,idle:4e6,count:2e6,other:2e5,order:1e3};
+  const SPAN=4;
+  function plan(record,settings,parse,replace=false,random=Math.random,awayOn=null,onlyKeys=null,recycleOn=null,toiletOn=null,opts={}){
+    const pools=poolsFor(settings,parse), old=record.blocks||[], repair=!!opts.repair, today=opts.today||'';
+    const spans=onlyKeys?[...new Set([...onlyKeys].map(k=>k.split('/')[0]))].sort().map(start=>({start,type:kind(start)}))
+      :repair?[...new Set(old.filter(e=>e.start>today).map(e=>e.start))].sort().map(start=>({start,type:kind(start)})):periods(settings);
     const awayFor=start=>awayOn?awayOn(start,endOf(start)):new Set();
     const oldMap=new Map(old.map(e=>[key(e),e])),targets=new Set(), requested=new Map();
-    let available=0, empty=0, awayEmpty=0, awaySlots=0;
+    // 사용자가 손으로 바꾼 자리(hand)와 대신 맡은 자리(was)는 고치기에서 그대로 두고, 그 자리를 내놓은 회원에게 되돌려 주지 않습니다.
+    const kept=id=>{const e=oldMap.get(id);return !!e&&!!(e.hand||e.was)&&!opts.free?.has(id);};
+    const open=(start,meal,away)=>{const all=pools[kind(start)][meal].filter(n=>!away.has(n)),was=onlyKeys||repair?oldMap.get(start+'/'+meal)?.was:'',rest=was?all.filter(n=>n!==was):all;return rest.length?rest:all;};
+    let available=0, empty=0, awayEmpty=0, awaySlots=0, past=0, byHand=0;
     for(const {start,type} of spans){const slots=[],away=awayFor(start);for(const meal of meals){
       const id=key({start,meal});
-      if(onlyKeys && !onlyKeys.has(id))continue;
+      if(onlyKeys && !onlyKeys.has(id) || repair && (!oldMap.has(id)||kept(id)))continue;
       if(!pools[type][meal].length){if(!oldMap.has(id))empty++;continue;}
-      available++;if(!(replace||onlyKeys||!oldMap.has(id)))continue;
+      available++;if(!(replace||onlyKeys||repair||!oldMap.has(id)))continue;
+      // 다시 뽑을 때도 이미 시작한 주와 사용자가 한 명씩 바꾼 자리는 그대로 둡니다.
+      if(!onlyKeys && !repair && oldMap.has(id)){if(start<today){past++;continue;}if(kept(id)){byHand++;continue;}}
       targets.add(id);const left=pools[type][meal].filter(n=>!away.has(n));
       if(left.length<pools[type][meal].length)awaySlots++;
       if(!left.length){awayEmpty++;continue;}
       slots.push(meal);
     }if(slots.length)requested.set(start,slots);}
-    if(!available)throw new Error('배정할 시간대에 가능한 회원 이름을 한 명 이상 입력해 주세요.');
-    if(!targets.size)throw new Error('선택한 시간대는 이미 확정되었습니다. 다시 추첨하려면 ‘확정된 시간대도 다시 배정’을 선택하세요.');
+    if(!available)throw new Error(repair?'고칠 수 있는 앞으로의 당번이 없습니다.':'배정할 시간대에 가능한 회원 이름을 한 명 이상 입력해 주세요.');
+    if(!targets.size)throw new Error(repair?'고칠 수 있는 앞으로의 당번이 없습니다.':past?'이미 시작했거나 지난 주의 당번은 다시 뽑지 않습니다. 앞으로의 기간을 고르거나, 이름을 눌러 한 명씩 바꿔 주세요.':byHand?'한 명씩 바꾼 자리만 남아 있어 다시 뽑을 곳이 없습니다.':'선택한 시간대는 이미 확정되었습니다. 다시 추첨하려면 ‘확정된 시간대도 다시 배정’을 선택하세요.');
     const fixed=old.filter(e=>!targets.has(key(e))),fixedByStart=new Map();
     for(const e of fixed){if(!fixedByStart.has(e.start))fixedByStart.set(e.start,[]);fixedByStart.get(e.start).push(e);}
-    const timeline=[...new Set([...fixedByStart.keys(),...requested.keys()])].sort();
-    const here=start=>{const away=awayFor(start),full=pools[kind(start)];return Object.fromEntries(meals.map(m=>[m,full[m].filter(n=>!away.has(n))]));};
-    // 지금까지 맡은 횟수와 빠진 기간의 몫
-    // 평일·주말 모두 포함(2026-12-14 사용자 요청 "모두 포함해서"): 횟수는 평일표·주말표를 합쳐 셉니다. 평일 한 주 = 1회,
-    // 주말 하나 = 0.5회(같은 회원이 두 주 맡으므로 주말 두 주 = 1회, "평일은 1번 주말은 2번").
-    const W=t=>t==='weekend'?.5:1,types_all=()=>[...new Set([...spans.map(p=>p.type),...fixed.map(e=>kind(e.start))])];
-    const types=new Set(spans.map(p=>p.type)),load=new Map();for(const e of fixed)increment(load,e.name,W(kind(e.start)));
-    for(const start of timeline){const away=awayFor(start);if(!away.size)continue;const full=pools[kind(start)],served=new Set((fixedByStart.get(start)||[]).map(e=>e.name));
-      for(const m of meals){const filled=(fixedByStart.get(start)||[]).some(e=>e.meal===m)||(requested.get(start)||[]).includes(m);if(!filled||!full[m].length)continue;
-        for(const n of full[m])if(away.has(n)&&!served.has(n))increment(load,n,W(kind(start))/full[m].length);}}
+    const heldAt=(start,meal)=>(fixedByStart.get(start)||[]).find(e=>e.meal===meal);
+    const types=new Set(spans.map(p=>p.type));
+    // 지금까지 맡은 횟수(평일·주말 합쳐서)와 빠진 기간의 몫
+    const load=new Map();for(const e of fixed)increment(load,e.name,share(kind(e.start)));
+    for(const start of [...new Set([...fixedByStart.keys(),...requested.keys()])].sort()){const away=awayFor(start);if(!away.size)continue;const full=pools[kind(start)],served=new Set((fixedByStart.get(start)||[]).map(e=>e.name));
+      for(const m of meals){if(!(heldAt(start,m)||(requested.get(start)||[]).includes(m))||!full[m].length)continue;
+        for(const n of full[m])if(away.has(n)&&!served.has(n))increment(load,n,share(kind(start))/full[m].length);}}
     // 자리 만들기. 주말은 앞에서부터 둘씩 묶어 같은 회원이 두 주 맡습니다(평일 1번 = 주말 2번).
-    const pairOf=new Map();
-    if(!onlyKeys){const ws=spans.filter(p=>p.type==='weekend');for(let i=1;i<ws.length;i+=2)pairOf.set(ws[i].start,ws[i-1].start);}
-    const units=[],unitAt=new Map();
-    for(const start of [...requested.keys()].sort()){const ok=here(start);
-      for(const meal of requested.get(start)){
-        const firstStart=pairOf.get(start),firstUnit=firstStart&&unitAt.get(firstStart+'/'+meal);
-        if(firstUnit){const both=firstUnit.eligible.filter(n=>ok[meal].includes(n));if(both.length){firstUnit.starts.push(start);firstUnit.eligible=both;firstUnit.weight++;unitAt.set(start+'/'+meal,firstUnit);continue;}}
-        let eligible=ok[meal];
-        const fixedFirst=firstStart&&(fixedByStart.get(firstStart)||[]).find(e=>e.meal===meal);
-        if(fixedFirst&&eligible.includes(fixedFirst.name))eligible=[fixedFirst.name];
-        const u={starts:[start],meal,weight:1,eligible:shuffle(eligible,random),name:null};units.push(u);unitAt.set(start+'/'+meal,u);
-      }}
-    // 자리 나누기
-    // 같은 기간에 다른 표(평일↔주말) 당번을 이미 맡은 회원은 되도록 피합니다.
-    const lo=spans.length?monday(spans[0].start):'',hi=spans.length?endOf(spans.at(-1).start):'';
-    const otherBusy=new Set(fixed.filter(e=>!types.has(kind(e.start))&&e.start<=hi&&endOf(e.start)>=lo).map(e=>e.name));
-    // 같은 날 분리수거 당번인 회원도 되도록 피합니다(recycleOn(first,last): 그 사이 분리수거 당번 이름).
-    const recBusy=u=>{const out=new Set();if(recycleOn)for(const st of u.starts)for(const n of recycleOn(st,endOf(st)))out.add(n);return out;};
-    // 같은 기간 남자화장실 당번은 훨씬 더 강하게 피합니다(2026-12-22 사용자 요청: 겹치더라도 분리수거와 뒷정리만 겹치게).
-    const toiBusy=u=>{const out=new Set();if(toiletOn)for(const st of u.starts)for(const n of toiletOn(st,endOf(st)))out.add(n);return out;};
-    let placing=null;const cur=n=>load.get(n)||0,held=new Map(),pickCost=n=>cur(n)+(otherBusy.has(n)?.3:0)+(placing&&placing.rec.has(n)?.3:0)+(placing&&placing.toi.has(n)?50:0);
-    const sequence=shuffle(units,random).sort((a,b)=>a.eligible.length-b.eligible.length);
-    for(const u of units){u.rec=recBusy(u);u.toi=toiBusy(u);}
-    for(const u of sequence){placing=u;
-      const parent=new Map(),queue=[];
-      for(const n of u.eligible){if(!parent.has(n)){parent.set(n,{via:u,from:null});queue.push(n);}}
-      for(let qi=0;qi<queue.length;qi++){const n=queue[qi];
-        for(const u2 of shuffle([...(held.get(n)||[])],random)){if(u2.weight!==u.weight)continue;
-          for(const m of u2.eligible)if(!parent.has(m)){parent.set(m,{via:u2,from:n});queue.push(m);}}}
-      let end=null;for(const n of queue)if(end===null||pickCost(n)<pickCost(end)-1e-9||(Math.abs(pickCost(n)-pickCost(end))<1e-9&&random()<.5))end=n;
-      increment(load,end,u.weight*W(kind(u.starts[0])));
-      for(let m=end;m!==null;){const {via,from}=parent.get(m);if(via.name)held.get(via.name).delete(via);via.name=m;if(!held.has(m))held.set(m,new Set());held.get(m).add(via);m=from;}
+    const units=[],nameNow=(start,meal)=>oldMap.get(start+'/'+meal)?.name;
+    function build(list,slotsOf,ghost){const ws=list.filter(s=>kind(s)==='weekend'),mateOf=new Map(),at=new Map();
+      const some=repair||onlyKeys;if(some)for(const s of ws)mateOf.set(s,offset(s,-7));else for(let i=1;i<ws.length;i+=2)mateOf.set(ws[i],ws[i-1]);
+      for(const start of list){const away=awayFor(start);
+        for(const meal of slotsOf(start)){let eligible=open(start,meal,away);if(!eligible.length)continue;
+          const first=mateOf.get(start),mate=first&&at.get(first+'/'+meal);
+          if(mate&&mate.starts.length<2&&(!some||nameNow(start,meal)===nameNow(first,meal))){const both=mate.eligible.filter(n=>eligible.includes(n));if(both.length){mate.starts.push(start);mate.eligible=both;continue;}}
+          // 앞 주말을 이미 맡은 회원이 있으면 그 회원이 이어서 맡습니다.
+          const before=first&&heldAt(first,meal)?.name;if(before&&eligible.includes(before)&&(!some||nameNow(start,meal)===before))eligible=[before];
+          const u={starts:[start],meal,eligible,ghost,type:kind(start),name:null};units.push(u);at.set(start+'/'+meal,u);}}}
+    build(spans.map(p=>p.start).sort(),start=>requested.get(start)||[],false);
+    const weeksHere=[...new Set([...requested.keys()].map(monday))].sort();
+    if(!onlyKeys&&!repair&&weeksHere.length)for(const t of ['weekday','weekend']){if(types.has(t))continue;
+      const from=offset(weeksHere[0],-56);if(!fixed.some(e=>kind(e.start)===t&&e.start>=from))continue;
+      build(weeksHere.map(w=>t==='weekday'?w:offset(w,5)),start=>meals.filter(m=>pools[t][m].length&&!oldMap.has(key({start,meal:m}))),true);}
+    for(const u of units){const a=u.starts[0],z=endOf(u.starts.at(-1));u.s=dayNo(a);u.e=dayNo(z);u.wks=u.starts.map(weekNo);u.m1=monthNo(a);u.m2=monthNo(z);u.w=u.starts.length*share(u.type);
+      const on=f=>new Set(f?u.starts.flatMap(st=>[...f(st,endOf(st))]):[]);u.toi=on(toiletOn);u.rec=on(recycleOn);u.now=repair?nameNow(a,u.meal):null;}
+    const duty=new Map(),dutiesOf=n=>duty.get(n)||[],addDuty=(n,d)=>{if(!duty.has(n))duty.set(n,[]);duty.get(n).push(d);};for(const e of fixed)addDuty(e.name,dutyOf(e));
+    const covered=new Set(fixed.map(e=>weekNo(e.start))),roster=new Set([...types,...units.map(u=>u.type)].flatMap(t=>meals.flatMap(m=>pools[t][m])));
+    const inBoth=n=>['weekday','weekend'].every(t=>meals.some(m=>pools[t][m].includes(n)));
+    const owes=new Set(),stands=new Set();
+    // 4주 한 토막의 자리를 한꺼번에 채웁니다. lo: 첫 주 번호, L: 주 수
+    function fill(list,lo,L){const hi=lo+L-1,sorted=[...covered].sort((a,b)=>a-b),past=sorted.filter(w=>w<lo),next=sorted.filter(w=>w>hi).slice(0,SPAN),prev=new Set(past.slice(-SPAN));
+      const names=shuffle([...new Set(list.flatMap(u=>u.eligible))],random),here=fixed.filter(e=>{const w=weekNo(e.start);return w>=lo&&w<=hi;});
+      // 이 토막의 자리 수(이미 확정된 자리까지)와 그 자리를 나눌 회원 수로 한 바퀴에 몇 주가 걸리는지 어림합니다.
+      const amount=list.reduce((x,u)=>x+u.w,0)+here.reduce((x,e)=>x+share(kind(e.start)),0),crowd=new Set([...names,...here.map(e=>e.name)]).size,cycle=crowd/Math.max(.5,amount/L);
+      const near=Math.min(28,Math.floor(cycle*7*.7)),once=cycle>=4.3,weight=amount>crowd?COST.even:COST.count;
+      const pen=gap=>gap>=near?0:gap>=near*.75?.3:gap>=near*.5?1.5:gap>=near*.25?4:8;
+      const done=[...duty.values()].flat().reduce((x,d)=>x+(d.wk<lo?d.w:0),0),each=past.length?done/past.length/Math.max(1,roster.size):0;
+      const monthAt=w=>monthNo(offset('1970-01-05',w*7));
+      const about=names.map(n=>{const mine=dutiesOf(n),before=mine.filter(d=>d.wk<lo),last=before.reduce((x,d)=>!x||d.e>x.e?d:x,null);
+        const idle=last?past.filter(w=>w>last.wk).length:Math.min(past.length,2*SPAN),inside=mine.some(d=>d.wk>=lo&&d.wk<=hi);
+        const must=!onlyKeys&&!inside&&prev.size>0&&!mine.some(d=>prev.has(d.wk));
+        const later=!onlyKeys&&!inside&&!must&&next.length>=SPAN&&!mine.some(d=>next.includes(d.wk));
+        const stand=!onlyKeys&&mine.some(d=>d.was&&prev.has(d.wk));
+        // 두 바퀴 가까이 당번이 없던 때는 그때 회원이 아니었던 것으로 보고, 그동안 남들이 맡은 평균만큼 맡은 것으로 칩니다(새 회원이 몰아서 맡지 않게).
+        let credit=0;if(each){const limit=Math.max(2.5*SPAN,1.8/each);let at=-1;for(const p of [...new Set(before.map(d=>past.indexOf(d.wk)))].sort((a,b)=>a-b).concat(past.length)){if(p-at-1>limit)credit+=(p-at-1)*each-1;at=p;}}
+        // 마지막 당번이 끝난 달. 한 번도 안 맡았으면 기록이 시작된 달의 앞 달(오래된 기록이면 지지난달).
+        const since=last?last.m2:past.length?Math.max(monthAt(past[0]),monthAt(lo)-1)-1:null;
+        return {n,mine:mine.filter(d=>d.wk>=lo-12&&d.wk<=hi+12),idle,must,later,stand,since,load:(load.get(n)||0)+credit,both:inBoth(n),ends:before.reduce((x,d)=>x+(d.t==='weekend'?.5:0),0),bonus:must?COST.must+idle*COST.idle:later?COST.must/2:0};});
+      for(const a of about){if(a.must)owes.add(a.n);if(a.stand)stands.add(a.n);}
+      const mixers=about.filter(a=>a.both),avgEnds=mixers.length?mixers.reduce((x,a)=>x+a.ends,0)/mixers.length:0;
+      const gapOf=(x,y)=>x.e<y.s?y.s-x.e:y.e<x.s?x.s-y.e:0;
+      // 회원 a가 자리 u를 맡을 때의 벌점(이미 정해진 당번과 견주어)
+      const solo=(u,a)=>{const off=u.wks[0]-lo;let c=0;
+        for(const d of a.mine){if(u.starts.includes(d.start))c+=COST.block;else if(u.wks.includes(d.wk))c+=COST.week;
+          if(onlyKeys?Math.abs(d.wk-u.wks[0])<=2:d.wk>=lo&&d.wk<=hi)c+=d.w*COST.twice;
+          if(once&&d.m1<=u.m2&&d.m2>=u.m1)c+=COST.month*(d.t===u.type?.3:1);
+          if(d.was&&d.e<u.s&&u.m1<=d.m2+1)c+=COST.after;
+          c+=COST.count*pen(gapOf(d,u))*d.w;}
+        if(u.toi.has(a.n))c+=COST.toilet;if(u.rec.has(a.n))c+=COST.count*.4;
+        if(a.since!==null&&!onlyKeys&&u.m1-a.since>2)c+=COST.months*Math.min(1.5,.4+.3*(u.m1-a.since-1));
+        if(a.stand)c+=COST.stand;if(u.now===a.n)c-=COST.stay;if(u.ghost&&a.must)c+=COST.other;
+        if(u.type==='weekend'&&a.both)c+=4e4*(a.ends-avgEnds)+4e5*Math.max(0,a.ends-avgEnds-1);
+        return c+COST.order*((a.idle+off)**2-(a.idle+SPAN+2)**2)+random()*500;};
+      // 한 회원이 이 토막에서 두 자리 x, y를 함께 맡을 때 더해지는 벌점
+      const pair=(x,y)=>COST.twice+(x.starts.some(s=>y.starts.includes(s))?COST.block:x.wks.some(w=>y.wks.includes(w))?COST.week:0)+(once&&x.m1<=y.m2&&x.m2>=y.m1?COST.month:0)+COST.count*pen(gapOf(x,y));
+      const pairs=list.map(x=>list.map(y=>x===y?0:pair(x,y)));
+      function attempt(){const cost=list.map(u=>about.map(a=>u.eligible.includes(a.n)?solo(u,a):COST.none)),who=list.map(()=>-1),held=about.map(()=>[]);
+        const total=(j,set)=>{if(!set.length)return 0;let c=-about[j].bonus,w=0;for(let i=0;i<set.length;i++){c+=cost[set[i]][j];w+=list[set[i]].w;for(let k=0;k<i;k++)c+=pairs[set[i]][set[k]];}return c+weight*(about[j].load*w+w*w/2);};
+        // ① 한 사람에 한 자리씩 가장 알맞게 짝짓고, 자리가 남으면 되풀이합니다.
+        for(let left=list.map((_,i)=>i);left.length;){const now=about.map((_,j)=>total(j,held[j]));
+          const rows=left.map(i=>{const row=about.map((_,j)=>cost[i][j]>=COST.none?COST.none:total(j,[...held[j],i])-now[j]);while(row.length<left.length)row.push(COST.none);return row;});
+          const got=match(rows),rest=[];left.forEach((i,r)=>{const j=got[r];if(j<0||j>=about.length||cost[i][j]>=COST.none){rest.push(i);return;}who[i]=j;held[j].push(i);});
+          if(rest.length===left.length)break;left=rest;}
+        // ② 두 자리를 맞바꾸거나 한 자리를 옮겨 벌점이 줄면 고칩니다.
+        for(let turn=0,better=true;better&&turn<60;turn++){better=false;
+          const change=(j,k,a,b)=>{const d=total(j,a)+total(k,b)-total(j,held[j])-total(k,held[k]);if(d<-1){held[j]=a;held[k]=b;return better=true;}return false;};
+          for(let i=0;i<list.length;i++){if(who[i]<0)continue;
+            for(let k=0;k<about.length;k++){const j=who[i];if(k!==j&&cost[i][k]<COST.none&&change(j,k,held[j].filter(x=>x!==i),[...held[k],i]))who[i]=k;}
+            for(let o=i+1;o<list.length;o++){const j=who[i],k=who[o];if(k<0||j===k||cost[i][k]>=COST.none||cost[o][j]>=COST.none)continue;
+              if(change(j,k,[...held[j].filter(x=>x!==i),o],[...held[k].filter(x=>x!==o),i])){who[i]=k;who[o]=j;}}}}
+        return {who,sum:about.reduce((x,_,j)=>x+total(j,held[j]),0)+who.filter(j=>j<0).length*COST.none};}
+      let best=attempt();for(let t=1;t<(amount>crowd?8:1);t++){const other=attempt();if(other.sum<best.sum)best=other;}
+      list.forEach((u,i)=>{if(best.who[i]<0)return;u.name=about[best.who[i]].n;increment(load,u.name,u.w);for(const st of u.starts)addDuty(u.name,dutyOf({start:st,meal:u.meal}));});
+      for(const u of list)for(const w of u.wks)covered.add(w);
     }
-    // 미배정 회원 먼저(2026-12-11 사용자 요청 "미배정된 사람은 다음달 뒷정리에 무조건 포함되도록"): 남아 있는 확정 기록에서
-    // 평일·주말 모두 한 번도 맡지 않은 회원(새로 들어온 회원 포함)은 이번 배정에서 꼭 한 자리를 받습니다. 자리가 없으면
-    // 다른 회원(두 자리 이상 맡았거나 이미 맡아 본 회원)의 자리를 넘겨받고, 필요하면 미배정 회원끼리 자리를 이어서 넘깁니다.
-    const owed=[],notPlaced=[];
-    if(!onlyKeys&&fixed.length){const served=new Set(fixed.map(e=>e.name));
-      const here=[...new Set([...types].flatMap(t=>meals.flatMap(m=>pools[t][m])))].filter(n=>!served.has(n));
-      const unitsOf=n=>units.filter(u=>u.name===n);
-      const isOwed=n=>here.includes(n);
-      // 줄 수 있는 사람: 미배정 회원이 아니거나, 두 자리 이상 가진 사람
-      const canGive=n=>!isOwed(n)||unitsOf(n).length>1;
-      const need=here.filter(n=>!unitsOf(n).length);
-      for(const o of shuffle(need,random).sort((a,b)=>units.filter(u=>u.eligible.includes(a)).length-units.filter(u=>u.eligible.includes(b)).length)){
-        if(unitsOf(o).length)continue;
-        const prev=new Map([[o,null]]),queue=[o];let found=null;
-        for(let qi=0;qi<queue.length&&!found;qi++){const n=queue[qi];
-          const cand=shuffle(units.filter(u=>u.eligible.includes(n)&&u.name!==n),random).sort((a,b)=>(a.toi.has(n)?1:0)-(b.toi.has(n)?1:0)||cur(b.name)-cur(a.name));
-          for(const u of cand){if(prev.has(u.name))continue;prev.set(u.name,{from:n,unit:u});
-            if(canGive(u.name)){found=u.name;break;}queue.push(u.name);}}
-        if(!found){notPlaced.push(o+(units.some(u=>u.eligible.includes(o))?'(맡을 시간대 자리가 모자람)':'(이 기간에 빠짐)'));continue;}
-        for(let m=found;prev.get(m);){const {from,unit}=prev.get(m),uw=unit.weight*W(kind(unit.starts[0]));increment(load,m,-uw);increment(load,from,uw);held.get(m)?.delete(unit);unit.name=from;if(!held.has(from))held.set(from,new Set());held.get(from).add(unit);m=from;}
-        owed.push(o);
-      }
-      for(const n of here)if(unitsOf(n).length&&!owed.includes(n))owed.push(n);
-    }
-    // 맞바꾸기: 한 주 두 끼(크게), 연달아 맡기(작게)를 줄입니다.
-    const index=new Map(timeline.map((s,i)=>[s,i]));
-    function penalty(){const at=new Map();
-      const put=(start,name,u)=>{const k=start+'|'+name;if(!at.has(k))at.set(k,[]);at.get(k).push(u);};
-      for(const e of fixed)put(e.start,e.name,null);for(const u of units)for(const st of u.starts)put(st,u.name,u);
-      let p=0;for(const [k,list] of at){if(list.length>1)p+=100*(list.length-1);
-        const [st,name]=k.split('|'),i=index.get(st);if(i>0){const prev=at.get(timeline[i-1]+'|'+name);if(prev&&!(list.length===1&&prev.length===1&&list[0]&&list[0]===prev[0]))p+=1;}}
-      for(const u of units){if(otherBusy.has(u.name))p+=5;if(u.rec.has(u.name))p+=5;if(u.toi.has(u.name))p+=1000;}
-      return p;}
-    let score=penalty();
-    for(let t=0;t<Math.min(4000,units.length*60)&&score>0;t++){
-      const a=units[Math.floor(random()*units.length)],b=units[Math.floor(random()*units.length)];
-      // 넘기기: 이 자리를 맡지 않은 회원 c에게 넘겨도 회원별 횟수 모양이 같으면(c의 횟수 + 이 자리 = 지금 회원의 횟수) 넘겨 봅니다.
-      if(random()<.5){const x=a.name,uw=a.weight*W(kind(a.starts[0])),c=a.eligible[Math.floor(random()*a.eligible.length)];
-        if(c!==x&&Math.abs(cur(c)+uw-cur(x))<1e-9&&!(owed.includes(x)&&!units.some(u=>u!==a&&u.name===x))){a.name=c;const next=penalty();
-          if(next<=score){score=next;increment(load,x,-uw);increment(load,c,uw);}else a.name=x;}continue;}
-      if(a===b||a.weight!==b.weight||a.name===b.name||!a.eligible.includes(b.name)||!b.eligible.includes(a.name))continue;
-      [a.name,b.name]=[b.name,a.name];const next=penalty();
-      if(next<=score)score=next;else [a.name,b.name]=[b.name,a.name];
-    }
-    const fresh=units.flatMap(u=>u.starts.map(start=>({start,meal:u.meal,name:u.name})));
+    if(units.length){const firstWk=Math.min(...units.map(u=>u.wks[0])),lastWk=Math.max(...units.map(u=>u.wks.at(-1))),base=repair&&opts.align?weekNo(opts.align):firstWk;
+      if(onlyKeys)fill(units,firstWk,lastWk-firstWk+1);
+      else for(let w=firstWk-((firstWk-base)%SPAN+SPAN)%SPAN;w<=lastWk;w+=SPAN){const list=units.filter(u=>u.wks[0]>=w&&u.wks[0]<w+SPAN);if(list.length)fill(list,w,repair?SPAN:Math.min(SPAN,lastWk-w+1));}}
+    const real=units.filter(u=>!u.ghost&&u.name),toBlocks=list=>list.flatMap(u=>u.starts.map(start=>({start,meal:u.meal,name:u.name})));
+    let fresh=toBlocks(real);
+    // 빠지는 회원 자리만 바꿀 때는 원래 회원을 함께 적어 둡니다(대신 맡은 회원은 다음 4주에 쉽니다).
+    if(onlyKeys)fresh=fresh.map(e=>{const was=oldMap.get(key(e));return was&&was.name!==e.name?{...e,was:was.was||was.name}:was||e;});
+    if(repair){fresh=fresh.map(e=>oldMap.get(key(e)).name===e.name?oldMap.get(key(e)):e);const changed=new Set(fresh.filter(e=>oldMap.get(key(e))!==e).map(key));
+      for(const id of [...targets])if(!changed.has(id)){if(!fresh.some(e=>key(e)===id))fresh.push(oldMap.get(id));targets.delete(id);}}
     const blocks=[...fixed,...fresh].sort(order);
     const added=fresh.filter(e=>!oldMap.has(key(e))).length;
     // 대체자 기능은 2026-12-15 사용자 요청("대체자는 빼자 헷갈린당")으로 뺐습니다. 예전 기록(kitchenSubs)은 지우지 않고 그대로 둡니다.
     const subs=(record.kitchenSubs||[]).slice();
     let repeated=0;for(const start of requested.keys()){const names=blocks.filter(e=>e.start===start).map(e=>e.name);if(new Set(names).size<names.length)repeated++;}
-    // 이 당번표(평일 또는 주말) 명단 회원의 횟수 차이와, 차이를 만드는 끼
-    const totals=new Map();for(const e of blocks)increment(totals,e.name,W(kind(e.start)));
-    const members=[...new Set(types_all().flatMap(t=>meals.flatMap(m=>pools[t][m])))];
-    const vals=members.map(n=>totals.get(n)||0),min=vals.length?Math.min(...vals):0,max=vals.length?Math.max(...vals):0;
-    const earlier=fixed.length>0;const step=1;let heavy=null;if(max-min>step&&min>0&&!earlier){let best=-1;for(const m of meals){const names=[...new Set(types_all().flatMap(t=>pools[t][m]))];if(!names.length)continue;const avg=names.reduce((x,n)=>x+(totals.get(n)||0),0)/names.length;if(avg>best){best=avg;heavy=m;}}}
-    return {base:record.rev,blocks,targets,added,empty,repeated,awayEmpty,awaySlots,spread:{min,max,heavy,earlier},owed,notPlaced,subs};
+    // 평일·주말을 합친 회원별 횟수 차이와, 차이를 만드는 끼
+    const used=[...new Set([...spans.map(p=>p.type),...fixed.map(e=>kind(e.start))])],people=[...new Set(used.flatMap(t=>meals.flatMap(m=>pools[t][m])))];
+    const totals=new Map();for(const e of blocks)increment(totals,e.name,share(kind(e.start)));
+    const vals=people.map(n=>totals.get(n)||0),min=vals.length?Math.min(...vals):0,max=vals.length?Math.max(...vals):0,earlier=fixed.length>0;
+    let heavy=null;if(max-min>1&&min>0&&!earlier){let top=-1;for(const m of meals){const names=[...new Set(used.flatMap(t=>pools[t][m]))];if(!names.length)continue;const avg=names.reduce((x,n)=>x+(totals.get(n)||0),0)/names.length;if(avg>top){top=avg;heavy=m;}}}
+    // 앞 4주에 쉰 회원: owed 이번 표에 넣음(앞 주부터), later 아직 안 만든 다른 표에서 넣을 차례, notPlaced 자리가 없어 못 넣음. stood 대신 맡아 이번에 쉬는 회원.
+    const named=list=>new Set(list.map(u=>u.name)),onReal=named(real),onGhost=named(units.filter(u=>u.ghost)),ko=(a,b)=>a.localeCompare(b,'ko'),firstDay=n=>Math.min(...real.filter(u=>u.name===n).map(u=>u.s));
+    const owed=[...owes].filter(n=>onReal.has(n)).sort((a,b)=>firstDay(a)-firstDay(b)||ko(a,b)),later=[...owes].filter(n=>!onReal.has(n)&&onGhost.has(n)).sort(ko),notPlaced=[...owes].filter(n=>!onReal.has(n)&&!onGhost.has(n)).sort(ko);
+    const stood=[...stands].filter(n=>!onReal.has(n)&&!onGhost.has(n)).sort(ko);
+    return {base:record.rev,blocks,targets,added,empty,repeated,awayEmpty,awaySlots,past,byHand,spread:{min,max,heavy,earlier},owed,later,notPlaced,stood,ghosts:toBlocks(units.filter(u=>u.ghost&&u.name)),subs};
+  }
+  // 한 명 바꾸기(2026-12-22 사용자 요청 "평일당번이 갑자기 일이생겨 변경되는경우도 있는데 … 다음달에 당번에서 빠져야 하는데 또 들어가는 불상사").
+  // facts: 자리 ids(한 주 또는 이어지는 두 주말)를 누가 맡을 수 있는지 살피는 데 쓰는 것들
+  function facts(blocks,settings,parse,{today='',awayOn=null,toiletOn=null,recycleOn=null}={}){
+    let pools;try{pools=poolsFor({...settings,separate:true,weekday:true,weekend:true},parse);}catch{pools=null;}
+    const all=pools?[...new Set(types.flatMap(t=>meals.flatMap(m=>pools[t][m])))]:[],list=new Map(),day=today?dayNo(today):-Infinity;
+    for(const e of blocks){if(!list.has(e.name))list.set(e.name,[]);list.get(e.name).push(dutyOf(e));}
+    const memo=f=>{const c=new Map();return s=>{if(!c.has(s))c.set(s,f?f(s,endOf(s)):new Set());return c.get(s);};},away=memo(awayOn),toilet=memo(toiletOn),recycle=memo(recycleOn);
+    const on=(f,d,n)=>d.starts.some(s=>f(s).has(n)),inMeal=(n,d)=>!!pools&&pools[d.t][d.meal].includes(n);
+    return {pools,all,day,away,toilet,recycle,on,inMeal,turns:new Map([...list].map(([n,l])=>[n,turnsOf(l)])),fits:(n,d)=>inMeal(n,d)&&!on(away,d,n)&&!on(toilet,d,n)};}
+  const touches=(d,a,b)=>d.m1<=b&&d.m2>=a,apart=(x,y)=>x.e<y.s?y.s-x.e:y.e<x.s?x.s-y.e:0,sameWeek=(x,y)=>x.wk<=y.wk2&&x.wk2>=y.wk,idsOf=(...ts)=>ts.flatMap(d=>d.starts.map(s=>s+'/'+d.meal));
+  const turnAt=ids=>turnsOf([...ids].sort().map(id=>{const [start,meal]=id.split('/');return dutyOf({start,meal});}))[0];
+  // 대신 맡은 달의 다음 달까지는 쉬는 회원인지
+  const resting=(ts,d)=>ts.some(x=>x.was&&x.e<d.s&&d.m1<=x.m2+1);
+  // 바꿀 회원 고르기: 그달에 당번이 없고 오래 쉰 회원부터
+  function candidates(blocks,settings,parse,ids,opts={}){
+    const f=facts(blocks.filter(e=>!ids.includes(key(e))),settings,parse,opts),d=turnAt(ids),now=new Set(blocks.filter(e=>ids.includes(key(e))).map(e=>e.name));
+    const names=[...new Set([...(f.pools?f.pools[d.t][d.meal]:[]),...f.all,...(opts.names||[])])].filter(n=>!now.has(n));
+    return names.map(n=>{const ts=f.turns.get(n)||[],month=ts.filter(x=>touches(x,d.m1,d.m2)),last=ts.filter(x=>x.e<d.s).at(-1),space=Math.min(999,...ts.map(x=>apart(x,d))),count=ts.reduce((c,x)=>c+x.n*x.w,0);
+      const o={name:n,count,inMeal:f.inMeal(n,d),off:f.on(f.away,d,n),toilet:f.on(f.toilet,d,n),recycle:f.on(f.recycle,d,n),week:ts.some(x=>sameWeek(x,d)),month,free:!month.length,stand:resting(ts,d),
+        near:ts.filter(x=>apart(x,d)<=28)};
+      o.rank=(o.inMeal?0:500)+(o.toilet?800:0)+(o.week?700:0)+month.reduce((c,x)=>Math.max(c,x.s<=f.day?300:200),0)+(space<14?100:0)+(o.stand?60:0)+(ts.some(x=>x.s>f.day&&touches(x,d.m1,d.m2+1))?50:0)+(o.recycle?20:0)+count*10-(last?Math.min(12,d.wk-last.wk2):12);
+      return o;}).sort((a,b)=>a.rank-b.rank||a.name.localeCompare(b.name,'ko'));}
+  // name 회원이 ids 자리를 맡으면, 그 회원이 같은 달·다음 달에 이미 맡기로 한 앞으로의 당번을 누구에게 넘길지 정합니다(자리를 내놓은 회원이 먼저, 안 되면 오래 쉰 회원).
+  function handOver(blocks,settings,parse,ids,name,opts={}){
+    const giver=blocks.find(e=>ids.includes(key(e)))?.name,after=blocks.map(e=>ids.includes(key(e))?{...e,name}:e),f=facts(after,settings,parse,opts),d=turnAt(ids),out=[];
+    const own=blocks.filter(e=>e.name===name&&!ids.includes(key(e))).map(dutyOf);
+    for(const x of turnsOf(own)){if(x.s<=f.day||!touches(x,d.m1,d.m2+1))continue;
+      const free=(n,soft)=>n!==name&&f.fits(n,x)&&!(f.turns.get(n)||[]).some(y=>soft?sameWeek(y,x)||apart(y,x)<14:touches(y,x.m1,x.m2)||apart(y,x)<14)&&(soft||!resting(f.turns.get(n)||[],x));
+      const score=n=>{const ts=f.turns.get(n)||[],last=ts.filter(y=>y.e<x.s).at(-1);return ts.reduce((c,y)=>c+y.n*y.w,0)*10-(last?Math.min(12,x.wk-last.wk2):12)+(f.on(f.recycle,x,n)?20:0);};
+      let to=giver&&free(giver,false)?giver:null;for(const soft of [false,true])if(!to)to=f.all.filter(n=>free(n,soft)).sort((a,b)=>score(a)-score(b)||a.localeCompare(b,'ko'))[0]||null;
+      if(to){f.turns.set(to,[...(f.turns.get(to)||[]),x]);}out.push({ids:idsOf(x),turn:x,to});}
+    return out;}
+  // 바꾼 결과. gave: 자리를 내놓은 원래 회원. 넘긴 당번이 있으면 맞바꾼 것이라 다음에 쉬게 하지 않고, 없으면 대신 맡은 것(was)으로 적어 다음 당번표에서 쉬게 합니다.
+  function swap(blocks,ids,name,moves=[]){
+    const to=new Map(moves.filter(m=>m.to).flatMap(m=>m.ids.map(id=>[id,m.to]))),traded=to.size>0;
+    return blocks.map(e=>{const id=key(e);if(!ids.includes(id)&&!to.has(id))return e;const {was,gave,hand,...rest}=e,next=to.get(id)||name,first=was||gave||e.name;
+      return {...rest,name:next,hand:1,...(ids.includes(id)&&first!==next?{gave:first,...(traded?{}:{was:first})}:{})};});}
+
+  // 당번표 스스로 점검(2026-12-22 사용자 요청 "그런 오류들을 너가 제대로 잡아"). 이번 달부터 뒤의 당번을 보고, 피할 수 있었던 일만 알립니다.
+  //  week 같은 주에 두 번 · toilet 같은 주 남자화장실 · months 두 달 연속 미배정 · mix 같은 달 평일+주말 · twice 같은 달 두 번
+  //  near 두 당번 사이가 2주도 안 됨 · stand 남의 당번을 대신 맡은 회원이 다음 달에 또 · gone 가능 명단에 없는 회원
+  const WORST=['week','toilet','months','mix','twice','near','stand','gone'];
+  function check(blocks,settings,parse,{today='',awayOn=null,toiletOn=null}={}){
+    let pools;try{pools=poolsFor({...settings,separate:true,weekday:true,weekend:true},parse);}catch{return [];}
+    const all=[...new Set(types.flatMap(t=>meals.flatMap(m=>pools[t][m])))];if(!all.length||!blocks.length)return [];
+    const memo=f=>{const c=new Map();return s=>{if(!c.has(s))c.set(s,f?f(s,endOf(s)):new Set());return c.get(s);};},away=memo(awayOn),toilet=memo(toiletOn);
+    const list=new Map(),starts=new Set(blocks.map(e=>e.start)),out=[];for(const e of blocks){if(!list.has(e.name))list.set(e.name,[]);list.get(e.name).push(dutyOf(e));}
+    const turns=new Map([...list].map(([n,l])=>[n,turnsOf(l)])),of=n=>turns.get(n)||[];
+    const day=today?dayNo(today):-Infinity,first=Math.min(...blocks.map(e=>monthNo(e.start))),last=Math.max(...blocks.map(e=>monthNo(endOf(e.start)))),month=today?Math.max(first,monthNo(today)):first;
+    const touch=(d,a,b)=>d.m1<=b&&d.m2>=a,gap=(x,y)=>x.e<y.s?y.s-x.e:y.e<x.s?x.s-y.e:0,ids=(...ts)=>ts.flatMap(d=>d.starts.map(s=>s+'/'+d.meal));
+    const fits=(n,d)=>d.starts.every(s=>pools[d.t][d.meal].includes(n)&&!away(s).has(n)&&!toilet(s).has(n));
+    // 그 차례를 맡을 수 있었던 다른 회원이 있는지: 그달에 당번이 없고, 앞뒤 당번과 space일보다 멀리 떨어진 회원
+    const other=(not,d,space)=>all.some(n=>n!==not&&fits(n,d)&&!of(n).some(x=>touch(x,d.m1,d.m2)||gap(x,d)<=space||x.was&&x.e<d.s&&d.m1<=x.m2+1));
+    const add=(type,name,more)=>out.push({type,name,...more});
+    for(const [n,ts] of turns){
+      for(const d of ts){
+        if(d.e>=day&&d.starts.some(s=>dayNo(endOf(s))>=day&&toilet(s).has(n))&&all.some(x=>x!==n&&fits(x,d)&&!of(x).some(y=>y.wk<=d.wk2&&y.wk2>=d.wk)))add('toilet',n,{ids:ids(d),turns:[d]});
+        if(!all.includes(n)&&!d.was&&d.e>=day)add('gone',n,{ids:ids(d),turns:[d]});}
+      for(let i=1;i<ts.length;i++){const a=ts[i-1],b=ts[i],space=gap(a,b);if(b.e<day)continue;
+        const type=a.wk<=b.wk2&&a.wk2>=b.wk?'week':a.m1<=b.m2&&a.m2>=b.m1?(a.t===b.t?'twice':'mix'):space<14?'near':a.was&&b.wk-a.wk2<=SPAN?'stand':'';
+        // 앞의 것이든 뒤의 것이든 다른 회원이 맡을 수 있었으면 알립니다.
+        if(type&&(other(n,b,space)||a.s>day&&other(n,a,space)))add(type,n,{ids:ids(a,b),turns:[a,b],was:a.was||''});}}
+    // 달력으로 두 달 연속 미배정: 앞 달에 두 주 이상 표가 있었고 뒤 달의 표(그 회원이 들어갈 수 있는 평일·주말)를 다 만들었는데도 없는 회원
+    const inUse=types.filter(t=>blocks.some(e=>kind(e.start)===t&&(!today||e.start>=offset(today,-56))));
+    const monthStarts=(t,m)=>{const a=new Date(Date.UTC(Math.floor(m/12),m%12,1,12)).toISOString().slice(0,10),r=[];for(let s=offset(monday(a),t==='weekend'?5:0);monthNo(s)<=m;s=offset(s,7))if(monthNo(s)===m)r.push(s);return r;};
+    for(let m=Math.max(month,first+1);m<=last;m++){const made=new Map(types.map(t=>[t,[monthStarts(t,m-1).filter(s=>starts.has(s)),monthStarts(t,m)]]));
+      for(const n of all){if(of(n).some(d=>touch(d,m-1,m)))continue;const mine=inUse.filter(t=>meals.some(x=>pools[t][x].includes(n)));if(!mine.length)continue;
+        const before=mine.flatMap(t=>made.get(t)[0]),here=mine.flatMap(t=>made.get(t)[1]);
+        if(new Set(before.map(weekNo)).size<2||!here.length||here.some(s=>!starts.has(s)))continue;
+        if([before,here].some(l=>l.filter(s=>away(s).has(n)).length*2>=l.length))continue;
+        // 넘겨받을 수 있는 자리: 그 두 달에 두 번 이상 맡은 회원의 앞으로의 자리
+        const give=[...turns].flatMap(([x,ts])=>{const near=ts.filter(d=>touch(d,m-1,m));return near.length<2?[]:near.filter(d=>d.s>day&&fits(n,d));});
+        // 사정으로 자리를 내놓은 회원은 배정 잘못이 아니며, 다음 달 당번이 이미 있으면 알리지 않습니다.
+        const gave=blocks.some(e=>(e.was===n||e.gave===n)&&touch({m1:monthNo(e.start),m2:monthNo(endOf(e.start))},m-1,m));if(gave&&of(n).some(d=>d.m1===m+1))continue;
+        add('months',n,{ids:ids(...give),month:m,short:!give.length,gave});}}
+    return out.sort((a,b)=>WORST.indexOf(a.type)-WORST.indexOf(b.type)||a.name.localeCompare(b.name,'ko'));
   }
   const validSubs=list=>Array.isArray(list)&&list.every(x=>x&&types.includes(x.type)&&/^\d{4}-\d{2}-\d{2}$/.test(x.from)&&/^\d{4}-\d{2}-\d{2}$/.test(x.to)&&x.from<=x.to&&typeof x.name==='string'&&x.name.trim());
   function validEntries(entries){
@@ -655,7 +776,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     for(const e of entries){if(!e || !validDate(e.start)||![1,6].includes(dateOf(e.start).getUTCDay())||!meals.includes(e.meal)||typeof e.name!=='string'||!e.name.trim()||seen.has(key(e)))return false;seen.add(key(e));}
     return true;
   }
-  return {validSubs,meals,titles,types,offset,monday,kind,endOf,key,order,defaults,validSettings,validEntries,periods,poolsFor,plan};
+  return {validSubs,meals,titles,types,offset,monday,kind,endOf,key,order,defaults,validSettings,validEntries,periods,poolsFor,plan,check,candidates,handOver,swap};
 })();
 </script><script>function createKitchenView({$,parse,escapeHtml,icon,today,getRecord,getForm,saveForm,saveDraft,say,showLegacy,showDialog,awayOn=()=>new Set(),keepDraft=()=>{},saveSubs=()=>{},recycleOn=null,toiletOn=null,editCell=()=>{}}) {
   const K=Kitchen;
@@ -678,9 +799,72 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
   const tabNames=()=>[...new Set(Object.values(settings()[poolKey()]).flatMap(parse))];
   const uniqueNames=()=>[...new Set([...Object.values(settings().common),...Object.values(settings().weekendPool)].flatMap(parse))];
   const byId=rows=>new Map(rows.map(e=>[K.key(e),e]));
+  // 스스로 점검(2026-12-22 사용자 요청 "그런 오류들을 너가 제대로 잡아", "누구는 배정되고 누구는배정이 안되는 불의의 사고가 생기지 않도록"):
+  // 뽑을 때마다 겹침·두 달 연속 미배정 등을 살펴보고, 있으면 다시 뽑아 가장 나은 것을 고릅니다. 남은 것은 이름과 까닭을 미리보기에 적습니다.
+  const WEIGHT={week:50,toilet:50,months:20,mix:10,twice:5,near:3,stand:5,gone:1};
+  const isBad=x=>!x.short&&!x.gave,score=list=>list.filter(isBad).reduce((n,x)=>n+WEIGHT[x.type],0);
+  const checkBlocks=blocks=>K.check(blocks,settings(),parse,{today,awayOn,toiletOn});
+  const monthOf=d=>Number(d.slice(0,4))*12+Number(d.slice(5,7))-1,monthName=m=>`${m%12+1}월`;
+  function issuesOf(d){const list=checkBlocks([...d.blocks,...(d.ghosts||[])]);if(d.fix)return list;
+    const months=new Set([...d.targets].flatMap(id=>{const a=id.split('/')[0];return [monthOf(a),monthOf(K.endOf(a))];}));
+    return list.filter(x=>x.type==='months'?months.has(x.month)||months.has(x.month-1):x.ids.some(id=>d.targets.has(id)));}
+  function best(make,tries=10){let top=null;for(let i=0;i<tries;i++){const d=make();d.issues=issuesOf(d);const a=score(d.issues),b=top?score(top.issues):Infinity;
+    if(a<b||a===b&&d.fix&&d.targets.size<top.targets.size)top=d;if(!a&&!d.fix)break;}return top;}
+  const turnText=d=>`${range(d.starts[0],K.endOf(d.starts.at(-1)))} ${K.titles[d.t]} ${K.titles[d.meal]}`;
+  function issueText(x){const list=(x.turns||[]).map(turnText).join(', '),who=`${x.name} 회원`,[a,b]=x.turns||[];
+    if(x.type==='months')return x.gave?`${who}: 사정으로 빠져 ${monthName(x.month-1)}·${monthName(x.month)} 당번이 없습니다 · 다음 당번표에 먼저 넣습니다`:`${who}: ${monthName(x.month-1)}·${monthName(x.month)} 두 달 연속 미배정${x.short?' · 넘겨받을 자리가 없어 다음 당번표에 먼저 넣습니다':''}`;
+    return {week:`${who}: 같은 주에 두 번`,toilet:`${who}: 남자화장실 당번과 같은 주`,mix:b&&`${who}: ${monthName(b.m1)}에 평일과 주말이 겹침`,twice:b&&`${who}: ${monthName(b.m1)}에 두 번`,
+      near:b&&`${who}: 두 당번 사이가 ${b.s-a.e-1}일뿐`,stand:`${who}: 대신 맡은 뒤 다음 당번표에 또 들어감`,gone:`${x.name}: 가능 명단에 없는 이름`}[x.type]+` (${list})`;}
+  const line=(kind,text)=>`<li class="${kind}">${kind==='good'?'✓ ':kind==='bad'?'⚠ ':'· '}${escapeHtml(text)}</li>`;
+  const people=list=>`${list.length}명: ${list.join(', ')}`;
+  const GOOD='점검: 평일·주말 겹침 없음 · 두 달 연속 미배정 없음 · 화장실 당번과 겹침 없음';
+  function draftLines(d){const issues=issuesOf(d),bad=issues.filter(isBad),out=bad.length?bad.map(x=>line('bad',issueText(x))):[line('good',GOOD)];
+    if(d.only){for(const m of moved(d))out.push(line('',m));}
+    else{
+      const weeks=new Set([...d.targets].map(id=>K.monday(id.split('/')[0]))),here=list=>new Set(list.filter(e=>weeks.has(K.monday(e.start))).map(e=>e.name));
+      const kind=[...d.targets].some(id=>K.kind(id.split('/')[0])==='weekday')?'weekend':'weekday',has=Object.values(settings()[kind==='weekend'?'weekendPool':'common']).some(v=>parse(v).length);
+      // 같은 기간의 다른 표(평일↔주말)를 아직 안 만들었으면 '쉬는 회원'이 아니라 '아직 자리가 없는 회원'입니다.
+      const now=here(d.blocks),wait=has&&[...weeks].some(w=>!d.blocks.some(e=>K.kind(e.start)===kind&&K.monday(e.start)===w)),skip=new Set([...now,...d.stood||[],...d.notPlaced||[],...d.later||[]]),other=K.titles[kind];
+      const used=new Set(d.blocks.map(e=>K.kind(e.start))),rest=[...new Set([['weekday','common'],['weekend','weekendPool']].filter(([t])=>used.has(t)).flatMap(([,g])=>Object.values(settings()[g]).flatMap(parse)))].filter(n=>!skip.has(n)).sort((a,b)=>a.localeCompare(b,'ko'));
+      if(d.owed?.length)out.push(line('',`지난번에 쉬어서 앞 주부터 먼저 넣은 회원 ${people(d.owed)}`));
+      if(d.later?.length)out.push(line('',`지난번에 쉬어서 ${other} 당번표에 먼저 넣을 회원 ${people(d.later)}`));
+      if(d.stood?.length)out.push(line('',`다른 회원 당번을 대신 맡아서 이번에 쉬는 회원 ${people(d.stood)}`));
+      if(d.notPlaced?.length)out.push(line('bad',`지난번에 쉬었는데 이번에도 못 넣은 회원 ${people(d.notPlaced)} · 이 기간에 빠지거나 가능한 시간대의 자리가 모자랍니다. 다음 당번표에 다시 먼저 넣습니다`));
+      if(rest.length)out.push(line('',wait?`아직 자리가 없는 회원 ${people(rest)} · ${other} 당번표를 만들 때 이 중에서 넣습니다`:`이번에 쉬는 회원 ${people(rest)} · 다음 당번표 앞 주에 먼저 넣습니다`));
+      if(d.past||d.byHand)out.push(line('',[d.past?`이미 시작한 주 ${d.past}곳`:'',d.byHand?`한 명씩 바꾼 자리 ${d.byHand}곳`:''].filter(Boolean).join(', ')+'은 그대로 두었습니다'));}
+    for(const x of issues.filter(x=>!isBad(x)))out.push(line('',issueText(x)));
+    return out.join('');}
+  // 바뀌는 자리: 이어지는 두 주말은 한 줄로
+  function moved(d){const before=byId(getRecord().blocks||[]),after=byId(d.blocks),out=[];
+    for(const id of [...d.targets].map(id=>{const [start,meal]=id.split('/');return {start,meal};}).sort(K.order).map(K.key)){const [start,meal]=id.split('/'),a=before.get(id)?.name||'-',b=after.get(id)?.name||'비움';
+      const p=K.kind(start)==='weekend'&&out.find(m=>m.meal===meal&&m.a===a&&m.b===b&&m.last===K.offset(start,-7)&&m.n===1);if(p){p.last=start;p.n=2;}else out.push({start,last:start,meal,a,b,n:1});}
+    return out.map(m=>`${range(m.start,K.endOf(m.last))} ${K.titles[K.kind(m.start)]} ${K.titles[m.meal]}: ${m.a} → ${m.b}`);}
+  // 확정된 당번표 점검 상자
+  function renderCheck(){const box=$('kCheck'),rows=getRecord().blocks||[];box.hidden=true;box.innerHTML='';if(draft||!rows.length)return;
+    const list=checkBlocks(rows),bad=list.filter(isBad),info=list.filter(x=>!isBad(x)).map(issueText);
+    // 평일표와 주말표 가운데 한쪽만 만들어 둔 기간
+    const last=Object.fromEntries(K.types.map(t=>[t,rows.filter(e=>K.kind(e.start)===t).map(e=>e.start).sort().at(-1)||'']));
+    const [few,more]=last.weekday&&last.weekend?(K.monday(last.weekend)<K.monday(last.weekday)?['weekend','weekday']:K.monday(last.weekday)<K.monday(last.weekend)?['weekday','weekend']:[]):[];
+    if(few&&K.endOf(last[more])>=today&&K.offset(last[few],70)>last[more])info.push(`${K.titles[few]} 당번표는 ${short(K.endOf(last[few]))}까지만 있습니다. ${K.titles[more]} 당번표처럼 ${short(K.endOf(last[more]))}까지 만들어 주세요`);
+    if(!rows.some(e=>K.endOf(e.start)>=today))return;
+    box.hidden=false;box.className='k-checkbox'+(bad.length?' bad':'');
+    box.innerHTML=bad.length?`<strong>당번표 점검: 고칠 곳 ${bad.length}건</strong><ul class="k-lines">${bad.map(x=>line('bad',issueText(x))).join('')}${info.map(x=>line('',x)).join('')}</ul><button type="button" class="outline-btn" id="kFix">이 자리들만 고치기</button>`
+      :`<strong>✓ ${GOOD}</strong>${info.length?`<ul class="k-lines">${info.map(x=>line('',x)).join('')}</ul>`:''}`;
+    if(bad.length)$('kFix').onclick=fixNow;}
+  // 점검에서 찾은 자리만 고친 미리보기. 손으로 바꾼 자리는 그대로 두되, 그래서는 못 고치면 그 자리까지 바꿉니다.
+  function fixNow(){setError('');try{
+    let align='';try{align=K.periods({...settings(),weekday:true}).at(0).start;}catch{}
+    const make=free=>()=>Object.assign(K.plan(getRecord(),{...settings(),separate:true,weekday:true,weekend:true},parse,true,Math.random,awayOn,null,recycleOn,toiletOn,{today,repair:true,align,free}),{only:true,fix:true});
+    let top=best(make(new Set()),8);const now=byId(getRecord().blocks||[]),hand=new Set(top.issues.filter(isBad).flatMap(x=>x.ids).filter(id=>now.get(id)?.hand||now.get(id)?.was));
+    if(hand.size){const more=best(make(hand),8);if(score(more.issues)<score(top.issues))top=more;}
+    if(!top.targets.size){say('앞으로의 당번 가운데 더 바꿀 수 있는 자리가 없습니다. 가능 명단에 회원을 더 넣거나 이름을 눌러 한 명씩 바꿔 주세요.');return;}
+    draft=top;render(true);say(`${top.targets.size}개 시간대만 고친 미리보기입니다. 확인 뒤 배정을 확정해 주세요.`);$('kDraftBar').scrollIntoView({behavior:'smooth',block:'center'});
+  }catch(e){setError(e.message);}}
   function setError(msg){$('kError').textContent=msg;$('kError').hidden=!msg;}
   function invalidate(){draft=null;replace=false;setError('');}
   function change(patch,load=false){invalidate();Object.assign(settings(),patch);saveForm();render(load);}
+  // 다른 표나 다른 기간을 볼 때는 '이 자리들만' 바꾸는 미리보기를 지우지 않습니다.
+  function look(patch){if(!draft?.only){change(patch,true);return;}Object.assign(settings(),patch);saveForm();render(true);}
   function addFields(key,container){
     const node=$(container);
     if(key==='weekendPool'){const head=document.createElement('h3');head.className='k-group-title';head.textContent='주말 가능 회원';node.append(head);}
@@ -739,7 +923,9 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     if(!statMonth)statMonth=today.slice(0,7);
     const va=statMonth+'-01',vb=K.offset(K.offset(va,31).slice(0,7)+'-01',-1);
     const inView=rows.filter(r=>r.start<=vb&&K.endOf(r.start)>=va).sort((x,y)=>x.start.localeCompare(y.start)||K.meals.indexOf(x.meal)-K.meals.indexOf(y.meal));
-    const where=n=>{const mine=inView.filter(r=>r.name===n);return mine.length?mine.map(r=>`<span class="k-where">${range(r.start,K.endOf(r.start))} ${K.titles[K.kind(r.start)]} ${K.titles[r.meal]}</span>`).join(''):'<span class="k-where-none">미배정</span>';};
+    const viewed=monthOf(va),two=new Set(K.check(rows,settings(),parse,{today:va,awayOn}).filter(x=>x.type==='months'&&x.month===viewed&&!x.gave).map(x=>x.name));
+    const where=n=>{const mine=inView.filter(r=>r.name===n),gave=inView.filter(r=>(r.was||r.gave)===n).map(r=>`<span class="k-where"><small>${range(r.start,K.endOf(r.start))} 당번은 ${escapeHtml(r.name)} 회원이 대신</small></span>`).join('');
+      return (mine.length?mine.map(r=>`<span class="k-where">${range(r.start,K.endOf(r.start))} ${K.titles[K.kind(r.start)]} ${K.titles[r.meal]}${r.was?` <small>(${escapeHtml(r.was)} 대신)</small>`:''}</span>`).join(''):two.has(n)?'<span class="k-where-none two">두 달째 미배정</span>':'<span class="k-where-none">미배정</span>')+gave;};
     const whereHead=`<span class="k-month"><button type="button" class="k-mbtn" data-month="-1" aria-label="이전 달">◀</button>${Number(va.slice(0,4))}년 ${Number(va.slice(5,7))}월<button type="button" class="k-mbtn" data-month="1" aria-label="다음 달">▶</button></span><small>배정 내역</small>`;
     $('kStats').innerHTML='<p class="stats-note">평일·주말 칸은 맡은 주 수입니다. 합계는 평일 한 주를 1회, 주말 두 주를 1회로 셉니다. 배정 내역은 고른 달에 걸친 평일·주말 당번입니다(◀ ▶로 달을 바꿉니다).</p>'+noneBox+'<div class="k-stat-scroll"><table class="stats-table k-stat-where"><thead><tr><th>회원</th><th class="k-where-col">'+whereHead+'</th>'+columns.map(k=>'<th>'+(K.titles[k]||(k==='away'?'빠진 구간':'합계'))+'</th>').join('')+'</tr></thead><tbody>'+people.map(n=>`<tr${none.includes(n)?' class="k-none-row"':''}><td>${escapeHtml(n)}${none.includes(n)?' <span class="k-none-tag">미배정</span>':''}</td><td class="k-where-col">${where(n)}</td>${columns.map(k=>`<td>${k==='away'?(stats.get(n).away||'-'):(k==='total'?Math.round(stats.get(n)[k]*10)/10:stats.get(n)[k])}</td>`).join('')}</tr>`).join('')+'</tbody></table></div>';
     $('kStats').querySelectorAll('.k-mbtn').forEach(btn=>btn.onclick=e=>{e.preventDefault();const d=K.offset(statMonth+'-15',Number(btn.dataset.month)*30);statMonth=d.slice(0,7);renderStats();});
@@ -759,22 +945,22 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     $('kPeriodTitle').textContent=spans.length?periodCaption(spans[0].start,K.endOf(spans.at(-1).start)):'배정 기간 선택';
     const badge=$('kBadge');badge.textContent=draft?'미리보기':demo?'예시 당번표':shown.length?'확정 당번표':'미배정';badge.className='state-badge '+(draft?'preview':demo?'demo':shown.length?'saved':'');
     $('kDraftBar').hidden=!draft;
-    if(draft?.only){const before=byId(record.blocks||[]),after=byId(draft.blocks);
-      $('kDraftText').textContent=[...draft.targets].sort().map(id=>{const [start,meal]=id.split('/');return `${range(start,K.endOf(start))} ${K.titles[meal]}: ${before.get(id)?.name||'-'} → ${after.get(id)?.name||'비움'}`;}).join(' · ')+' · 다른 당번은 그대로';}
-    else if(draft){const pieces=[`총 ${draft.targets.size}개 시간대`];if(draft.empty)pieces.push(`가능 명단이 비어 있는 ${draft.empty}개 시간대는 미배정`);if(draft.repeated)pieces.push(`같은 구간에 여러 끼를 맡는 경우 ${draft.repeated}곳`);if(draft.awaySlots)pieces.push(`빠지는 회원을 빼고 배정한 시간대 ${draft.awaySlots}곳`);if(draft.awayEmpty)pieces.push(`가능한 회원이 모두 빠져 비운 시간대 ${draft.awayEmpty}곳`);if(draft.owed?.length)pieces.push(`지난번 미배정 회원 ${draft.owed.length}명을 먼저 넣었습니다`);if(draft.notPlaced?.length)pieces.push(`이번에도 넣지 못한 미배정 회원: ${draft.notPlaced.join(', ')} · 다음 배정에 다시 먼저 넣습니다`);if(draft.spread){const {min,max,heavy}=draft.spread,f=x=>String(Math.round(x*10)/10);pieces.push(`평일·주말 합친 회원별 횟수 ${min===max?'모두 '+f(max)+'회':f(min)+'~'+f(max)+'회'}${heavy?` · ${K.titles[heavy]} 가능 명단이 적어 같은 횟수로 맞출 수 없습니다. 가능한 회원을 더 넣어 주세요`:''}`);}$('kDraftText').textContent=pieces.join(' · ');}
+    if(draft?.only)$('kDraftText').textContent=`${draft.targets.size}개 시간대만 바꿉니다 · 다른 당번은 그대로`;
+    else if(draft){const pieces=[`총 ${draft.targets.size}개 시간대`];if(draft.empty)pieces.push(`가능 명단이 비어 있는 ${draft.empty}개 시간대는 미배정`);if(draft.repeated)pieces.push(`같은 구간에 여러 끼를 맡는 경우 ${draft.repeated}곳`);if(draft.awaySlots)pieces.push(`빠지는 회원을 빼고 배정한 시간대 ${draft.awaySlots}곳`);if(draft.awayEmpty)pieces.push(`가능한 회원이 모두 빠져 비운 시간대 ${draft.awayEmpty}곳`);if(draft.spread){const {min,max,heavy}=draft.spread,f=x=>String(Math.round(x*10)/10);pieces.push(`평일·주말 합친 회원별 횟수 ${min===max?'모두 '+f(max)+'회':f(min)+'~'+f(max)+'회'}${heavy?` · ${K.titles[heavy]} 가능 명단이 적어 같은 횟수로 맞출 수 없습니다. 가능한 회원을 더 넣어 주세요`:''}`);}$('kDraftText').textContent=pieces.join(' · ');}
+    $('kDraftNotes').innerHTML=draft?draftLines(draft):'';renderCheck();
     $('kPrint').disabled=demo||!shown.length;$('kCopy').disabled=$('kPrint').disabled;
     $('kSchedule').innerHTML=spans.length?sheet(t,spans,entries):'<p class="k-sheet-hint">시작 주와 기간을 확인해 주세요.</p>';
     const foot=demo?'가상 이름으로 만든 예시입니다. 시간대별 가능 명단을 입력해 주세요.':draft?'뒷정리 담당자를 확인한 뒤 배정을 확정하세요.':'뒷정리는 시간대별 한 명이 해당 구간을 맡습니다.';
     $('kFoot').innerHTML=icon(demo||draft?'info':'calendarDay')+'<span>'+foot+'</span>';renderStats();keepDraft(draft);
   }
   function draw(event){event.preventDefault();setError('');try{
-    draft=K.plan(getRecord(),typed(),parse,replace,Math.random,awayOn,null,recycleOn,toiletOn);render();say(`${K.titles[tab()]} 당번표를 만들었습니다. 배정을 확정해 주세요.`);
+    draft=best(()=>K.plan(getRecord(),typed(),parse,replace,Math.random,awayOn,null,recycleOn,toiletOn,{today}));render();say(`${K.titles[tab()]} 당번표를 만들었습니다. 배정을 확정해 주세요.`);
     if(matchMedia('(max-width:785px)').matches)$('kDraftBar').scrollIntoView({behavior:'smooth',block:'center'});
   }catch(e){setError(e.message);}}
   function move(direction){const spans=visiblePeriods();if(!spans.length){setError('배정 기간을 먼저 선택해 주세요.');return;}
     const ts=typed(),start=K.offset(K.monday(ts.start),direction*7*Number(ts.weeks)+(tab()==='weekend'?5:0));
     if(!K.validSettings({...settings(),start}) || !/^\d{4}-/.test(start))return;
-    change(tab()==='weekday'?{start}:{wStart:start},true);
+    look(tab()==='weekday'?{start}:{wStart:start});
   }
   function print(){const {spans,entries,demo,shown}=displayData();const area=$('printArea');
     if(demo||!shown.length){area.innerHTML='<h1>주방 뒷정리 당번표</h1><p>명단으로 당번표를 만든 뒤 인쇄하세요.</p>';return;}
@@ -801,7 +987,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
   // Re-assign only the given confirmed slots (members who became away).
   function redoKeys(keys){setError('');try{
     const first=[...keys].sort()[0].split('/')[0];if(K.kind(first)!==tab()){settings().tab=K.kind(first);saveForm();}
-    draft=K.plan(getRecord(),{...settings(),separate:true,weekday:true,weekend:true},parse,true,Math.random,awayOn,new Set(keys),recycleOn,toiletOn);draft.only=true;render(true);say('빠지는 회원이 있는 시간대만 다시 뽑았습니다. 확인 뒤 배정을 확정해 주세요.');
+    draft=best(()=>Object.assign(K.plan(getRecord(),{...settings(),separate:true,weekday:true,weekend:true},parse,true,Math.random,awayOn,new Set(keys),recycleOn,toiletOn,{today}),{only:true}));render(true);say('빠지는 회원이 있는 시간대만 다시 뽑았습니다. 확인 뒤 배정을 확정해 주세요.');
     $('kDraftBar').scrollIntoView({behavior:'smooth',block:'center'});
   }catch(e){setError(e.message);}}
   // 저장하기(2026-12-22 사용자 요청): 칸에 적힌 명단·기간·적을 말을 지금 바로 저장하고 저장한 시각을 보여 줍니다(입력할 때마다 자동 저장도 그대로).
@@ -813,7 +999,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
     const ok=saveForm();showSaved();say(ok?`평일·주말 명단과 기간을 저장했습니다(${stamp(s.savedAt)}).`:'이 브라우저에 저장하지 못했습니다. 기록 관리에서 백업 파일을 내려받아 주세요.');render();};
   showSaved();
   $('kForm').onsubmit=draw;$('kStart').oninput=()=>change(tab()==='weekday'?{start:$('kStart').value}:{wStart:$('kStart').value});$('kWeeks').oninput=()=>change(tab()==='weekday'?{weeks:$('kWeeks').value}:{wWeeks:$('kWeeks').value});
-  $('kTabWeekday').onclick=()=>change({tab:'weekday'},true);$('kTabWeekend').onclick=()=>change({tab:'weekend'},true);
+  $('kTabWeekday').onclick=()=>look({tab:'weekday'});$('kTabWeekend').onclick=()=>look({tab:'weekend'});
   $('kWeekday').onchange=()=>change({weekday:$('kWeekday').checked});$('kWeekend').onchange=()=>change({weekend:$('kWeekend').checked});$('kSeparate').onchange=()=>change({separate:$('kSeparate').checked},true);
   $('kReplace').onchange=()=>{draft=null;replace=$('kReplace').checked;setError('');render();};$('kCancel').onclick=()=>{draft=null;render();say('미리보기를 취소했습니다.');};
   $('kConfirm').onclick=async()=>{if(!draft||saving)return;saving=true;$('kConfirm').disabled=true;try{await saveDraft(draft);invalidate();render();}finally{saving=false;$('kConfirm').disabled=false;}};
@@ -821,7 +1007,7 @@ textarea.reading{background:#f6f2e4!important;color:#6b5a2c}
   const cellPick=e=>{const td=e.target.closest('td[data-edit]');if(!td||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();editCell(td.dataset.edit);};
   $('kSchedule').addEventListener('click',cellPick);$('kSchedule').addEventListener('keydown',cellPick);
   $('kPrev').onclick=()=>move(-1);$('kNext').onclick=()=>move(1);$('kPrint').onclick=()=>{print();window.print();};$('kCopy').onclick=copy;$('legacyShow').onclick=showLegacy;
-  return {render,invalidate,print,redoKeys,restore:d=>{draft=d;}};
+  return {render,invalidate,print,redoKeys,restore:d=>{draft=d;},check:()=>checkBlocks(getRecord().blocks||[])};
 }
 </script><script>// 대청소(2026-12-15 사용자 요청 "대청소 항목을 추가할거야 대청소는 1분기에 한번씩 바뀔거고 인쇄되면 이렇게", "회색으로 음영이 들어간건 그 장소 고정당번"):
 // 분기(보통 석 달)마다 담당 구역별 회원을 정합니다. 고정 당번은 그 구역에 그대로 두고 인쇄할 때 회색으로 칠합니다.
@@ -1544,8 +1730,9 @@ function createToiletView({$,escapeHtml,icon,today,parse,say,showDialog,closeDia
       const saved=writeKey(keys.data,next);records=next;renderAwayBar();say(saved?'주방 뒷정리 당번표를 확정했습니다.':'주방 배정을 확정했습니다. 창을 닫기 전에 백업해 주세요.');
     });
   }
+  const toiletsOn=(a,b)=>toiletView.namesOn(a,b),recyclersOn=(a,b)=>{const r=records.recycling,wf=r.weeklyFrom;return new Set(r.rows.filter(x=>x.date<=b&&rowEnd(x,wf)>=a).flatMap(x=>Rotation.shown(x)));};
   const kitchenView=createKitchenView({$,parse:namesFrom,escapeHtml,icon,today,getRecord:()=>records.dining,getForm:()=>forms.dining,
-    saveForm:()=>writeKey(keys.form+'dining',forms.dining),saveDraft:saveKitchenDraft,say,showDialog,awayOn,keepDraft:d=>keepDraft('dining',d),editCell:id=>editKitchenCell(id),toiletOn:(a,b)=>toiletView.namesOn(a,b),recycleOn:(a,b)=>{const r=records.recycling,wf=r.weeklyFrom;return new Set(r.rows.filter(x=>x.date<=b&&rowEnd(x,wf)>=a).flatMap(x=>Rotation.shown(x)));},saveSubs:list=>{const latest=latestRecords();if(latest.dining.rev!==records.dining.rev)return;records={...latest,dining:{...latest.dining,kitchenSubs:list}};writeKey(keys.data,records);},
+    saveForm:()=>writeKey(keys.form+'dining',forms.dining),saveDraft:saveKitchenDraft,say,showDialog,awayOn,keepDraft:d=>keepDraft('dining',d),editCell:id=>editKitchenCell(id),toiletOn:toiletsOn,recycleOn:recyclersOn,saveSubs:list=>{const latest=latestRecords();if(latest.dining.rev!==records.dining.rev)return;records={...latest,dining:{...latest.dining,kitchenSubs:list}};writeKey(keys.data,records);},
     showLegacy:()=>{legacyDining=true;ui.dining.month=records.dining.rows.at(-1).date.slice(0,7);refreshScreen();}});
   const cleaningView=createCleaningView({$,escapeHtml,icon,today,parse:namesFrom,say,showDialog,closeDialog,readKey,writeKey});
   const toiletView=createToiletView({$,escapeHtml,icon,today,parse:namesFrom,say,showDialog,closeDialog,readKey,writeKey,awayOn,menFromCleaning:()=>cleaningView.menList(),busyWhat:(a,b)=>{const m=new Map(),put=(n,w)=>{const l=m.get(n)||[];if(!l.includes(w))l.push(w);m.set(n,l);},r=records.recycling,wf=r.weeklyFrom;for(const e of records.dining.blocks||[])if(e.start<=b&&Kitchen.endOf(e.start)>=a)put(e.name,'주방 뒷정리');for(const x of r.rows)if(x.date<=b&&rowEnd(x,wf)>=a)for(const n of Rotation.shown(x))put(n,'분리수거');return m;},busyOn:(a,b)=>{const r=records.recycling,wf=r.weeklyFrom;return new Set([...(records.dining.blocks||[]).filter(e=>e.start<=b&&Kitchen.endOf(e.start)>=a).map(e=>e.name),...r.rows.filter(x=>x.date<=b&&rowEnd(x,wf)>=a).flatMap(x=>Rotation.shown(x))]);}});
@@ -1582,33 +1769,46 @@ function createToiletView({$,escapeHtml,icon,today,parse,say,showDialog,closeDia
   // 다음 배정의 횟수(순번)에 들어가고, 빠진 회원은 그만큼 덜 맡은 것으로 셉니다. 다른 당번은 그대로이고, 되돌리기로 되돌릴 수 있습니다.
   function swapOptions(list,current){
     return list.map(o=>`<option value="${escapeHtml(o.name)}"${o.name===current?' selected':''}${o.off?' disabled':''}>${escapeHtml(o.name)} · ${o.count}회${o.notes.length?' ('+o.notes.join(', ')+')':''}</option>`).join('');}
+  // 2026-12-22 사용자 요청 "평일당번이 갑자기 일이생겨 변경되는경우 … 다음달에 당번에서 빠져야 하는데 또 들어가는 불상사": 대신 맡은 회원은 다음 당번표에서 쉬고(was),
+  // 그 회원이 같은 달·다음 달에 이미 맡기로 한 당번이 있으면 그 자리에서 다른 회원에게 넘깁니다. 주말은 이어지는 두 주말을 함께 바꿀 수 있습니다.
   function editKitchenCell(id){
     const [start,meal]=id.split('/'),type=Kitchen.kind(start),end=Kitchen.endOf(start),rec=records.dining,blocks=rec.blocks||[],entry=blocks.find(e=>Kitchen.key(e)===id);if(!entry)return;
-    let pools;try{pools=Kitchen.poolsFor({...forms.dining.kitchen,separate:true,weekday:true,weekend:true},namesFrom);}catch{pools=null;}
-    const inMeal=pools?pools[type][meal]:[],everyone=[...new Set([...inMeal,...rosterNames()])];
-    const count=new Map();for(const e of blocks)count.set(e.name,(count.get(e.name)||0)+(Kitchen.kind(e.start)==='weekend'?.5:1));
-    const off=awayOn(start,end),sameWeek=new Set(blocks.filter(e=>e.start===start&&e.meal!==meal).map(e=>e.name));
-    const rc=records.recycling,recBusy=new Set(rc.rows.filter(r=>r.date<=end&&rowEnd(r,rc.weeklyFrom)>=start).flatMap(r=>Rotation.shown(r))),toiBusy=toiletView.namesOn(start,end);
-    // 앞뒤 4주 안에 평일·주말 당번이 있으면 이름 옆에 적습니다(2026-12-21 사용자 요청 "회원명단을 클릭했을 때 평일이나 주말에 들어가 있으면 들어가 있다고 표시").
-    const lo=Kitchen.offset(start,-28),hi=Kitchen.offset(end,28),near=new Map();
-    for(const e of blocks){if(e.start===start||e.start<lo||e.start>hi)continue;const list=near.get(e.name)||[];list.push(e);near.set(e.name,list);}
-    const nearText=n=>(near.get(n)||[]).sort((a,b)=>a.start.localeCompare(b.start)).map(e=>`${Kitchen.titles[Kitchen.kind(e.start)]} ${md(e.start)} ${Kitchen.titles[e.meal]}`);
-    const opts=everyone.filter(n=>n!==entry.name).map(n=>{const notes=[],nt=nearText(n),otherKind=(near.get(n)||[]).some(e=>Kitchen.kind(e.start)!==type);if(!inMeal.includes(n))notes.push('이 시간대 명단 밖');if(sameWeek.has(n))notes.push('이 주 다른 끼');if(nt.length)notes.push(nt.join(', ')+' 당번');if(toiBusy.has(n))notes.push('⚠ 같은 주 화장실');if(recBusy.has(n))notes.push('같은 주 분리수거');if(off.has(n))notes.push('빠지는 기간');
-      return {name:n,count:Math.round((count.get(n)||0)*10)/10,notes,off:off.has(n),rank:(inMeal.includes(n)?0:5)+(toiBusy.has(n)?8:0)+(sameWeek.has(n)||recBusy.has(n)?2:0)+(otherKind?3:nt.length?1:0)+(count.get(n)||0)};}).sort((a,b)=>a.rank-b.rank||a.name.localeCompare(b.name,'ko'));
-    const firstOpt=opts.find(o=>!o.off);if(firstOpt)firstOpt.notes.unshift('추천');const first=firstOpt?.name;
-    showDialog('당번 한 명 바꾸기',`<p><strong>${Kitchen.titles[type]} ${md(start)}~${md(end)} ${Kitchen.titles[meal]}</strong> · 지금 맡은 회원: <strong>${escapeHtml(entry.name)}</strong></p>
-      <form class="away-form" id="swapForm" novalidate><label class="wide">바꿀 회원<select id="swapName">${swapOptions(opts,first)}</select></label><label class="wide">명단에 없는 회원이면 직접 쓰기<input id="swapFree" type="text" autocomplete="off" placeholder="비워 두면 위에서 고른 회원"></label>
+    const set=forms.dining.kitchen,opts={today,awayOn,toiletOn:toiletsOn,recycleOn:recyclersOn,names:rosterNames()};
+    const mate=type==='weekend'?[7,-7].map(n=>blocks.find(e=>e.start===Kitchen.offset(start,n)&&e.meal===meal&&e.name===entry.name&&Kitchen.endOf(e.start)>=today)).find(Boolean):null;
+    const ids=()=>mate&&$('swapBoth').checked?[id,Kitchen.key(mate)].sort():[id];
+    const turnText=d=>`${md(d.starts[0])}~${md(Kitchen.endOf(d.starts.at(-1)))} ${Kitchen.titles[d.t]} ${Kitchen.titles[d.meal]}`;
+    // 앞뒤 4주 안의 평일·주말 당번을 이름 옆에 적습니다(2026-12-21 사용자 요청 "회원명단을 클릭했을 때 평일이나 주말에 들어가 있으면 들어가 있다고 표시").
+    const nearText=d=>`${Kitchen.titles[d.t]} ${d.starts.map(md).join('·')} ${Kitchen.titles[d.meal]}`;
+    function optionsFor(list,at,first,keep=''){const month=[...new Set(at.flatMap(x=>{const a=x.split('/')[0];return [Number(a.slice(5,7)),Number(Kitchen.endOf(a).slice(5,7))];}))].join('·');
+      const opts2=list.map(c=>{const notes=[];if(!c.inMeal)notes.push('이 시간대 명단 밖');if(c.week)notes.push('⚠ 같은 주에 두 번');if(c.near.length)notes.push(c.near.map(nearText).join(', ')+' 당번');else if(c.free)notes.push(`${month}월 당번 없음`);
+        if(c.toilet)notes.push('⚠ 같은 주 화장실');if(c.recycle)notes.push('같은 주 분리수거');if(c.stand)notes.push('대신 맡아서 쉬는 차례');if(c.off)notes.push('빠지는 기간');return {name:c.name,count:Math.round(c.count*10)/10,notes,off:c.off};});
+      const top=first&&opts2.find(o=>o.name===first&&!o.off)||opts2.find(o=>!o.off);if(top)top.notes.unshift('추천');
+      return swapOptions(top?[top,...opts2.filter(o=>o!==top)]:opts2,top?.name)+(keep?`<option value="">${escapeHtml(keep)}</option>`:'');}
+    showDialog('당번 한 명 바꾸기',`<p><strong>${Kitchen.titles[type]} ${md(start)}~${md(end)} ${Kitchen.titles[meal]}</strong> · 지금 맡은 회원: <strong>${escapeHtml(entry.name)}</strong>${entry.was?` <small>(${escapeHtml(entry.was)} 대신)</small>`:''}</p>
+      <form class="away-form" id="swapForm" novalidate>${mate?`<label class="wide k-check"><input type="checkbox" id="swapBoth"${mate.start>=today||start<today?' checked':''}>이어지는 주말 ${md(mate.start)}~${md(Kitchen.endOf(mate.start))}도 함께 바꾸기</label>`:''}
+      <label class="wide">바꿀 회원<select id="swapName"></select></label><label class="wide">명단에 없는 회원이면 직접 쓰기<input id="swapFree" type="text" autocomplete="off" placeholder="비워 두면 위에서 고른 회원"></label>
+      <div class="wide swap-moves" id="swapMoves"></div>
       <div class="dialog-actions wide"><button type="button" class="outline-btn" id="noSwap">취소</button><button type="submit" class="primary" id="yesSwap">바꾸기</button></div></form>`);
+    const chosen=()=>namesFrom($('swapFree').value)[0]||$('swapName').value;let moves=[];
+    // 고른 회원에게 이미 있는 가까운 당번을 누가 맡을지 고르는 칸
+    function showMoves(){const name=chosen();moves=name&&name!==entry.name?Kitchen.handOver(blocks,set,namesFrom,ids(),name,opts):[];const after=blocks.map(e=>ids().includes(Kitchen.key(e))?{...e,name}:e);
+      $('swapMoves').innerHTML=moves.map((m,i)=>`<label>${escapeHtml(name)} 회원은 ${turnText(m.turn)} 당번이 이미 있습니다. 그 당번을 맡을 회원<select id="swapMove${i}">${optionsFor(Kitchen.candidates(after,set,namesFrom,m.ids,opts).filter(c=>c.name!==name),m.ids,m.to,`그대로 두기 (${name} 회원이 두 번 맡음)`)}</select></label>`).join('');
+      moves.forEach((m,i)=>{if(!m.to)$('swapMove'+i).value='';});}
+    function showNames(){$('swapName').innerHTML=optionsFor(Kitchen.candidates(blocks,set,namesFrom,ids(),opts),ids());showMoves();}
+    showNames();$('swapName').onchange=showMoves;$('swapFree').oninput=showMoves;if(mate)$('swapBoth').onchange=showNames;
     $('noSwap').onclick=closeDialog;
-    $('swapForm').onsubmit=async e=>{e.preventDefault();const name=($('swapFree').value.trim()||$('swapName').value).trim();if(!name||name===entry.name){closeDialog();return;}
+    $('swapForm').onsubmit=async e=>{e.preventDefault();const name=chosen(),at=ids();if(!name||name===entry.name){closeDialog();return;}
+      const give=moves.map((m,i)=>({...m,to:$('swapMove'+i).value||null})),info=Kitchen.candidates(blocks,set,namesFrom,at,{...opts,names:[...opts.names,name]}).find(c=>c.name===name);
       await withLock(()=>{const latest=latestRecords(),old=latest.dining;closeDialog();if(old.rev!==rec.rev){records=latest;refreshAfterConflict();return;}
-        const prevBlock=(old.blocks||[]).find(x=>Kitchen.key(x)===id);if(!prevBlock)return;
-        const blocks2=(old.blocks||[]).map(x=>Kitchen.key(x)===id?{...x,name}:x);
-        const subs=old.kitchenSubs||[];
-        const next={...latest,dining:{...old,rev:newId(),blocks:blocks2,kitchenSubs:subs,kitchenUndo:{keys:[id],previous:[prevBlock],subs:old.kitchenSubs||[]}}};
+        const before=old.blocks||[],blocks2=Kitchen.swap(before,at,name,give),changed=new Set(blocks2.filter((x,i)=>x!==before[i]).map(Kitchen.key));if(!changed.size)return;
+        const next={...latest,dining:{...old,rev:newId(),blocks:blocks2,kitchenSubs:old.kitchenSubs||[],kitchenUndo:{keys:[...changed],previous:before.filter(x=>changed.has(Kitchen.key(x))),subs:old.kitchenSubs||[]}}};
         const saved=writeKey(keys.data,next);records=next;kitchenView.invalidate();refreshScreen();
-        const clash=[toiBusy.has(name)?'남자화장실':'',recBusy.has(name)?'분리수거':''].filter(Boolean);
-        say(`${md(start)} ${Kitchen.titles[meal]}: ${entry.name} → ${name}(으)로 바꿨습니다.${clash.length?` ${name} 회원은 같은 주 ${clash.join('·')} 당번과 겹칩니다.`:''}${saved?'':' 창을 닫기 전에 백업해 주세요.'}`,clash.length?9000:undefined);});};
+        const clash=[info?.toilet?'남자화장실':'',info?.recycle?'분리수거':''].filter(Boolean),given=give.filter(m=>m.to),stood=blocks2.some(x=>at.includes(Kitchen.key(x))&&x.was),idle=!blocks2.some(x=>x.name===entry.name&&Math.abs(asDate(x.start)-asDate(start))<=28*86400000);
+        const when=at.length>1?`${md(at[0].slice(0,10))}~${md(Kitchen.endOf(at[1].slice(0,10)))} 주말`:md(start);
+        const text=[`${when} ${Kitchen.titles[meal]}: ${entry.name} → ${name}(으)로 바꿨습니다.`,...given.map(m=>`${name} 회원의 ${turnText(m.turn)} 당번은 ${m.to} 회원이 맡습니다.`)];
+        if(stood&&opts.names.includes(name))text.push(`대신 맡은 ${name} 회원은 다음 당번표에서 쉽니다.`);if(idle&&opts.names.includes(entry.name))text.push(`${entry.name} 회원은 다음 당번표에 먼저 들어갑니다.`);
+        if(info?.week)text.push(`${name} 회원은 같은 주에 당번이 두 번입니다.`);if(clash.length)text.push(`${name} 회원은 같은 주 ${clash.join('·')} 당번과 겹칩니다.`);if(!saved)text.push('창을 닫기 전에 백업해 주세요.');
+        say(text.join(' '));});};
   }
   function editRecyclingRow(date){
     const rec=records.recycling,row=rec.rows.find(r=>r.date===date);if(!row)return;const wf=rec.weeklyFrom,end=rowEnd(row,wf),shown=Rotation.shown(row);
@@ -1804,7 +2004,7 @@ function createToiletView({$,escapeHtml,icon,today,parse,say,showDialog,closeDia
   document.querySelectorAll('.k-input-row textarea,#people,#prevPeople,#cMembers,#cWomen,#cMen,#tMen,#tLast').forEach(t=>t.addEventListener('change',()=>{const raw=namesFrom(t.value),uniq=[...new Set(raw)];if(uniq.length<raw.length){t.value=uniq.join(', ');t.dispatchEvent(new Event('input',{bubbles:true}));say(`겹친 이름 ${raw.length-uniq.length}개를 뺐습니다.`);}}));
   document.addEventListener('click',e=>{const b=e.target.closest('[data-cap-for]');if(!b)return;capTarget=$(b.dataset.capFor);$('capFile').value='';$('capFile').click();});
   $('capFile').onchange=e=>{const files=capImages(e.target.files);if(capTarget&&files.length)capRead(capTarget,files);};
-  function help(){showDialog('사용 안내',`<h3>남자화장실</h3><p>수요일부터 다음 주 화요일까지 한 주씩 1층·2층 화장실 당번을 남자 회원 중에서 뽑습니다. 지금까지 덜 맡은 회원부터, 지난주에 맡지 않은 회원을 먼저 뽑고, 화장실도 번갈아 맡도록 나눕니다. 회원 사정으로 그 주에 빠지는 회원은 뽑지 않습니다. 확정한 뒤 이름을 누르면 그 사람만 바꿀 수 있습니다.</p><h3>대청소</h3><p>분기(석 달)마다 담당 구역을 정합니다. 시작 달·끝 달을 고르고 회원 명단을 넣은 뒤, 구역마다 인원과 고정 당번을 적습니다. 고정 당번이 있는 구역은 회색으로 칠해지고 그 사람은 늘 그 구역에 들어갑니다. 구역마다 공동·여자·남자를 고르면 여자 구역은 여자 회원끼리, 남자 구역은 남자 회원끼리, 공동 구역은 남녀 상관없이 돌아갑니다. 나머지 회원은 무작위로 나누되 지난 분기와 같은 구역은 피하고, 지난 분기에 자리가 없어 빠진 회원을 먼저 넣습니다. 확정한 뒤 이름을 누르면 그 사람만 바꿀 수 있습니다(다른 구역 회원을 고르면 서로 맞바꿉니다).</p><h3>한 명만 바꾸기</h3><p>확정된 당번표에서 이름(주방은 칸, 분리수거는 짝)을 누르면 그 자리만 다른 회원으로 바꿀 수 있습니다. 바꾼 회원이 맡은 것으로 세어 다음 배정 순번에 들어갑니다. 잘못 바꿨으면 기록 관리의 ‘최근 확정 되돌리기’로 되돌립니다.</p><h3>주방 뒷정리</h3><p>평일 당번표와 주말 당번표는 따로 만듭니다. 위쪽에서 ‘평일 당번표’ 또는 ‘주말 당번표’를 고르고, 아침·점심·저녁에 가능한 회원 이름을 각 칸에 입력합니다. 같은 회원을 여러 시간대에 넣을 수 있습니다. 명단, 시작 주, 기간, 인쇄는 평일과 주말이 각각 따로입니다.</p><p>아침, 점심, 저녁에 각각 한 명을 뽑습니다. 평일은 월~금(5일)을 한 명이 맡고, 주말은 토~일(2일)이라 같은 회원이 두 주 연달아 맡습니다. 그래서 평일 1번과 주말 2번이 비슷한 몫이 되도록 횟수를 셉니다. ‘인쇄’를 누르면 지금 고른 표(평일 또는 주말)가 가로 A4 한 장에 4주씩 나옵니다. ‘인쇄할 때 표 아래 적을 말’에 적은 내용은 표 아래에 함께 인쇄됩니다. 가능한 회원이 많은 경우 한 사람이 같은 구간에 여러 끼를 맡는 일을 먼저 줄이고, 전체 주방 배정 횟수가 적은 회원을 우선합니다. 조건이 같은 후보 중 무작위로 뽑습니다. 비워 둔 시간대는 새로 배정하지 않습니다.</p><p>시작 주와 기간을 정하고 당번표 만들기, 배정 확정을 차례로 누르세요. ‘표 복사’로 엑셀에 붙여넣거나 ‘인쇄’로 게시용 당번표를 출력하세요.</p><h3>분리수거</h3><p>명단을 입력하고 기간을 정하면 한 주(월~일)마다 두 명이 한 조가 되어 그 주 내내 분리수거를 맡습니다. 같은 명단에서는 누적 횟수 차이가 최대 1회이며 가능한 짝을 모두 사용한 뒤 다시 추첨합니다.</p><h3>캡처에서 이름 읽기</h3><p>회원 명단을 캡처해 이름 칸을 누른 뒤 붙여넣기(Ctrl+V)하거나, 칸 옆 사진 단추로 캡처 파일을 고르면 이름을 읽어 칸 뒤에 넣습니다. 이미 있는 이름은 다시 넣지 않습니다. 성으로 시작하는 2~4글자 이름만 읽으므로 별칭은 직접 입력해 주세요. 글자 인식은 이 브라우저 안에서 하고 캡처는 밖으로 보내지 않습니다. 처음 한 번은 인터넷에서 글자 인식 프로그램을 받습니다.</p><h3>회원 사정</h3><p>위쪽 ‘회원 사정’에서 입원·외박·휴원·외래 진료처럼 당번을 할 수 없는 기간을 적어 두면, 그 기간에는 그 회원을 빼고 뽑습니다. 주방은 평일(월~금)이나 주말(토~일) 구간 중 하루라도 빠지면 그 구간에서 뺍니다. 빠진 기간 때문에 덜 맡은 횟수는 돌아온 뒤 몰아서 채우지 않습니다.</p><p>이미 확정된 당번표에 빠지는 회원이 있으면 화면 위에 알려 줍니다. ‘빠지는 회원만 바꾸기’를 누르면 그 날짜·시간대의 빠지는 회원만 다른 회원으로 바꾸고, 나머지 당번은 그대로 둡니다.</p><h3>공평하게 뽑는 방법</h3><p>주방은 누적 횟수가 적은 회원을 먼저 뽑고, 바로 앞 구간(지난주 평일, 같은 주 평일과 주말)에 맡은 회원이 연달아 맡지 않도록 합니다. 분리수거는 누적 횟수 차이를 줄이고 같은 짝이 되풀이되지 않게 모든 짝을 한 번씩 돌린 뒤 다시 뽑습니다. 참여 현황에서 회원별 횟수와 빠진 날을 확인할 수 있습니다.</p><h3>기록 보관</h3><p>명단과 확정 기록은 이 브라우저에 저장됩니다. 기록 관리에서 두 업무를 함께 백업하거나 불러올 수 있습니다. 이전 버전의 일별 주방 당번표는 별도로 열람할 수 있습니다.</p>`);}
+  function help(){showDialog('사용 안내',`<h3>남자화장실</h3><p>수요일부터 다음 주 화요일까지 한 주씩 1층·2층 화장실 당번을 남자 회원 중에서 뽑습니다. 지금까지 덜 맡은 회원부터, 지난주에 맡지 않은 회원을 먼저 뽑고, 화장실도 번갈아 맡도록 나눕니다. 회원 사정으로 그 주에 빠지는 회원은 뽑지 않습니다. 확정한 뒤 이름을 누르면 그 사람만 바꿀 수 있습니다.</p><h3>대청소</h3><p>분기(석 달)마다 담당 구역을 정합니다. 시작 달·끝 달을 고르고 회원 명단을 넣은 뒤, 구역마다 인원과 고정 당번을 적습니다. 고정 당번이 있는 구역은 회색으로 칠해지고 그 사람은 늘 그 구역에 들어갑니다. 구역마다 공동·여자·남자를 고르면 여자 구역은 여자 회원끼리, 남자 구역은 남자 회원끼리, 공동 구역은 남녀 상관없이 돌아갑니다. 나머지 회원은 무작위로 나누되 지난 분기와 같은 구역은 피하고, 지난 분기에 자리가 없어 빠진 회원을 먼저 넣습니다. 확정한 뒤 이름을 누르면 그 사람만 바꿀 수 있습니다(다른 구역 회원을 고르면 서로 맞바꿉니다).</p><h3>한 명만 바꾸기</h3><p>확정된 당번표에서 이름(주방은 칸, 분리수거는 짝)을 누르면 그 자리만 다른 회원으로 바꿀 수 있습니다. 바꾼 회원이 맡은 것으로 셉니다. 잘못 바꿨으면 기록 관리의 ‘최근 확정 되돌리기’로 되돌립니다.</p><p>주방에서 갑자기 대신 맡은 회원은 다음 당번표에서 쉬고, 빠진 회원은 다음 당번표에 먼저 들어갑니다. 고른 회원에게 가까운 당번이 이미 있으면 그 당번을 누가 맡을지도 같은 창에서 고릅니다. 주말은 이어지는 두 주말을 함께 바꿀 수 있습니다.</p><h3>주방 뒷정리</h3><p>평일 당번표와 주말 당번표는 따로 만듭니다. 위쪽에서 ‘평일 당번표’ 또는 ‘주말 당번표’를 고르고, 아침·점심·저녁에 가능한 회원 이름을 각 칸에 입력합니다. 같은 회원을 여러 시간대에 넣을 수 있습니다. 명단, 시작 주, 기간, 인쇄는 평일과 주말이 각각 따로입니다.</p><p>아침, 점심, 저녁에 각각 한 명을 뽑습니다. 평일은 월~금(5일)을 한 명이 맡고, 주말은 토~일(2일)이라 같은 회원이 두 주 연달아 맡습니다. 그래서 평일 1번과 주말 2번이 비슷한 몫이 되도록 횟수를 셉니다. ‘인쇄’를 누르면 지금 고른 표(평일 또는 주말)가 가로 A4 한 장에 4주씩 나옵니다. ‘인쇄할 때 표 아래 적을 말’에 적은 내용은 표 아래에 함께 인쇄됩니다. 비워 둔 시간대는 새로 배정하지 않습니다.</p><p>모두 한 차례씩 돈 뒤에 두 번째 차례가 옵니다. 지난번에 쉰 회원을 앞 주부터 먼저 넣고, 한 사람이 같은 달에 평일과 주말을 함께 맡거나 두 달 연속 쉬지 않게 나눕니다. 남자화장실 당번인 주도 피합니다. 회원이 모자라 지킬 수 없을 때만 겹칩니다.</p><p>시작 주와 기간을 정하고 당번표 만들기, 배정 확정을 차례로 누르세요. 미리보기에 먼저 넣은 회원과 이번에 쉬는 회원의 이름이 나옵니다. ‘표 복사’로 엑셀에 붙여넣거나 ‘인쇄’로 게시용 당번표를 출력하세요.</p><h3>당번표 점검</h3><p>만들 때마다, 그리고 확정된 당번표를 열 때마다 겹침과 두 달 연속 미배정을 스스로 살핍니다. 고칠 곳이 있으면 표 위에 이름과 날짜가 나오고, ‘이 자리들만 고치기’를 누르면 그 자리만 바꾼 미리보기를 만듭니다. 이미 시작한 주와 한 명씩 바꾼 자리는 되도록 그대로 둡니다.</p><h3>분리수거</h3><p>명단을 입력하고 기간을 정하면 한 주(월~일)마다 두 명이 한 조가 되어 그 주 내내 분리수거를 맡습니다. 같은 명단에서는 누적 횟수 차이가 최대 1회이며 가능한 짝을 모두 사용한 뒤 다시 추첨합니다.</p><h3>캡처에서 이름 읽기</h3><p>회원 명단을 캡처해 이름 칸을 누른 뒤 붙여넣기(Ctrl+V)하거나, 칸 옆 사진 단추로 캡처 파일을 고르면 이름을 읽어 칸 뒤에 넣습니다. 이미 있는 이름은 다시 넣지 않습니다. 성으로 시작하는 2~4글자 이름만 읽으므로 별칭은 직접 입력해 주세요. 글자 인식은 이 브라우저 안에서 하고 캡처는 밖으로 보내지 않습니다. 처음 한 번은 인터넷에서 글자 인식 프로그램을 받습니다.</p><h3>회원 사정</h3><p>위쪽 ‘회원 사정’에서 입원·외박·휴원·외래 진료처럼 당번을 할 수 없는 기간을 적어 두면, 그 기간에는 그 회원을 빼고 뽑습니다. 주방은 평일(월~금)이나 주말(토~일) 구간 중 하루라도 빠지면 그 구간에서 뺍니다. 빠진 기간 때문에 덜 맡은 횟수는 돌아온 뒤 몰아서 채우지 않습니다.</p><p>이미 확정된 당번표에 빠지는 회원이 있으면 화면 위에 알려 줍니다. ‘빠지는 회원만 바꾸기’를 누르면 그 날짜·시간대의 빠지는 회원만 다른 회원으로 바꾸고, 나머지 당번은 그대로 둡니다.</p><h3>공평하게 뽑는 방법</h3><p>주방은 가장 오래 쉰 회원부터 차례로 뽑고, 당번과 당번 사이가 넉넉하도록 나눕니다. 분리수거는 누적 횟수 차이를 줄이고 같은 짝이 되풀이되지 않게 모든 짝을 한 번씩 돌린 뒤 다시 뽑습니다. 참여 현황에서 회원별 횟수와 빠진 날을 확인할 수 있습니다.</p><h3>기록 보관</h3><p>명단과 확정 기록은 이 브라우저에 저장됩니다. 기록 관리에서 두 업무를 함께 백업하거나 불러올 수 있습니다. 이전 버전의 일별 주방 당번표는 별도로 열람할 수 있습니다.</p>`);}
   const menuBtn=(id,ico,label,disabled=false)=>`<button class="menu-item" id="${id}" ${disabled?'disabled':''}>${icon(ico)}${label}</button>`;
   // 영구 저장(2026-12-21 사용자 요청 "브라우저가 지우지 않도록 영구저장을 해줘", 기록이 시간이 지나 사라진 일): 열 때마다 브라우저에
   // navigator.storage.persist()를 요청해, 저장 공간이 모자라거나 오래 안 열었을 때 브라우저가 기록을 스스로 지우지 않게 합니다.
