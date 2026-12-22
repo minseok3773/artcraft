@@ -1979,8 +1979,8 @@ function createToiletView({$,escapeHtml,icon,today,parse,say,showDialog,closeDia
     try{const worker=await ocrGet();const found=[],unsure=[];
       for(const b of blobs){const got=await ocrNamesFrom(worker,b);for(const n of got)if(!found.includes(n))found.push(n);for(const n of got.unsure||[])if(!unsure.includes(n))unsure.push(n);}
       const raw=namesFrom(textarea.value),have=[...new Set(raw)],dup=raw.length-have.length;
-      // 이미 있는 이름과 한 글자만 다른 이름은 넣고 알림으로 확인을 부탁합니다(2026-12-14 ○○○·○○○이 따로 캡처되어 빠진 일).
-      // 단, 같은 캡처에서 두 이름이 모두 읽혔으면(○○○·○○○처럼 다른 줄) 다른 사람이므로 넣습니다(2026-12-14).
+      // 이미 있는 이름과 한 글자만 다른 이름은 넣고 알림으로 확인을 부탁합니다(2026-12-14 한 글자만 다른 두 회원이 따로 캡처되어 한 명이 빠진 일).
+      // 단, 같은 캡처에서 두 이름이 모두 읽혔으면(서로 다른 줄) 다른 사람이므로 넣습니다(2026-12-14).
       const near=n=>have.find(h=>h!==n&&!found.includes(h)&&h.length===n.length&&n.length>=3&&h[0]===n[0]&&[...h].filter((ch,i)=>ch!==n[i]).length===1);
       const added=[],similar=[];for(const n of found){if(have.includes(n)||added.includes(n))continue;const m=near(n);if(m)similar.push(`${n}(${m}${(m.charCodeAt(m.length-1)-0xAC00)%28?'과':'와'} 비슷)`);added.push(n);}
       if(!found.length){say('캡처에서 이름을 찾지 못했습니다. 이름이 잘 보이게 크게 캡처하거나 직접 입력해 주세요.');return;}
