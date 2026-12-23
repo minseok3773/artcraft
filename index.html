@@ -30,10 +30,12 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #d4c
 </head>
 <body data-job="dining">
 <div class="boot" id="boot" role="status" hidden><div><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h2>당번노트</h2><p id="bootText">저장된 기록을 불러오는 중입니다…</p>
-  <form id="gate" class="gate" novalidate hidden><input class="gate-name" type="text" name="username" autocomplete="username" value="당번노트" readonly tabindex="-1" aria-hidden="true">
-    <label for="gatePw">비밀번호</label><div class="gate-row"><input id="gatePw" name="password" type="password" autocomplete="current-password" maxlength="100" autocapitalize="none" spellcheck="false" aria-describedby="gateError"><button type="button" class="outline-btn" id="gateSee">보기</button></div>
-    <div id="gateTwo" hidden><label for="gatePw2">비밀번호 한 번 더</label><input id="gatePw2" type="password" autocomplete="new-password" maxlength="100" autocapitalize="none" spellcheck="false"></div>
-    <p class="form-error" id="gateError" role="alert" hidden></p><button type="submit" class="primary large" id="gateGo">열기</button></form></div></div>
+  <form id="gate" class="gate" novalidate hidden>
+    <div id="gateWho"><label for="gateId">아이디</label><input id="gateId" name="username" type="text" autocomplete="username" maxlength="80" autocapitalize="none" spellcheck="false" aria-describedby="gateError"></div>
+    <div id="gateSecret"><label for="gatePw" id="gatePwName">비밀번호</label><div class="gate-row"><input id="gatePw" name="password" type="password" autocomplete="current-password" maxlength="200" autocapitalize="none" spellcheck="false" aria-describedby="gateError"><button type="button" class="outline-btn" id="gateSee">보기</button></div></div>
+    <p class="form-error" id="gateError" role="alert" hidden></p><button type="submit" class="primary large" id="gateGo">로그인</button>
+    <button type="button" class="text-btn" id="gateLost" hidden>바꾸기 전 비밀번호를 모르겠어요</button><button type="button" class="text-btn" id="gateOther" hidden>다른 아이디로 로그인</button>
+    <p class="gate-tip" id="gateTip">아이디가 없으면 복무상황부에서 먼저 만들어 주세요.</p><a class="gate-tip" id="gateLocal" href="?local" hidden>로그인하지 않고 이 브라우저에 있던 기록 보기</a></form></div></div>
 <header class="topbar">
   <div class="frame top-inner">
     <div class="brand"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>당번노트</span></div>
@@ -165,7 +167,7 @@ dialog{width:min(490px,calc(100% - 28px));max-height:86dvh;border:1px solid #d4c
 .nav-side{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end}.save-state{font-size:.84rem;font-weight:600;border-radius:999px;padding:4px 11px;background:#eaf4e9;border:1px solid #cde1c9;color:#2f5a3a;white-space:nowrap}.save-state[hidden]{display:none}.save-state.saving{background:#f3ecff;border-color:#ddcff7;color:#5f48a8}.save-state.retry,.save-state.stop{background:#fff3eb;border-color:#ecc9b6;color:#874021}
 .first-bar{background:#f3ecff;border:1px solid #ddcff7;border-radius:10px;padding:13px 16px;margin:0 0 14px;color:#43356f;font-size:.92rem;line-height:1.65}.first-bar[hidden]{display:none}.first-bar .outline-btn{margin-top:8px;margin-right:6px;text-decoration:none}.alert .outline-btn{margin-left:8px;min-height:30px;padding:4px 10px;font-size:.84rem}
 @media(max-width:785px){.workspace-nav{flex-wrap:wrap}}@media(max-width:580px){.nav-side{display:none}.online .nav-side{display:flex;width:100%;justify-content:flex-start}}
-.gate{width:min(330px,100%);margin:20px auto 0;text-align:left}.gate[hidden]{display:none}.gate label,.pass-form label{display:block;margin:12px 0 5px;font-size:.92rem;font-weight:700}.gate-name{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.gate-row{display:flex;gap:7px}.gate input:not(.gate-name),.pass-form input,.link-box{width:100%;min-width:0;height:44px;padding:8px 12px;border:1px solid #d9cdea;border-radius:8px;background:#fff;font-size:1rem}.gate-row .outline-btn{flex:none;min-width:58px}.gate input:focus-visible,.pass-form input:focus-visible{outline:3px solid #8b6fd6;outline-offset:1px}.gate .form-error{margin-top:12px}.link-box{margin-top:12px;font-size:.84rem;color:var(--muted)}
+.gate{width:min(330px,100%);margin:20px auto 0;text-align:left}.gate[hidden]{display:none}.gate label{display:block;margin:12px 0 5px;font-size:.92rem;font-weight:700}.gate-row{display:flex;gap:7px}.gate input{width:100%;min-width:0;height:44px;padding:8px 12px;border:1px solid #d9cdea;border-radius:8px;background:#fff;font-size:1rem}.gate-row .outline-btn{flex:none;min-width:58px}.gate input:focus-visible{outline:3px solid #8b6fd6;outline-offset:1px}.gate .form-error{margin-top:12px}.gate .text-btn{display:block;margin:14px auto 0;min-height:32px}.boot .gate-tip{display:block;margin:14px auto 0;font-size:.86rem;text-align:center;color:var(--muted)}.gate a.gate-tip{color:#5f48a8}
 .past-sum{display:block;color:var(--muted);font-weight:500;font-size:.84rem;margin-top:2px}
 .persist{margin:8px 0 12px;padding:9px 12px;border-radius:9px;font-size:.88rem;line-height:1.55}.persist.on{background:#eaf4e9;border:1px solid #cde1c9;color:#2f5a3a}.persist.off{background:#fdf4e3;border:1px solid #edd3a8;color:#6b4f1d}.persist .text-btn{margin-left:4px}
 </style>
@@ -1455,103 +1457,120 @@ function createToiletView({$,escapeHtml,icon,today,parse,say,showDialog,closeDia
   return {render,print,undo,canUndo:()=>!!data.undo,namesOn:(a,b)=>new Set(data.rows.filter(r=>r.start<=b&&add(r.start,6)>=a).flatMap(r=>r.cells.flatMap(c=>c.names))),backup:()=>({form:data.form,rows:data.rows}),validBackup:b=>valid(b),
     restore:b=>{data={form:b.form,rows:b.rows,undo:null,draft:null};month=null;save();},reload:()=>{const d=readKey(KEY,null);if(valid(d)){data=d;render();}}};
 }
-</script><script>// ---- 인터넷 저장 공간(2026-12-22 사용자 요청 "클로드 계정 로그인 없이, 그냥 웹페이지에 자동 저장되게"). 웹사이트판만 씁니다.
-// 사용자 이름으로 만든 구글 저장 공간(Cloud Firestore)에 둡니다. 저장 공간의 규칙은 firestore.rules에 있습니다. project가 비어 있으면 쓰지 않고 이 브라우저에 저장합니다.
+</script><script>// ---- 인터넷 저장 공간(2026-12-22 사용자 요청 "클로드 계정 로그인 없이, 그냥 웹페이지에 자동 저장되게", 2026-12-23 "내가 이미 다른앱을 거기에 만들어놨는데 거기에 추가해서 한번에 같이하게 해줘"). 웹사이트판만 씁니다.
+// 사용자가 복무상황부에 쓰려고 만든 Firebase(bok-mu)에 같은 아이디와 비밀번호로 로그인해 저장합니다. 계정을 만들거나 바꾸지 않고, 당번노트 자리(apps/dutynote) 말고는 읽지도 쓰지도 않습니다(복무상황부 자리는 apps/bokmu).
+// key와 project는 페이지에 실리는 연결 정보이고 비밀번호가 아닙니다. 남의 자리는 저장 공간의 규칙이 막습니다. project가 비어 있으면 쓰지 않고 이 브라우저에 저장합니다.
 // 이름과 기록은 이 브라우저에서 잠근 뒤(AES-GCM) 보내므로 저장 공간에는 알아볼 수 없는 글만 남습니다.
-//  setup/made 방을 만들었다는 표시 · setup/room 방 번호와 비밀번호를 잊었을 때 여는 주소(저장 공간 주인만 구글 콘솔에서 볼 수 있음)
-//  locks/<비밀번호에서 만든 번호> 방 열쇠를 비밀번호로 잠근 것 · rooms/<방 번호>/duty|daily/<이름> 방 열쇠로 잠근 기록
-const CLOUD={project:'',host:'https://firestore.googleapis.com'};
+//  users/<계정>/apps/dutynote 기록 열쇠를 비밀번호로 잠근 것(kid: 열쇠 번호) · 그 아래 keys/<kid>/duty|daily/<이름> 그 열쇠로 잠근 기록
+const CLOUD={project:'bok-mu',key:'AIzaSyA4LQFEuvTI5kN91dDMBDvy5Hm73IFLekk',auth:'https://identitytoolkit.googleapis.com',token:'https://securetoken.googleapis.com',host:'https://firestore.googleapis.com'};
 const Cloud=(()=>{
   const web=!!CLOUD.project&&typeof window.claude?.use!=='function'&&/^https?:$/.test(location.protocol),old=web&&/[?&]local\b/.test(location.search),on=web&&!old;
-  const ROOT=`projects/${CLOUD.project}/databases/(default)/documents`,KEEP='duty-note.key',FATAL=['denied','gone','locked'];
-  const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),bytes=t=>new TextEncoder().encode(t),fail=code=>{throw {code,message:code};};
+  const ROOT=`projects/${CLOUD.project}/databases/(default)/documents`,KEEP='duty-note.login',FATAL=['denied','gone','locked','signin'];
+  const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),bytes=t=>new TextEncoder().encode(t),fail=(code,why='')=>{throw {code,why,message:code};};
   const b64=a=>{let r='';for(let i=0;i<a.length;i+=8192)r+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(r);},un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
-  const pack=a=>b64(a).replace(/\+/g,'-').replace(/\//g,'_'),unpack=t=>un64(t.replace(/-/g,'+').replace(/_/g,'/')),hex=a=>[...a].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const hex=a=>[...a].map(x=>x.toString(16).padStart(2,'0')).join(''),rand=n=>crypto.getRandomValues(new Uint8Array(n));
   const through=async(a,s)=>new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(s)).arrayBuffer());
   // 잠그기·풀기. where(문서 자리)도 함께 묶어 다른 자리의 글로 바꿔치기할 수 없게 합니다.
   const lockKey=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
-  async function seal(key,value,where){const iv=crypto.getRandomValues(new Uint8Array(12)),body=await through(bytes(JSON.stringify(value)),new CompressionStream('gzip'));
+  async function seal(key,value,where){const iv=rand(12),body=await through(bytes(JSON.stringify(value)),new CompressionStream('gzip'));
     const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:bytes(where)},key,body)),all=new Uint8Array(12+c.length);all.set(iv);all.set(c,12);return b64(all);}
   async function unseal(key,text,where){try{const a=un64(text),p=await crypto.subtle.decrypt({name:'AES-GCM',iv:a.subarray(0,12),additionalData:bytes(where)},key,a.subarray(12));
     return JSON.parse(new TextDecoder().decode(await through(new Uint8Array(p),new DecompressionStream('gzip'))));}catch{fail('locked');}}
-  // 저장 공간에 묻기. conflict 내가 본 뒤로 다른 기기가 먼저 바꿈 · denied 규칙이 막음 · gone 저장 공간이 없음 · busy 하루 무료 사용량을 다 씀 · unavailable 잠깐 안 됨
+  // ---- 로그인. me는 로그인한 계정과 기록 열쇠 k이고, 이 브라우저에 남겨 다음부터 묻지 않습니다.
+  let me=null,tok='',till=0,asking=null;
+  const stored=()=>{try{const m=JSON.parse(localStorage.getItem(KEEP));return m?.uid&&m.rt&&m.kid&&m.k?m:null;}catch{return null;}},keep=()=>{try{localStorage.setItem(KEEP,JSON.stringify(me));}catch{}};
+  // 아이디는 메일이 가지 않는 주소로 바꾸고 비밀번호는 한 번 섞어 보냅니다. 복무상황부와 글자 하나까지 같아야 같은 계정으로 들어가므로 바꾸지 않습니다.
+  const DOMAIN='@id.bokmu.invalid',nameOf=e=>e.endsWith(DOMAIN)?e.slice(0,-DOMAIN.length):e;
+  const emailOf=v=>{const s=v.trim().toLowerCase();return s.includes('@')?/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)?s:'':/^[a-z0-9][a-z0-9._-]{3,19}$/.test(s)?s+DOMAIN:'';};
+  const stretch=async(pw,salt,iterations)=>new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations},await crypto.subtle.importKey('raw',bytes(pw),'PBKDF2',false,['deriveBits']),256));
+  // 로그인 창구에 묻기. signin 아이디·비밀번호가 다르거나 로그인이 풀림(why: 까닭) · denied 창구가 받아 주지 않음 · unavailable 잠깐 안 됨
+  async function desk(url,init){let r,j;try{r=await fetch(`${url}?key=${CLOUD.key}`,{method:'POST',cache:'no-store',signal:AbortSignal.timeout(20000),...init});j=await r.json();}catch{fail('unavailable');}
+    if(r.ok)return j;const why=String(j?.error?.message||'').match(/^[A-Z_]+/)?.[0]||'';
+    fail(/^(INVALID_(LOGIN_CREDENTIALS|PASSWORD|EMAIL|REFRESH_TOKEN|GRANT)|EMAIL_NOT_FOUND|USER_(NOT_FOUND|DISABLED)|TOKEN_EXPIRED|MISSING_REFRESH_TOKEN|TOO_MANY_ATTEMPTS)/.test(why)?'signin':r.status===429||r.status>=500?'unavailable':'denied',why);}
+  const pass=(t,sec)=>{tok=t;till=Date.now()+(Number(sec)||3600)*1000-300000;};
+  async function signIn(email,pw){const ask=password=>desk(CLOUD.auth+'/v1/accounts:signInWithPassword',{headers:{'content-type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:true})});let j;
+    try{j=await ask('bk1.'+b64(await stretch(pw,bytes('bokmu-auth|'+email),100000)).replace(/=+$/,''));}
+    catch(e){if(email.endsWith(DOMAIN)||!/^INVALID_(LOGIN|PASS)/.test(e?.why))throw e;try{j=await ask(pw);}catch{throw e;}} // 메일로 비밀번호를 새로 정한 이메일 계정은 적은 글자 그대로일 수 있습니다.
+    me={id:nameOf(email),email,uid:j.localId,rt:j.refreshToken,kid:'',k:''};pass(j.idToken,j.expiresIn);}
+  // 로그인 표는 한 시간짜리라 끝나기 5분 전부터 새로 받아 씁니다.
+  async function renew(){const j=await desk(CLOUD.token+'/v1/token',{body:new URLSearchParams({grant_type:'refresh_token',refresh_token:me.rt})});pass(j.id_token,j.expires_in);if(j.refresh_token&&j.refresh_token!==me.rt){me.rt=j.refresh_token;if(me.k)keep();}return tok;}
+  const token=again=>tok&&!again&&Date.now()<till?tok:asking||=renew().finally(()=>{asking=null;});
+  // 저장 공간에 묻기. conflict 내가 본 뒤로 다른 기기가 먼저 바꿈 · signin 로그인이 풀림 · denied 규칙이 막음 · gone 저장 공간이 없음 · busy 하루 무료 사용량을 다 씀 · unavailable 잠깐 안 됨
   let flying=0; // 창을 닫아도 끝까지 가게(keepalive) 보내는 글은 브라우저가 한꺼번에 64KB까지만 받아 줍니다. 넘치는 것은 보통 방법으로 보냅니다.
-  async function call(path,body){let r,j;const text=body&&JSON.stringify(body),size=text&&flying+text.length<60000?text.length:0;flying+=size;
-    try{r=await fetch(`${CLOUD.host}/v1/${ROOT}${path}`,{cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000),...(text?{method:'POST',headers:{'content-type':'text/plain'},body:text,keepalive:size>0}:{})});j=await r.json();}catch{fail('unavailable');}finally{flying-=size;}
+  async function call(path,body,again=false){let r,j;const t=await token(again),text=body&&JSON.stringify(body),size=text&&flying+text.length<60000?text.length:0;flying+=size;
+    try{r=await fetch(`${CLOUD.host}/v1/${ROOT}${path}`,{cache:'no-store',signal:AbortSignal.timeout(20000),headers:{authorization:'Bearer '+t,...(text?{'content-type':'application/json'}:{})},...(text?{method:'POST',body:text,keepalive:size>0}:{})});j=await r.json();}catch{fail('unavailable');}finally{flying-=size;}
     if(r.ok)return j;const {status='',message=''}=(Array.isArray(j)?j[0]:j)?.error||{};
+    if(r.status===401)return again?fail('signin'):call(path,body,true); // 로그인 표가 낡았으면 새로 받아 한 번만 다시 묻습니다.
     if(r.status===404)return /database/i.test(message)&&/not exist/i.test(message)?fail('gone'):null; // 없는 문서
-    fail(status==='ALREADY_EXISTS'||status==='FAILED_PRECONDITION'?'conflict':r.status===401||r.status===403?'denied':r.status===429?'busy':r.status===400?'invalid_argument':'unavailable');}
+    fail(status==='ALREADY_EXISTS'||status==='FAILED_PRECONDITION'?'conflict':r.status===403?'denied':r.status===429?'busy':r.status===400?'invalid_argument':'unavailable');}
   const get=path=>call('/'+path),commit=writes=>call(':commit',{writes}),text=v=>({stringValue:v});
-  // 문서 하나 쓰기. v: 내가 보고 고친 버전(''이면 아직 없을 때만, undefined면 묻지 않음). 방 안의 기록에는 서버 시각(t)을 붙여 바뀐 것만 찾아 받습니다.
-  const put=(path,fields,v)=>({update:{name:`${ROOT}/${path}`,fields},...(path.startsWith('rooms/')?{updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}]}:{}),...(v===undefined?{}:{currentDocument:v?{updateTime:v}:{exists:false}})});
+  // 문서 하나 쓰기. v: 내가 보고 고친 버전(''이면 아직 없을 때만, undefined면 묻지 않음). 기록에는 서버 시각(t)을 붙여 바뀐 것만 찾아 받습니다.
+  const put=(path,fields,v)=>({update:{name:`${ROOT}/${path}`,fields},...(/\/(duty|daily)\/[^/]+$/.test(path)?{updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}]}:{}),...(v===undefined?{}:{currentDocument:v?{updateTime:v}:{exists:false}})});
   const ver=t=>t.replace(/(?:\.(\d+))?Z$/,(m,f='')=>`.${f.padEnd(9,'0')}Z`); // 버전(바뀐 시각)을 글자 그대로 견줄 수 있게 자릿수를 맞춥니다.
-  // 열쇠 k: 방 번호(16바이트)와 방 열쇠(32바이트)를 이은 글 64자. 이것만 있으면 비밀번호 없이 열립니다.
-  const good=k=>/^[\w-]{64}$/.test(k||''),roomOf=k=>hex(unpack(k).subarray(0,16)),keyOf=k=>lockKey(unpack(k).subarray(16)),linkOf=k=>`${location.origin}${location.pathname}#open=${k}`;
-  // 비밀번호는 대문자·소문자를 가리지 않습니다(Caps Lock 실수). 하나씩 맞혀 보기 어렵게 60만 번 섞어 잠금 문서의 번호와 그 문서를 푸는 열쇠를 만듭니다.
-  const plainPw=p=>p.trim().toLowerCase();
-  async function fromPassword(pw){const base=await crypto.subtle.importKey('raw',bytes(plainPw(pw)),'PBKDF2',false,['deriveBits']);
-    const one=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:bytes('duty-note/'+CLOUD.project),iterations:600000},base,256);
-    const two=new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(),info:bytes('duty-note lock')},await crypto.subtle.importKey('raw',one,'HKDF',false,['deriveBits']),512));
-    return {id:hex(two.subarray(0,32)),key:await lockKey(two.subarray(32))};}
-  function weak(pw){const p=plainPw(pw),l=p.replace(/[^a-z]/g,''),d=p.replace(/\D/g,'');
-    if(/[^\x21-\x7e]/.test(p))return '비밀번호는 영어와 숫자로 정해 주세요(한글과 띄어쓰기는 안 됩니다).';
-    if(p.length<8)return '비밀번호는 8자 이상으로 정해 주세요.';if(!l||!d)return '영어와 숫자를 섞어 주세요.';
-    return /^(.)\1*$|^(abcd?e?f?|qwer(ty)?|asdf|zxcv|qwe|asd|password|pass|admin|test|dutynote)$/.test(l)&&(/^(\d)\1*$/.test(d)||'01234567890123456789'.includes(d)||'98765432109876543210'.includes(d))||/^(1q2w3e4r|q1w2e3r4)/.test(p)&&p.length<12?'너무 쉬운 비밀번호입니다. 다른 것으로 정해 주세요.':'';}
-  // 비밀번호 → 열쇠. 맞는 것이 없으면 ''.
-  async function byPassword(pw){const {id,key}=await fromPassword(pw),d=await get('locks/'+id);return d?(await unseal(key,d.fields.box.stringValue,'locks/'+id)).k:'';}
-  const lockDoc=async(pw,k)=>{const {id,key}=await fromPassword(pw);return {id,write:put('locks/'+id,{room:text(roomOf(k)),box:text(await seal(key,{k},'locks/'+id))},'')};};
-  const inRoom=async(k,id)=>({box:text(await seal(await keyOf(k),{lock:id},`${roomOf(k)}/duty/lock`))}); // 지금 비밀번호의 잠금 문서 번호(바꿀 때 예전 것을 지우려고)
-  // 맨 처음: 방과 열쇠를 새로 만들고 비밀번호로 잠급니다. 방은 저장 공간에 하나만 만들 수 있습니다.
-  async function build(pw){const k=pack(crypto.getRandomValues(new Uint8Array(48))),lock=await lockDoc(pw,k);
-    await commit([put('setup/made',{},''),put('setup/room',{id:text(roomOf(k)),'비밀번호를 잊었을 때 여는 주소':text(linkOf(k))},''),lock.write,put(`rooms/${roomOf(k)}/duty/lock`,await inRoom(k,lock.id),'')]);return k;}
-  async function change(pw){const path=`rooms/${roomOf(kept)}/duty/lock`,d=await get(path),before=(await unseal(await keyOf(kept),d.fields.box.stringValue,`${roomOf(kept)}/duty/lock`)).lock,lock=await lockDoc(pw,kept);
-    if(before!==lock.id)await commit([lock.write,put(path,await inRoom(kept,lock.id)),{delete:`${ROOT}/locks/${before}`}]);}
-  // 이 열쇠로 정말 열리는지
-  async function fits(k){if(!good(k))return false;const d=await get(`rooms/${roomOf(k)}/duty/lock`);if(!d)return false;try{await unseal(await keyOf(k),d.fields.box.stringValue,`${roomOf(k)}/duty/lock`);return true;}catch{return false;}}
-  let kept='';
-  const stored=()=>{try{return localStorage.getItem(KEEP)||'';}catch{return '';}};
-  const keep=k=>{kept=k;try{localStorage.setItem(KEEP,k);}catch{}};
-  // 켤 때: 주소에 든 열쇠 → 이 브라우저에 남은 열쇠 → 비밀번호 순으로 엽니다. 주소의 열쇠는 화면 캡처에 찍히지 않게 주소창에서 지웁니다. 못 열면 까닭을 적고 null.
-  async function enter(say){const link=location.hash.match(/^#open=(.*)$/)?.[1];if(link!==undefined)history.replaceState(null,'',location.pathname+location.search);
+  // ---- 기록 열쇠. 아무렇게나 뽑은 32바이트이고, 비밀번호를 60만 번 섞은 것으로 잠가 home()에 둡니다(하나씩 맞혀 보기 어렵게).
+  const home=()=>`users/${me.uid}/apps/dutynote`,kidOf=d=>d?.fields?.kid?.stringValue||'',about='당번노트(청소 당번표)의 기록입니다. 지우면 되살릴 수 없습니다.';
+  const openUp=async(pw,{fields:f})=>(await unseal(await lockKey(await stretch(pw,un64(f.salt.stringValue),Number(f.iter.integerValue))),f.wrap.stringValue,`${me.uid}/${f.kid.stringValue}`)).k;
+  async function lockUp(pw,kid,k,v){const salt=rand(16),iter=600000,wrap=await seal(await lockKey(await stretch(pw,salt,iter)),{k},`${me.uid}/${kid}`);
+    return put(home(),{kid:text(kid),salt:text(b64(salt)),iter:{integerValue:String(iter)},wrap:text(wrap),about:text(about)},v);}
+  // 새 열쇠로 시작합니다. was(예전 비밀번호를 몰라 못 여는 열쇠)가 있으면 지우지 않고 그 자리에 옮겨 적어 둡니다.
+  async function begin(pw,was){const kid=hex(rand(8)),k=b64(rand(32)),{salt,iter,wrap}=was?.fields||{};
+    await commit([...(was?[put(`${home()}/keys/${kidOf(was)}`,{salt,iter,wrap})]:[]),await lockUp(pw,kid,k,was?was.updateTime:'')]);me.kid=kid;me.k=k;}
+  // 켤 때: 이 브라우저에 남은 로그인이 그대로 쓰이면 바로 열고, 아니면 로그인 칸을 엽니다. 못 열면 까닭을 적고 null.
+  async function enter(say){
     if(!crypto?.subtle||!window.CompressionStream||!AbortSignal.timeout){say('이 브라우저는 오래되어 당번노트를 열 수 없습니다. 크롬이나 엣지 최신 버전으로 열어 주세요.');return null;}
     const sure=async f=>{for(;;)try{return await f();}catch(e){if(FATAL.includes(e?.code)||!e?.code)throw e;
       say(e.code==='busy'?'구글 무료 저장 공간의 오늘 사용량을 다 써서 잠시 열 수 없습니다. 오후 5시가 지나면 다시 열립니다. 기록은 그대로 있습니다.':'저장 공간에 연결하지 못해 다시 연결하는 중입니다. 인터넷 연결을 확인해 주세요. 기록은 그대로 있습니다.');await wait(4000);}};
-    try{for(const k of new Set([link,stored()]))if(await sure(()=>fits(k))){keep(k);return {db:await open(k),made:false};}
-      const first=!await sure(()=>get('setup/made')),k=await gate(first,link!==undefined,say);keep(k);return {db:await open(k),made:first};}
+    try{let note='';me=stored();
+      if(me)try{if(kidOf(await sure(()=>get(home())))===me.kid)return {db:await open(),made:false};note='기록을 열려면 한 번 더 로그인해 주세요.';}
+        catch(e){if(e?.code!=='signin')throw e;note='로그인이 풀렸습니다. 다시 로그인해 주세요. 기록은 그대로 있습니다.';}
+      const made=await gate(say,note);return {db:await open(),made};}
     catch{say('저장 공간을 쓸 수 없습니다. 잠시 뒤 새로 고침(F5)을 눌러 주세요. 기록은 그대로 있습니다.');return null;}}
-  // 비밀번호 칸. first: 아직 아무도 비밀번호를 정하지 않았으면 처음 한 번 정하게 합니다.
-  function gate(first,badLink,say){return new Promise(done=>{const form=$('gate'),pw=$('gatePw'),two=$('gatePw2'),go=$('gateGo');let busy=false;
-      const err=t=>{$('gateError').textContent=t;$('gateError').hidden=!t;};
-      let mine=false;try{mine=!!localStorage.getItem('duty-note.v2.records');}catch{}
-      say(first?(mine?'이 브라우저에 있던 명단과 당번표는 그대로 옮겨집니다. ':'')+'처음 한 번만 비밀번호를 정합니다. 영어와 숫자를 섞어 8자 이상으로 정하고 꼭 적어 두세요. 이 브라우저에서는 다음부터 묻지 않습니다.':'비밀번호를 넣으면 저장된 당번표가 열립니다. 이 브라우저에서는 다음부터 묻지 않습니다.');
-      $('gateTwo').hidden=!first;two.disabled=!first;pw.autocomplete=first?'new-password':'current-password';go.textContent=first?'이 비밀번호로 시작하기':'열기';if(badLink)err('이 주소로는 열 수 없습니다. 비밀번호를 넣어 주세요.');
-      $('gateSee').onclick=()=>{const see=pw.type==='password';pw.type=two.type=see?'text':'password';$('gateSee').textContent=see?'가리기':'보기';};
-      form.onsubmit=async e=>{e.preventDefault();if(busy)return;const p=pw.value,label=go.textContent;err('');
-        const bad=!p.trim()?'비밀번호를 넣어 주세요.':first?weak(p)||(plainPw(p)!==plainPw(two.value)?'두 칸의 비밀번호가 서로 다릅니다.':''):/[^\x00-\x7f]/.test(p)?'한글이 들어 있습니다. 한/영 키를 눌러 영어로 넣어 주세요.':'';if(bad){err(bad);return;}
-        busy=true;go.disabled=true;go.textContent='확인하는 중…';
-        try{let k='';
-          if(first){if(await get('setup/room').then(()=>true,x=>{if(x?.code==='denied')return false;throw x;}))err('저장 공간의 규칙이 아직 붙여 넣어지지 않아 시작할 수 없습니다. 구글 콘솔의 ‘규칙’에 규칙을 붙여 넣고 ‘게시’를 눌러 주세요.');else k=await build(p);}
-          else{k=await byPassword(p);if(!k){err('비밀번호가 맞지 않습니다. 다시 확인해 주세요.');pw.select();}}
-          if(k){form.hidden=true;pw.value=two.value='';done(k);return;}}
-        catch(x){err(x?.code==='conflict'?'다른 기기에서 먼저 비밀번호를 정했습니다. 새로 고침(F5)을 누르고 그 비밀번호를 넣어 주세요.':x?.code==='busy'?'구글 무료 저장 공간의 오늘 사용량을 다 썼습니다. 오후 5시가 지나면 다시 열립니다.':FATAL.includes(x?.code)?'저장 공간을 쓸 수 없습니다. 잠시 뒤 다시 눌러 주세요.':'저장 공간에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.');}
-        busy=false;go.disabled=false;go.textContent=label;};
-      form.hidden=false;pw.focus();});}
+  // 로그인 칸. in 로그인 · new 이 아이디에 기록이 없어 시작할지 물음(남의 아이디로 잘못 들어온 것을 알게) · old 비밀번호가 바뀌어 예전 것을 한 번 물음 · lost 예전 비밀번호를 몰라 새로 시작. 새로 시작했으면 true로 끝납니다.
+  function gate(say,note){return new Promise(done=>{const form=$('gate'),id=$('gateId'),pw=$('gatePw'),go=$('gateGo'),other=$('gateOther'),lost=$('gateLost');let busy=false,step='',typed='',was=null,caps=false;
+      const mine=Store.leftBehind(),err=t=>{$('gateError').textContent=t;$('gateError').hidden=!t;};
+      const show=(s,t='')=>{step=s;const first=s==='in',ask=first||s==='old';err(t);pw.value='';pw.type='password';$('gateSee').textContent='보기';
+        say({in:note||(mine?'이제 기록이 웹에 저장됩니다. 복무상황부에서 쓰는 아이디와 비밀번호로 로그인해 주세요. 이 브라우저에 있던 명단과 당번표는 그대로 있습니다.':'복무상황부에서 쓰는 아이디와 비밀번호로 로그인하면 저장된 당번표가 열립니다. 이 브라우저에서는 다음부터 묻지 않습니다.'),
+          new:`로그인했습니다. 아이디 ‘${me?.id}’에는 아직 당번노트 기록이 없습니다. ${mine?`시작하면 이 브라우저에 있던 명단과 당번표${mine.till?`(주방 당번 ${mine.till}까지)`:''}를 웹으로 옮깁니다.`:'시작한 뒤 백업 파일을 불러오면 됩니다.'} 이미 쓰던 웹 기록을 찾으신다면 그 아이디로 로그인해 주세요.`,
+          old:'로그인했지만, 비밀번호가 바뀌어 있어 당번 기록이 열리지 않습니다. 바꾸기 전 비밀번호를 한 번만 넣어 주세요. 다음부터는 지금 비밀번호로 열립니다.',
+          lost:'예전 비밀번호를 모르면 예전 기록은 열 수 없습니다. 예전 기록은 지우지 않고 잠긴 채로 두고, 빈 당번노트로 새로 시작합니다. 백업 파일이 있으면 시작한 뒤 불러올 수 있습니다.'}[s]);
+        $('gateWho').hidden=$('gateTip').hidden=!first;$('gateLocal').hidden=!first||!mine;$('gateSecret').hidden=!ask;$('gatePwName').textContent=first?'비밀번호':'바꾸기 전 비밀번호';pw.autocomplete=first?'current-password':'off';
+        go.textContent={in:'로그인',new:'이 아이디로 시작하기',old:'기록 열기',lost:'새로 시작하기'}[s];other.hidden=first;lost.hidden=s!=='old';form.hidden=false;(first&&!id.value?id:ask?pw:go).focus();};
+      const why=(x,p)=>x?.code==='signin'?/^TOO_MANY/.test(x.why)?'여러 번 틀려 잠시 막혔습니다. 몇 분 뒤에 다시 눌러 주세요.':x.why==='USER_DISABLED'?'사용이 멈춘 아이디입니다.':'아이디나 비밀번호가 맞지 않습니다. 복무상황부에 로그인할 때와 똑같이 넣어 주세요.'+(/[^\x00-\x7f]/.test(p)?' 비밀번호에 한글이 들어 있습니다. 한/영 키를 확인해 주세요.':caps?' 지금 Caps Lock(대문자)이 켜져 있습니다.':'')
+        :x?.code==='busy'?'구글 무료 저장 공간의 오늘 사용량을 다 썼습니다. 오후 5시가 지나면 다시 열립니다.':x?.code==='unavailable'?'저장 공간에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.':'저장 공간을 쓸 수 없습니다. 잠시 뒤 다시 눌러 주세요.';
+      const unlock=async()=>{was=await get(home());if(!was)return 'new';try{me.k=await openUp(typed,was);me.kid=kidOf(was);return '';}catch(x){if(x?.code==='locked')return 'old';throw x;}};
+      try{const e=me?.email||JSON.parse(localStorage.getItem('bokmu.cloud'))?.email;if(e&&!id.value)id.value=nameOf(String(e));}catch{} // 복무상황부에 로그인했던 브라우저면 아이디를 미리 적어 둡니다(읽기만 함).
+      pw.onkeydown=e=>{caps=!!e.getModifierState?.('CapsLock');};
+      $('gateSee').onclick=()=>{const see=pw.type==='password';pw.type=see?'text':'password';$('gateSee').textContent=see?'가리기':'보기';pw.focus();};
+      other.onclick=()=>{if(busy)return;me=was=null;tok=typed='';id.value='';show('in');};lost.onclick=()=>{if(!busy)show('lost');};
+      form.onsubmit=async e=>{e.preventDefault();if(busy)return;const p=pw.value,label=go.textContent,at=step;err('');
+        if(at==='in'){const email=emailOf(id.value);if(!email){err(id.value.trim()?'아이디를 바르게 넣어 주세요(영어·숫자 4~20자).':'아이디를 넣어 주세요.');id.focus();return;}id.value=nameOf(email);}
+        if((at==='in'||at==='old')&&!p){err('비밀번호를 넣어 주세요.');pw.focus();return;}
+        busy=true;go.disabled=true;go.textContent='확인하는 중…';let next='',bad='',made=false;
+        try{
+          if(at==='in'){await signIn(emailOf(id.value),p);typed=p;next=await unlock();}
+          else try{if(at==='old'){const k=await openUp(p,was);await commit([await lockUp(typed,kidOf(was),k,was.updateTime)]);me.kid=kidOf(was);me.k=k;}else{await begin(typed,at==='lost'?was:null);made=true;}}
+            catch(x){if(x?.code!=='conflict')throw x;next=await unlock();} // 그 사이 다른 기기에서 먼저 시작했거나 다시 잠갔습니다.
+        }catch(x){if(at==='old'&&x?.code==='locked')bad='바꾸기 전 비밀번호가 맞지 않습니다.';else{bad=why(x,p);if(x?.code==='signin'&&at!=='in')next='in';}}
+        busy=false;go.disabled=false;go.textContent=label;
+        if(next){show(next,bad);return;}if(bad){err(bad);if(at==='in'||at==='old')pw.select();return;}
+        form.hidden=true;pw.value=typed='';keep();done(made);};
+      show('in');});}
   // Store가 쓰는 저장 창구. 클로드판의 db와 모양이 같고(doc·collection), 문서마다 버전(v)을 함께 주어 다른 기기가 먼저 바꾼 문서는 서버가 덮어쓰기를 막습니다.
-  let touched=Date.now();if(on){for(const n of ['pointerdown','keydown'])addEventListener(n,()=>{touched=Date.now();},{capture:true,passive:true});addEventListener('hashchange',()=>{if(location.hash.startsWith('#open='))location.reload();});}
-  async function open(k){const room=roomOf(k),key=await keyOf(k),bell=window.BroadcastChannel?new BroadcastChannel('duty-note.'+room.slice(0,8)):null;
-    const plain=async(path,d)=>{const f=d.fields||{};return {...await unseal(key,f.box?.stringValue||'',`${room}/${path}`),n:Number(f.n?.integerValue)||0,by:f.by?.stringValue||'',at:f.at?.stringValue||'',v:ver(d.updateTime)};};
+  let touched=Date.now();if(on){for(const n of ['pointerdown','keydown'])addEventListener(n,()=>{touched=Date.now();},{capture:true,passive:true});addEventListener('storage',e=>{if(e.key===KEEP&&!e.newValue&&me?.k)location.reload();});} // 다른 창에서 로그아웃하면 이 창도 닫힘
+  async function open(){const room=`${home()}/keys/${me.kid}`,seat=`${me.uid}/${me.kid}`,key=await lockKey(un64(me.k)),bell=window.BroadcastChannel?new BroadcastChannel('duty-note.'+me.kid):null;
+    const plain=async(path,d)=>{const f=d.fields||{};return {...await unseal(key,f.box?.stringValue||'',`${seat}/${path}`),n:Number(f.n?.integerValue)||0,by:f.by?.stringValue||'',at:f.at?.stringValue||'',v:ver(d.updateTime)};};
     const snap=(id,v)=>({id,exists:!!v,data:()=>v||undefined,metadata:{fromCache:false}});
     // 한 묶음(duty·daily)의 문서들. since를 주면 그 뒤로 바뀐 문서의 이름과 버전만, only면 이름만 받습니다.
-    const ask=async(name,since,only)=>{const r=await call(`/rooms/${room}:runQuery`,{structuredQuery:{from:[{collectionId:name}],...(since||only?{select:{fields:[{fieldPath:'n'}]}}:{}),...(since?{where:{fieldFilter:{field:{fieldPath:'t'},op:'GREATER_THAN',value:{timestampValue:since}}}}:{})}});
-      return {time:r[0]?.readTime||'',docs:r.filter(x=>x.document).map(x=>({id:x.document.name.split('/').pop(),d:x.document})).filter(x=>x.id!=='lock')};};
+    const ask=async(name,since,only)=>{const r=await call(`/${room}:runQuery`,{structuredQuery:{from:[{collectionId:name}],...(since||only?{select:{fields:[{fieldPath:'n'}]}}:{}),...(since?{where:{fieldFilter:{field:{fieldPath:'t'},op:'GREATER_THAN',value:{timestampValue:since}}}}:{})}});
+      return {time:r[0]?.readTime||'',docs:r.filter(x=>x.document).map(x=>({id:x.document.name.split('/').pop(),d:x.document}))};};
     const doc=path=>({
-      async get(){const d=await get(`rooms/${room}/${path}`);return snap(path.split('/').pop(),d&&await plain(path,d));},
-      async set({n,by,at,...rest},v){const f={box:text(await seal(key,rest,`${room}/${path}`)),...(n===undefined?{}:{n:{integerValue:String(n)}}),...(by?{by:text(by)}:{}),...(at?{at:text(at)}:{})};
-        const r=await commit([put(`rooms/${room}/${path}`,f,v)]);bell?.postMessage(path);return ver(r.writeResults[0].updateTime);},
-      async delete(){await commit([{delete:`${ROOT}/rooms/${room}/${path}`}]);}});
+      async get(){const d=await get(`${room}/${path}`);return snap(path.split('/').pop(),d&&await plain(path,d));},
+      async set({n,by,at,...rest},v){const f={box:text(await seal(key,rest,`${seat}/${path}`)),...(n===undefined?{}:{n:{integerValue:String(n)}}),...(by?{by:text(by)}:{}),...(at?{at:text(at)}:{})};
+        const r=await commit([put(`${room}/${path}`,f,v)]);bell?.postMessage(path);return ver(r.writeResults[0].updateTime);},
+      async delete(){await commit([{delete:`${ROOT}/${room}/${path}`}]);}});
     return {doc,names:async name=>(await ask(name,'',true)).docs.map(x=>x.id),collection:name=>({
       async get(){return {docs:await Promise.all((await ask(name)).docs.map(async x=>snap(x.id,await plain(`${name}/${x.id}`,x.d))))};},
-      // 다른 기기에서 바꾼 것을 20초마다(5분 넘게 손대지 않으면 1분마다, 창을 가리면 쉼) 살핍니다. 바뀐 문서만 받아 하루 무료 사용량(읽기 5만 번)을 아낍니다.
+      // 다른 기기에서 바꾼 것을 20초마다(5분 넘게 손대지 않으면 1분마다, 창을 가리면 쉼) 살핍니다. 바뀐 문서만 받아 하루 무료 사용량(읽기 5만 번, 복무상황부와 함께 씀)을 아낍니다.
       onSnapshot(next,error){const seen=new Map();let since='',busy=false,more=false,dead=false,timer=0;
         const look=async()=>{if(dead)return;if(busy){more=true;return;}clearTimeout(timer);if(since&&document.visibilityState==='hidden'){timer=setTimeout(look,60000);return;}busy=true;
           try{const first=!since,{time,docs}=await ask(name,since),got=[];
@@ -1560,16 +1579,16 @@ const Cloud=(()=>{
           catch(e){if(!since||FATAL.includes(e?.code)){dead=true;error(e);return;}} // 잠깐 안 되는 것이면 다음 차례에 다시 묻습니다.
           busy=false;if(more){more=false;look();}else timer=setTimeout(look,Date.now()-touched<300000?20000:60000);};
         bell?.addEventListener('message',look);addEventListener('online',look);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')look();});look();}})};}
-  return {on,old,enter,weak,change,link:()=>linkOf(kept),forget:()=>{try{localStorage.removeItem(KEEP);}catch{}}};
+  return {on,old,enter,who:()=>me?.id||'',uid:()=>me?.uid||'',forget:()=>{try{localStorage.removeItem(KEEP);}catch{}}};
 })();
 // ---- 기록을 두는 곳(2026-12-22 사용자 요청 "저장을 하면 조금 지나면 모든기록이 초기화가 되니 브라우저에 저장이아니라 웹페이지에 저장되도록", "필요하다면 로그인기능을 만들어").
-// 웹사이트판은 인터넷 저장 공간(Cloud, 비밀번호로 엶), 클로드판(window.claude)은 그 페이지의 저장 공간(db, 로그인한 페이지 주인만), Cloud를 쓰지 않으면 이 브라우저(localStorage)에 둡니다.
+// 웹사이트판은 인터넷 저장 공간(Cloud, 복무상황부와 같은 아이디로 로그인), 클로드판(window.claude)은 그 페이지의 저장 공간(db, 로그인한 페이지 주인만), Cloud를 쓰지 않으면 이 브라우저(localStorage)에 둡니다.
 // 웹에 둘 때는 'duty/이름' 문서 하나에 {json,n,by,at}으로 두고, 켤 때 서버가 확인해 준 내용만 읽어 화면을 엽니다. 읽지 못하면 빈 화면으로 열지 않습니다(빈 기록을 덮어쓰는 사고를 막음).
 const Store=(()=>{
   // viewer: 클로드 화면 안(내려받기·인쇄가 다름) · online: 기록을 웹에 저장함(클로드판 또는 인터넷 저장 공간을 쓰는 웹사이트판)
   const viewer=typeof window.claude?.use==='function',online=viewer||Cloud.on,PRE='duty-note.v2.',COL='duty',DAY='daily',ME=globalThis.crypto?.randomUUID?.()||String(Math.random());
   const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),slots=new Map();
-  const on={change:()=>{},conflict:()=>{},backup:()=>'',sum:()=>'',saved:()=>{},unsent:()=>{},opened:()=>{}};
+  const on={change:()=>{},conflict:()=>{},backup:()=>'',sum:()=>'',saved:()=>{},unsent:()=>{},opened:()=>{},trouble:()=>{}};
   let db=null,ready=false,booting=false,stopped='',savedAt=null,base='',copied='',copying=null;
   const slot=id=>{if(!slots.has(id))slots.set(id,{text:undefined,server:undefined,n:0,at:'',v:'',dirty:false,busy:false,check:false,since:0,timer:0,seenAt:0,tries:0});return slots.get(id);};
   const ref=id=>db.doc(`${COL}/${id}`),pending=()=>[...slots.values()].some(s=>s.dirty||s.busy);
@@ -1579,7 +1598,7 @@ const Store=(()=>{
   const two=n=>String(n).padStart(2,'0'),clock=d=>`${d.getMonth()+1}/${d.getDate()} ${two(d.getHours())}:${two(d.getMinutes())}`;
   const dayNow=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   // 아직 보내지 못한 변경은 저장이 끝날 때까지만 이 브라우저에도 남겨, 저장 중에 창을 닫아도 다음에 열 때 이어서 저장합니다.
-  const BOX='duty-note.unsent.';let boxed=true;
+  let BOX='duty-note.unsent.',boxed=true; // 웹사이트판은 뒤에 계정 번호를 붙여, 다른 아이디의 것과 섞이지 않게 합니다.
   const boxPut=(id,s)=>{try{localStorage.setItem(BOX+id,JSON.stringify({json:s.text,n:s.n,at:s.at}));boxed=true;}catch{boxed=false;}};
   const boxDrop=id=>{try{localStorage.removeItem(BOX+id);}catch{}};
   // 켤 때: 서버의 기록이 그 변경을 하던 때 그대로면 이어서 저장하고, 그 사이 다른 기기에서 바꿨으면 서버의 것을 씁니다.
@@ -1609,10 +1628,10 @@ const Store=(()=>{
     if(clash){clashes++;on.change(PRE+id);on.conflict();}else if(s.check)look(id);
     if(again)s.timer=setTimeout(()=>send(id),again);
     if(!pending())base=on.backup();emit();}
-  const LOST=['revoked','not_granted','capability_disabled','capability_removed','denied','gone','locked'];
+  const LOST=['revoked','not_granted','capability_disabled','capability_removed','denied','gone','locked','signin'];
   let worn=false; // 하루 무료 사용량을 다 썼는지
   function failed(e,s){const code=e?.code||'';
-    if(LOST.includes(code))stopped='gone';
+    if(LOST.includes(code))stopped=code==='signin'?code:'gone';
     else if(code==='quota_exceeded')stopped='full';
     else if(code==='invalid_argument'||code==='transform_error')stopped=Cloud.on||s.text.length>80000?'big':'denied';
     else{worn=code==='busy';s.tries++;return Math.min(30000,2000*2**(s.tries-1));}
@@ -1637,13 +1656,13 @@ const Store=(()=>{
   // 백업 파일이나 지난 기록을 불러와 전부 바꾸기 바로 전의 기록도 하나 남깁니다.
   async function copyNow(){if(!online||!ready)return;const json=on.backup(),t=new Date();if(!json)return;try{await Promise.race([putCopy(`${dayNow()}~${two(t.getHours())}${two(t.getMinutes())}`,json),wait(6000)]);}catch{}}
   async function days(){const q=await db.collection(DAY).get();return q.docs.map(d=>({id:d.id,day:d.id.slice(0,10),time:d.id.slice(11),sum:String(d.data().sum||''),text:()=>unpack(d.data().gz)})).reverse();}
-  const TROUBLE={worn:'구글 무료 저장 공간의 오늘 사용량을 다 써서 아직 저장하지 못했습니다. 이 창을 열어 두면 오후 5시가 지난 뒤 저절로 저장합니다. 창을 닫아야 하면 기록 관리에서 백업 파일을 내려받아 주세요.',retry:'아직 저장하지 못했습니다. 인터넷 연결을 확인해 주세요. 이 창을 열어 두면 자동으로 다시 저장합니다.',gone:'저장 공간과 연결이 끊겨 방금 바꾼 것을 저장하지 못했습니다. 기록 관리에서 백업 파일을 내려받은 뒤 새로 고침(F5)을 눌러 주세요.',
+  const TROUBLE={worn:'구글 무료 저장 공간의 오늘 사용량을 다 써서 아직 저장하지 못했습니다. 이 창을 열어 두면 오후 5시가 지난 뒤 저절로 저장합니다. 창을 닫아야 하면 기록 관리에서 백업 파일을 내려받아 주세요.',retry:'아직 저장하지 못했습니다. 인터넷 연결을 확인해 주세요. 이 창을 열어 두면 자동으로 다시 저장합니다.',signin:'로그인이 풀렸습니다. 다시 로그인하면 방금 바꾼 것까지 이어서 저장합니다.',gone:'저장 공간과 연결이 끊겨 방금 바꾼 것을 저장하지 못했습니다. 기록 관리에서 백업 파일을 내려받은 뒤 새로 고침(F5)을 눌러 주세요.',
     full:'저장 공간이 가득 차서 저장하지 못했습니다. 기록 관리에서 백업 파일을 내려받아 주세요.',big:'기록이 너무 커서 저장하지 못했습니다. 기록 관리에서 백업 파일을 내려받아 주세요.',denied:'이 클로드 계정에는 저장 권한이 없어 저장하지 못했습니다. 페이지 주인에게 편집자로 초대해 달라고 해 주세요.'};
   let slowTimer=0,troubled=false;
   function emit(){if(!online||!ready)return;const list=[...slots.values()],late=list.some(s=>(s.dirty||s.busy)&&(s.tries>1||Date.now()-s.since>15000)),kind=stopped?'stop':late?'retry':pending()?'saving':'saved',pill=$('saveState'),bar=$('storageAlert');
     pill.hidden=false;pill.className='save-state '+kind;pill.textContent=kind==='saved'?(savedAt?`웹페이지에 저장됨 ${clock(savedAt)}`:list.some(s=>s.server)?'웹페이지에 저장됨':'기록을 웹페이지에 저장'):kind==='saving'?'저장하는 중…':'아직 저장 안 됨';
     clearTimeout(slowTimer);if(kind==='saving')slowTimer=setTimeout(emit,4000);if(kind==='saved')on.saved();
-    const bad=kind==='stop'||kind==='retry';if(bad){bar.textContent=TROUBLE[stopped||(worn?'worn':'retry')];const b=document.createElement('button');b.type='button';b.className='outline-btn';b.textContent='지금 다시 저장';b.onclick=()=>{stopped='';for(const s of slots.values())s.tries=0;listen();sendAll();emit();};bar.append(b);bar.hidden=false;}
+    const bad=kind==='stop'||kind==='retry';if(bad){bar.textContent=TROUBLE[stopped||(worn?'worn':'retry')];const b=document.createElement('button');b.type='button';b.className='outline-btn';b.textContent=stopped==='signin'?'다시 로그인':'지금 다시 저장';b.onclick=()=>{if(stopped==='signin'){location.reload();return;}stopped='';for(const s of slots.values())s.tries=0;listen();sendAll();emit();};bar.append(b);bar.hidden=false;if(!troubled)on.trouble();}
     else if(troubled)bar.hidden=true;troubled=bad;}
   // 다른 기기에서 바꾼 것을 받아 옵니다. 서버가 확인해 준 내용(fromCache가 아닌 것)만 씁니다.
   let listening=false,tries=0;
@@ -1657,10 +1676,10 @@ const Store=(()=>{
         if(!ready){first?.(true);return;}
         for(const key of changed)on.change(key);if(changed.length&&!pending())base=on.backup();
       },e=>{listening=false; // 'unavailable'은 새로 이어야만 다시 들립니다. 나머지는 이 화면에서 더 쓸 수 없는 상태입니다.
-        if(LOST.includes(e?.code)||(!ready&&tries>=3)){if(ready){stopped='gone';emit();}else first?.(false);return;}
+        if(LOST.includes(e?.code)||(!ready&&tries>=3)){if(ready){stopped=e?.code==='signin'?'signin':'gone';emit();}else first?.(false);return;}
         setTimeout(()=>listen(first),Math.min(60000,3000*2**tries++));});}
   async function start(main){const text=t=>{$('bootText').textContent=t;};$('boot').hidden=false;document.body.classList.add('booting','online');
-    let made=false,moved=false;if(Cloud.on){const c=await Cloud.enter(text);if(!c)return;({db,made}=c);text('저장된 기록을 불러오는 중입니다…');}
+    let made=false,moved=false;if(Cloud.on){const c=await Cloud.enter(text);if(!c)return;({db,made}=c);BOX+=Cloud.uid()+'.';text('저장된 기록을 불러오는 중입니다…');}
     const slow=setTimeout(()=>text('연결이 늦어지고 있습니다. 인터넷 연결을 확인하고 조금만 더 기다려 주세요. 기록은 그대로 있습니다.'),10000);
     const stop=t=>{clearTimeout(slow);text(t);};
     if(!Cloud.on)try{db=await window.claude.use('db');}catch{}
@@ -1679,10 +1698,12 @@ const Store=(()=>{
   }
   // 웹사이트판이 이 브라우저에만 저장하던 때의 기록을 웹페이지로 옮깁니다(저장 공간이 비어 있을 때만). 원래 것은 지우지 않습니다.
   const MOVED='duty-note.moved',local=id=>{try{const raw=localStorage.getItem(PRE+id)??localStorage.getItem('duty-note.v1.'+id);if(raw)JSON.parse(raw);return raw||'';}catch{return '';}};
-  function fromBrowser(){let some=false;for(const id of ['records','form.dining','form.recycling','away','drafts','cleaning','toilet']){const raw=local(id);if(!raw)continue;const s=slot(id);s.text=raw;s.dirty=some=true;s.since=Date.now();boxPut(id,s);}return some;}
-  // 이 브라우저에 옮기지 않은 예전 기록이 남아 있는지(다른 기기에서 먼저 저장 공간을 만들었을 때)
-  const leftBehind=()=>{try{return Cloud.on&&!!local('records')&&!localStorage.getItem(MOVED);}catch{return false;}};
-  if(online){addEventListener('beforeunload',e=>{if(pending()&&(Cloud.on||!boxed))e.preventDefault();});addEventListener('pagehide',()=>sendAll());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')sendAll();});}
+  function fromBrowser(){let some=false;try{if(localStorage.getItem(MOVED))return some;}catch{}for(const id of ['records','form.dining','form.recycling','away','drafts','cleaning','toilet']){const raw=local(id);if(!raw)continue;const s=slot(id);s.text=raw;s.dirty=some=true;s.since=Date.now();boxPut(id,s);}return some;}
+  // 이 브라우저에 웹으로 옮기지 않은 예전 기록이 남아 있는지. 있으면 주방 당번이 언제까지 있는지도 알려 주고(어느 것이 나중 것인지 알아보게), 없으면 null.
+  function leftBehind(){let raw='';try{raw=Cloud.on&&!localStorage.getItem(MOVED)?local('records'):'';}catch{}if(!raw)return null;
+    const last=(JSON.parse(raw)?.dining?.blocks||[]).reduce((a,b)=>b?.start>a?b.start:a,''),d=last&&new Date(last+'T12:00:00Z');if(d)d.setUTCDate(d.getUTCDate()+(d.getUTCDay()===1?4:1));
+    return {raw,till:d?`${d.getUTCMonth()+1}월 ${d.getUTCDate()}일`:''};}
+  if(online){addEventListener('beforeunload',e=>{if(pending()&&(!boxed||Cloud.on&&stopped!=='signin'))e.preventDefault();});addEventListener('pagehide',()=>sendAll());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')sendAll();});}
   // 파일 내려받기: 클로드판은 클로드의 내려받기 확인 창을 거칩니다. 끝나면 true, 못 받았으면 까닭을 알리고 false.
   async function save(blob,name,say){
     if(!viewer){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);return true;}
@@ -1707,7 +1728,7 @@ body{background:#fff}@media screen{#printArea{max-width:1100px;margin:0 auto;pad
   const paths = {
     utensils:'<path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 21V3c-3 1-5 5-5 10h5"/>',
     recycle:'<path d="m9 6 2-3a2 2 0 0 1 3.4.1l2.2 3.9M14 7.2l3.9 1 .9-3.8M18.2 11.5l2.4 4.1a2 2 0 0 1-1.8 3h-4.4M16 15.7l-2.8 3 2.8 2.9M10.2 18.6H5.1a2 2 0 0 1-1.7-3.1l2.3-4M2.2 12.1l3.9-1.1 1.2 3.8"/>',
-    link:'<path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7L12 7M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7L12 17"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8m-3 3 3 3"/>',help:'<circle cx="12" cy="12" r="8.8"/><path d="M9.5 8.7a2.6 2.6 0 0 1 5 .9c0 2-2.5 2.2-2.5 4M12 16.7h.01"/>',
+    link:'<path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7L12 7M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7L12 17"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',help:'<circle cx="12" cy="12" r="8.8"/><path d="M9.5 8.7a2.6 2.6 0 0 1 5 .9c0 2-2.5 2.2-2.5 4M12 16.7h.01"/>',
     archive:'<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/>',
     calendar:'<rect x="3" y="5" width="18" height="16" rx="2.4"/><path d="M7 3v4m10-4v4M3 10h18M7.5 14h2m4 0h2m-8 3h2"/>',
     calendarDay:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M7.5 3.5V7m9-3.5V7M4 10h16m-10.5 4.5 2 2 3.5-4"/>',
@@ -1727,7 +1748,7 @@ body{background:#fff}@media screen{#printArea{max-width:1100px;margin:0 auto;pad
   const icon = key => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[key] || ''}</svg>`;
   document.querySelectorAll('[data-icon]').forEach(n => n.innerHTML=icon(n.dataset.icon));
   const escapeHtml = v => String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const GUIDE='https://minseok3773.github.io/artcraft/setup.html'; // 저장 공간을 만드는 안내(이 브라우저에만 저장할 때 보여 줌)
+  const SITE='https://minseok3773.github.io/artcraft/'; // 웹에 저장되는 당번노트(내려받은 파일로 열었을 때 알려 줌)
   const dayNow = () => new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const today = dayNow();
   // 창을 며칠 열어 두면 지난 주·이번 주 구분이 어긋나므로, 날짜가 바뀐 채 다시 보면 새로 고치도록 알립니다.
@@ -2276,7 +2297,7 @@ body{background:#fff}@media screen{#printArea{max-width:1100px;margin:0 auto;pad
   document.querySelectorAll('.k-input-row textarea,#people,#prevPeople,#cMembers,#cWomen,#cMen,#tMen,#tLast').forEach(t=>t.addEventListener('change',()=>{const raw=namesFrom(t.value),uniq=[...new Set(raw)];if(uniq.length<raw.length){t.value=uniq.join(', ');t.dispatchEvent(new Event('input',{bubbles:true}));say(`겹친 이름 ${raw.length-uniq.length}개를 뺐습니다.`);}}));
   document.addEventListener('click',e=>{const b=e.target.closest('[data-cap-for]');if(!b)return;capTarget=$(b.dataset.capFor);$('capFile').value='';$('capFile').click();});
   $('capFile').onchange=e=>{const files=capImages(e.target.files);if(capTarget&&files.length)capRead(capTarget,files);};
-  function help(){showDialog('사용 안내',`<h3>남자화장실</h3><p>수요일부터 다음 주 화요일까지 한 주씩 1층·2층 화장실 당번을 남자 회원 중에서 뽑습니다. 지금까지 덜 맡은 회원부터, 지난주에 맡지 않은 회원을 먼저 뽑고, 화장실도 번갈아 맡도록 나눕니다. 회원 사정으로 그 주에 빠지는 회원은 뽑지 않습니다. 확정한 뒤 이름을 누르면 그 사람만 바꿀 수 있습니다.</p><h3>대청소</h3><p>분기(석 달)마다 담당 구역을 정합니다. 시작 달·끝 달을 고르고 회원 명단을 넣은 뒤, 구역마다 인원과 고정 당번을 적습니다. 고정 당번이 있는 구역은 회색으로 칠해지고 그 사람은 늘 그 구역에 들어갑니다. 구역마다 공동·여자·남자를 고르면 여자 구역은 여자 회원끼리, 남자 구역은 남자 회원끼리, 공동 구역은 남녀 상관없이 돌아갑니다. 나머지 회원은 무작위로 나누되 지난 분기와 같은 구역은 피하고, 지난 분기에 자리가 없어 빠진 회원을 먼저 넣습니다. 확정한 뒤 이름을 누르면 그 사람만 바꿀 수 있습니다(다른 구역 회원을 고르면 서로 맞바꿉니다).</p><h3>한 명만 바꾸기</h3><p>확정된 당번표에서 이름(주방은 칸, 분리수거는 짝)을 누르면 그 자리만 다른 회원으로 바꿀 수 있습니다. 바꾼 회원이 맡은 것으로 셉니다. 잘못 바꿨으면 기록 관리의 ‘최근 확정 되돌리기’로 되돌립니다.</p><p>주방에서 갑자기 대신 맡은 회원은 다음 당번표에서 쉬고, 빠진 회원은 다음 당번표에 먼저 들어갑니다. 고른 회원에게 가까운 당번이 이미 있으면 그 당번을 누가 맡을지도 같은 창에서 고릅니다. 주말은 이어지는 두 주말을 함께 바꿀 수 있습니다.</p><h3>주방 뒷정리</h3><p>평일 당번표와 주말 당번표는 따로 만듭니다. 위쪽에서 ‘평일 당번표’ 또는 ‘주말 당번표’를 고르고, 아침·점심·저녁에 가능한 회원 이름을 각 칸에 입력합니다. 같은 회원을 여러 시간대에 넣을 수 있습니다. 명단, 시작 주, 기간, 인쇄는 평일과 주말이 각각 따로입니다.</p><p>아침, 점심, 저녁에 각각 한 명을 뽑습니다. 평일은 월~금(5일)을 한 명이 맡고, 주말은 토~일(2일)이라 같은 회원이 두 주 연달아 맡습니다. 그래서 평일 1번과 주말 2번이 비슷한 몫이 되도록 횟수를 셉니다. ‘인쇄’를 누르면 지금 고른 표(평일 또는 주말)가 가로 A4 한 장에 4주씩 나옵니다. ‘인쇄할 때 표 아래 적을 말’에 적은 내용은 표 아래에 함께 인쇄됩니다. 비워 둔 시간대는 새로 배정하지 않습니다.</p><p>모두 한 차례씩 돈 뒤에 두 번째 차례가 옵니다. 지난번에 쉰 회원을 앞 주부터 먼저 넣고, 한 사람이 같은 달에 평일과 주말을 함께 맡거나 두 달 연속 쉬지 않게 나눕니다. 남자화장실 당번인 주도 피합니다. 회원이 모자라 지킬 수 없을 때만 겹칩니다.</p><p>시작 주와 기간을 정하고 당번표 만들기, 배정 확정을 차례로 누르세요. 미리보기에 먼저 넣은 회원과 이번에 쉬는 회원의 이름이 나옵니다. ‘표 복사’로 엑셀에 붙여넣거나 ‘인쇄’로 게시용 당번표를 출력하세요.</p><h3>당번표 점검</h3><p>만들 때마다, 그리고 확정된 당번표를 열 때마다 겹침과 두 달 연속 미배정을 스스로 살핍니다. 고칠 곳이 있으면 표 위에 이름과 날짜가 나오고, ‘이 자리들만 고치기’를 누르면 그 자리만 바꾼 미리보기를 만듭니다. 이미 시작한 주와 한 명씩 바꾼 자리는 되도록 그대로 둡니다.</p><h3>분리수거</h3><p>명단을 입력하고 기간을 정하면 한 주(월~일)마다 두 명이 한 조가 되어 그 주 내내 분리수거를 맡습니다. 같은 명단에서는 누적 횟수 차이가 최대 1회이며 가능한 짝을 모두 사용한 뒤 다시 추첨합니다.</p><h3>캡처에서 이름 읽기</h3><p>회원 명단을 캡처해 이름 칸을 누른 뒤 붙여넣기(Ctrl+V)하거나, 칸 옆 사진 단추로 캡처 파일을 고르면 이름을 읽어 칸 뒤에 넣습니다. 이미 있는 이름은 다시 넣지 않습니다. 성으로 시작하는 2~4글자 이름만 읽으므로 별칭은 직접 입력해 주세요. 글자 인식은 이 브라우저 안에서 하고 캡처는 밖으로 보내지 않습니다. 처음 한 번은 인터넷에서 글자 인식 프로그램을 받습니다.</p><h3>회원 사정</h3><p>위쪽 ‘회원 사정’에서 입원·외박·휴원·외래 진료처럼 당번을 할 수 없는 기간을 적어 두면, 그 기간에는 그 회원을 빼고 뽑습니다. 주방은 평일(월~금)이나 주말(토~일) 구간 중 하루라도 빠지면 그 구간에서 뺍니다. 빠진 기간 때문에 덜 맡은 횟수는 돌아온 뒤 몰아서 채우지 않습니다.</p><p>이미 확정된 당번표에 빠지는 회원이 있으면 화면 위에 알려 줍니다. ‘빠지는 회원만 바꾸기’를 누르면 그 날짜·시간대의 빠지는 회원만 다른 회원으로 바꾸고, 나머지 당번은 그대로 둡니다.</p><h3>공평하게 뽑는 방법</h3><p>주방은 가장 오래 쉰 회원부터 차례로 뽑고, 당번과 당번 사이가 넉넉하도록 나눕니다. 분리수거는 누적 횟수 차이를 줄이고 같은 짝이 되풀이되지 않게 모든 짝을 한 번씩 돌린 뒤 다시 뽑습니다. 참여 현황에서 회원별 횟수와 빠진 날을 확인할 수 있습니다.</p><h3>기록 보관</h3><p>${Store.online?'명단과 확정 기록은 고칠 때마다 이 페이지에 저절로 저장됩니다. 브라우저 기록을 지우거나 다른 컴퓨터에서 열어도 '+(Store.viewer?'클로드에 로그인하면':'비밀번호를 넣으면')+' 그대로 나옵니다. 위쪽의 ‘웹페이지에 저장됨’ 표시로 저장된 시각을 확인하세요. 날마다 처음 고치기 전의 기록도 저절로 남아, 기록 관리의 ‘지난 기록으로 되돌리기’로 되돌릴 수 있습니다.'+(Store.viewer?'':' 기록 관리의 ‘비밀번호 없이 열리는 주소’를 카카오톡 ‘나와의 채팅’에 넣어 두면 비밀번호를 잊어도 열 수 있습니다.'):'명단과 확정 기록은 이 브라우저에 저장됩니다.'} 기록 관리에서 네 업무를 함께 백업하거나 불러올 수 있습니다. 이전 버전의 일별 주방 당번표는 별도로 열람할 수 있습니다.</p>`);}
+  function help(){showDialog('사용 안내',`<h3>남자화장실</h3><p>수요일부터 다음 주 화요일까지 한 주씩 1층·2층 화장실 당번을 남자 회원 중에서 뽑습니다. 지금까지 덜 맡은 회원부터, 지난주에 맡지 않은 회원을 먼저 뽑고, 화장실도 번갈아 맡도록 나눕니다. 회원 사정으로 그 주에 빠지는 회원은 뽑지 않습니다. 확정한 뒤 이름을 누르면 그 사람만 바꿀 수 있습니다.</p><h3>대청소</h3><p>분기(석 달)마다 담당 구역을 정합니다. 시작 달·끝 달을 고르고 회원 명단을 넣은 뒤, 구역마다 인원과 고정 당번을 적습니다. 고정 당번이 있는 구역은 회색으로 칠해지고 그 사람은 늘 그 구역에 들어갑니다. 구역마다 공동·여자·남자를 고르면 여자 구역은 여자 회원끼리, 남자 구역은 남자 회원끼리, 공동 구역은 남녀 상관없이 돌아갑니다. 나머지 회원은 무작위로 나누되 지난 분기와 같은 구역은 피하고, 지난 분기에 자리가 없어 빠진 회원을 먼저 넣습니다. 확정한 뒤 이름을 누르면 그 사람만 바꿀 수 있습니다(다른 구역 회원을 고르면 서로 맞바꿉니다).</p><h3>한 명만 바꾸기</h3><p>확정된 당번표에서 이름(주방은 칸, 분리수거는 짝)을 누르면 그 자리만 다른 회원으로 바꿀 수 있습니다. 바꾼 회원이 맡은 것으로 셉니다. 잘못 바꿨으면 기록 관리의 ‘최근 확정 되돌리기’로 되돌립니다.</p><p>주방에서 갑자기 대신 맡은 회원은 다음 당번표에서 쉬고, 빠진 회원은 다음 당번표에 먼저 들어갑니다. 고른 회원에게 가까운 당번이 이미 있으면 그 당번을 누가 맡을지도 같은 창에서 고릅니다. 주말은 이어지는 두 주말을 함께 바꿀 수 있습니다.</p><h3>주방 뒷정리</h3><p>평일 당번표와 주말 당번표는 따로 만듭니다. 위쪽에서 ‘평일 당번표’ 또는 ‘주말 당번표’를 고르고, 아침·점심·저녁에 가능한 회원 이름을 각 칸에 입력합니다. 같은 회원을 여러 시간대에 넣을 수 있습니다. 명단, 시작 주, 기간, 인쇄는 평일과 주말이 각각 따로입니다.</p><p>아침, 점심, 저녁에 각각 한 명을 뽑습니다. 평일은 월~금(5일)을 한 명이 맡고, 주말은 토~일(2일)이라 같은 회원이 두 주 연달아 맡습니다. 그래서 평일 1번과 주말 2번이 비슷한 몫이 되도록 횟수를 셉니다. ‘인쇄’를 누르면 지금 고른 표(평일 또는 주말)가 가로 A4 한 장에 4주씩 나옵니다. ‘인쇄할 때 표 아래 적을 말’에 적은 내용은 표 아래에 함께 인쇄됩니다. 비워 둔 시간대는 새로 배정하지 않습니다.</p><p>모두 한 차례씩 돈 뒤에 두 번째 차례가 옵니다. 지난번에 쉰 회원을 앞 주부터 먼저 넣고, 한 사람이 같은 달에 평일과 주말을 함께 맡거나 두 달 연속 쉬지 않게 나눕니다. 남자화장실 당번인 주도 피합니다. 회원이 모자라 지킬 수 없을 때만 겹칩니다.</p><p>시작 주와 기간을 정하고 당번표 만들기, 배정 확정을 차례로 누르세요. 미리보기에 먼저 넣은 회원과 이번에 쉬는 회원의 이름이 나옵니다. ‘표 복사’로 엑셀에 붙여넣거나 ‘인쇄’로 게시용 당번표를 출력하세요.</p><h3>당번표 점검</h3><p>만들 때마다, 그리고 확정된 당번표를 열 때마다 겹침과 두 달 연속 미배정을 스스로 살핍니다. 고칠 곳이 있으면 표 위에 이름과 날짜가 나오고, ‘이 자리들만 고치기’를 누르면 그 자리만 바꾼 미리보기를 만듭니다. 이미 시작한 주와 한 명씩 바꾼 자리는 되도록 그대로 둡니다.</p><h3>분리수거</h3><p>명단을 입력하고 기간을 정하면 한 주(월~일)마다 두 명이 한 조가 되어 그 주 내내 분리수거를 맡습니다. 같은 명단에서는 누적 횟수 차이가 최대 1회이며 가능한 짝을 모두 사용한 뒤 다시 추첨합니다.</p><h3>캡처에서 이름 읽기</h3><p>회원 명단을 캡처해 이름 칸을 누른 뒤 붙여넣기(Ctrl+V)하거나, 칸 옆 사진 단추로 캡처 파일을 고르면 이름을 읽어 칸 뒤에 넣습니다. 이미 있는 이름은 다시 넣지 않습니다. 성으로 시작하는 2~4글자 이름만 읽으므로 별칭은 직접 입력해 주세요. 글자 인식은 이 브라우저 안에서 하고 캡처는 밖으로 보내지 않습니다. 처음 한 번은 인터넷에서 글자 인식 프로그램을 받습니다.</p><h3>회원 사정</h3><p>위쪽 ‘회원 사정’에서 입원·외박·휴원·외래 진료처럼 당번을 할 수 없는 기간을 적어 두면, 그 기간에는 그 회원을 빼고 뽑습니다. 주방은 평일(월~금)이나 주말(토~일) 구간 중 하루라도 빠지면 그 구간에서 뺍니다. 빠진 기간 때문에 덜 맡은 횟수는 돌아온 뒤 몰아서 채우지 않습니다.</p><p>이미 확정된 당번표에 빠지는 회원이 있으면 화면 위에 알려 줍니다. ‘빠지는 회원만 바꾸기’를 누르면 그 날짜·시간대의 빠지는 회원만 다른 회원으로 바꾸고, 나머지 당번은 그대로 둡니다.</p><h3>공평하게 뽑는 방법</h3><p>주방은 가장 오래 쉰 회원부터 차례로 뽑고, 당번과 당번 사이가 넉넉하도록 나눕니다. 분리수거는 누적 횟수 차이를 줄이고 같은 짝이 되풀이되지 않게 모든 짝을 한 번씩 돌린 뒤 다시 뽑습니다. 참여 현황에서 회원별 횟수와 빠진 날을 확인할 수 있습니다.</p><h3>기록 보관</h3><p>${Store.online?'명단과 확정 기록은 고칠 때마다 이 페이지에 저절로 저장됩니다. 브라우저 기록을 지우거나 다른 컴퓨터에서 열어도 '+(Store.viewer?'클로드에':'같은 아이디로')+' 로그인하면 그대로 나옵니다. 위쪽의 ‘웹페이지에 저장됨’ 표시로 저장된 시각을 확인하세요. 날마다 처음 고치기 전의 기록도 저절로 남아, 기록 관리의 ‘지난 기록으로 되돌리기’로 되돌릴 수 있습니다.'+(Store.viewer?'':' 아이디와 비밀번호는 복무상황부와 같습니다. 회원 이름과 기록은 잠가서 저장하므로 비밀번호를 잊으면 아무도 열 수 없습니다. 비밀번호를 꼭 적어 두고, 백업 파일도 가끔 내려받아 두세요.'):'명단과 확정 기록은 이 브라우저에 저장됩니다.'} 기록 관리에서 네 업무를 함께 백업하거나 불러올 수 있습니다. 이전 버전의 일별 주방 당번표는 별도로 열람할 수 있습니다.</p>`);}
   const menuBtn=(id,ico,label,disabled=false)=>`<button class="menu-item" id="${id}" ${disabled?'disabled':''}>${icon(ico)}${label}</button>`;
   // 영구 저장(2026-12-21 사용자 요청 "브라우저가 지우지 않도록 영구저장을 해줘", 기록이 시간이 지나 사라진 일): 열 때마다 브라우저에
   // navigator.storage.persist()를 요청해, 저장 공간이 모자라거나 오래 안 열었을 때 브라우저가 기록을 스스로 지우지 않게 합니다.
@@ -2284,25 +2305,18 @@ body{background:#fff}@media screen{#printArea{max-width:1100px;margin:0 auto;pad
   let persistState='unknown';
   async function askPersist(){try{if(!navigator.storage?.persist){persistState='unsupported';return persistState;}
     if(await navigator.storage.persisted()){persistState='on';return persistState;}persistState=(await navigator.storage.persist())?'on':'off';}catch{persistState='unsupported';}return persistState;}
-  const persistLine=()=>Store.online?`<p class="persist on"><b>웹페이지에 저장됨</b> · 기록은 브라우저가 아니라 이 페이지에 보관됩니다. 브라우저 기록을 지우거나 다른 컴퓨터에서 열어도 ${Store.viewer?'클로드에 로그인하면':'비밀번호를 넣으면'} 그대로 나옵니다.${Store.lastSaved()?` 마지막 저장 ${Store.lastSaved()}.`:''}${Store.viewer?' 이 페이지 자체를 지우면 기록도 지워집니다.':''}</p>`:persistState==='on'?'<p class="persist on"><b>영구 저장 켜짐</b> · 브라우저가 이 기록을 스스로 지우지 않습니다. 다만 사용 기록 삭제나 PC 초기화로는 지워질 수 있으니 백업 파일도 내려받아 두세요.</p>'
+  const persistLine=()=>Store.online?`<p class="persist on"><b>웹페이지에 저장됨</b> · 기록은 브라우저가 아니라 이 페이지에 보관됩니다. 브라우저 기록을 지우거나 다른 컴퓨터에서 열어도 ${Store.viewer?'클로드에':`같은 아이디(<b>${escapeHtml(Cloud.who())}</b>)로`} 로그인하면 그대로 나옵니다.${Store.viewer?'':' 비밀번호를 잊으면 열 수 없으니 꼭 적어 두세요.'}${Store.lastSaved()?` 마지막 저장 ${Store.lastSaved()}.`:''}${Store.viewer?' 이 페이지 자체를 지우면 기록도 지워집니다.':''}</p>`:persistState==='on'?'<p class="persist on"><b>영구 저장 켜짐</b> · 브라우저가 이 기록을 스스로 지우지 않습니다. 다만 사용 기록 삭제나 PC 초기화로는 지워질 수 있으니 백업 파일도 내려받아 두세요.</p>'
     :persistState==='off'?'<p class="persist off"><b>영구 저장이 아직 허락되지 않았습니다.</b> 이 주소를 즐겨찾기에 넣고 자주 열면 브라우저가 허락하는 경우가 많습니다(크롬·엣지). 그동안은 백업 파일을 꼭 내려받아 두세요. <button type="button" class="text-btn" id="askPersist">다시 요청</button></p>'
     :persistState==='unsupported'?'<p class="persist off"><b>이 브라우저는 영구 저장을 지원하지 않습니다.</b> 백업 파일을 꼭 내려받아 두세요.</p>':'';
   if(!Store.viewer)askPersist();
   function manage(){
-    showDialog('기록 관리',`<p>이 ${Store.online?'페이지':'브라우저'}에 저장된 네 업무의 명단과 확정 기록을 관리합니다.</p>${persistLine()}${menuBtn('exportData','save','백업 파일 내려받기')}${menuBtn('importData','upload','백업 파일 불러오기')}${Store.online?menuBtn('pastData','archive','지난 기록으로 되돌리기'):Cloud.old?'':`<a class="menu-item" href="${GUIDE}" target="_blank" rel="noopener">${icon('archive')}기록이 웹에 저장되게 하기(안내)</a>`}${Cloud.on?menuBtn('openLink','link','비밀번호 없이 열리는 주소')+menuBtn('newPass','key','비밀번호 바꾸기')+menuBtn('lockUp','lock','이 브라우저에서 잠그기'):''}${Store.leftBehind()?`<a class="menu-item" href="${location.pathname}?local" target="_blank" rel="noopener">${icon('archive')}이 브라우저에만 남아 있는 예전 기록 보기</a>`:''}${toiletOpen?menuBtn('undoPlan','undo','남자화장실 최근 확정 되돌리기',!toiletView.canUndo()):cleanOpen?menuBtn('undoPlan','undo','대청소 최근 확정 되돌리기',!cleaningView.canUndo()):menuBtn('undoPlan','undo',jobs[active]+' 최근 확정 되돌리기',active==='dining'?legacyDining||!records.dining.kitchenUndo:!records.recycling.undo)}${Store.online||location.protocol==='file:'?'':'<a class="menu-item" href="./index.html" download="청소당번표.html">'+icon('save')+'오프라인 프로그램 내려받기</a>'}`);
+    showDialog('기록 관리',`<p>이 ${Store.online?'페이지':'브라우저'}에 저장된 네 업무의 명단과 확정 기록을 관리합니다.</p>${persistLine()}${menuBtn('exportData','save','백업 파일 내려받기')}${menuBtn('importData','upload','백업 파일 불러오기')}${Store.online?menuBtn('pastData','archive','지난 기록으로 되돌리기'):Cloud.old?'':`<a class="menu-item" href="${SITE}" target="_blank" rel="noopener">${icon('link')}웹에 저장되는 당번노트 열기</a>`}${Cloud.on?menuBtn('logOut','lock','로그아웃'):''}${Store.leftBehind()?`<a class="menu-item" href="${location.pathname}?local" target="_blank" rel="noopener">${icon('archive')}이 브라우저에만 남아 있는 예전 기록 보기</a>`:''}${toiletOpen?menuBtn('undoPlan','undo','남자화장실 최근 확정 되돌리기',!toiletView.canUndo()):cleanOpen?menuBtn('undoPlan','undo','대청소 최근 확정 되돌리기',!cleaningView.canUndo()):menuBtn('undoPlan','undo',jobs[active]+' 최근 확정 되돌리기',active==='dining'?legacyDining||!records.dining.kitchenUndo:!records.recycling.undo)}${Store.online||location.protocol==='file:'?'':'<a class="menu-item" href="./index.html" download="청소당번표.html">'+icon('save')+'오프라인 프로그램 내려받기</a>'}`);
     if($('askPersist'))$('askPersist').onclick=async()=>{const st=await askPersist();manage();say(st==='on'?'영구 저장이 켜졌습니다.':'브라우저가 아직 허락하지 않았습니다. 즐겨찾기에 넣고 다시 해 보세요.');};
-    if($('openLink')){$('openLink').onclick=linkDialog;$('newPass').onclick=passDialog;$('lockUp').onclick=lockDialog;}
+    if($('logOut'))$('logOut').onclick=leaveDialog;
     if($('pastData'))$('pastData').onclick=pastRecords;$('exportData').onclick=exportBackup;$('importData').onclick=()=>{$('backupFile').value='';$('backupFile').click();};$('undoPlan').onclick=toiletOpen?()=>{showDialog('남자화장실 되돌리기','<p>남자화장실에서 마지막으로 확정하거나 바꾼 것을 그 전 상태로 되돌립니다.</p><div class="dialog-actions"><button class="outline-btn" id="noTUndo">취소</button><button class="primary" id="yesTUndo">되돌리기</button></div>');$('noTUndo').onclick=closeDialog;$('yesTUndo').onclick=()=>{closeDialog();toiletView.undo();};}:cleanOpen?()=>{showDialog('대청소 되돌리기','<p>대청소에서 마지막으로 확정하거나 바꾼 것을 그 전 상태로 되돌립니다.</p><div class="dialog-actions"><button class="outline-btn" id="noCUndo">취소</button><button class="primary" id="yesCUndo">되돌리기</button></div>');$('noCUndo').onclick=closeDialog;$('yesCUndo').onclick=()=>{closeDialog();cleaningView.undo();};}:active==='dining'?promptKitchenUndo:promptUndo;
   }
-  // 인터넷 저장 공간의 비밀번호 관리(기록 관리 메뉴)
-  function linkDialog(){showDialog('비밀번호 없이 열리는 주소',`<p>이 주소를 누르면 비밀번호를 묻지 않고 바로 열립니다. 복사해서 카카오톡 ‘나와의 채팅’에 붙여 넣어 두면, 컴퓨터가 초기화되거나 비밀번호를 잊어도 그대로 열 수 있습니다. 브라우저 기록이 자꾸 지워지는 컴퓨터에서는 바탕화면 바로 가기의 주소로 넣어 두면 비밀번호를 다시 묻지 않습니다.</p><p>이 주소를 가진 사람은 누구나 당번표를 보고 고칠 수 있으니, 함께 쓰는 직원에게만 알려 주세요.</p><input class="link-box" id="linkBox" readonly aria-label="비밀번호 없이 열리는 주소" value="${escapeHtml(Cloud.link())}"><div class="dialog-actions"><button class="primary" id="linkCopy">주소 복사</button></div>`);
-    $('linkCopy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(Cloud.link());}catch{$('linkBox').select();ok=document.execCommand('copy');}say(ok?'주소를 복사했습니다. 카카오톡 ‘나와의 채팅’에 붙여 넣어 두세요.':'복사하지 못했습니다. 칸을 눌러 Ctrl+C로 복사해 주세요.');};}
-  function passDialog(){showDialog('비밀번호 바꾸기','<form class="pass-form" id="passForm" novalidate><p>새 비밀번호를 정합니다. 영어와 숫자를 섞어 8자 이상으로 정하고 꼭 적어 두세요. 예전 비밀번호로는 더 이상 열리지 않습니다. 이미 열어 둔 컴퓨터와 휴대폰은 그대로 쓸 수 있습니다.</p><label for="newPw">새 비밀번호</label><input id="newPw" type="password" autocomplete="new-password" maxlength="100" autocapitalize="none" spellcheck="false"><label for="newPw2">한 번 더</label><input id="newPw2" type="password" autocomplete="new-password" maxlength="100" autocapitalize="none" spellcheck="false"><p class="form-error" id="passError" role="alert" hidden></p><div class="dialog-actions"><button type="button" class="outline-btn" id="noPass">취소</button><button class="primary" id="yesPass">바꾸기</button></div></form>');
-    const err=t=>{$('passError').textContent=t;$('passError').hidden=!t;},same=()=>$('newPw').value.trim().toLowerCase()===$('newPw2').value.trim().toLowerCase();$('newPw').focus();$('noPass').onclick=closeDialog;
-    $('passForm').onsubmit=async e=>{e.preventDefault();const go=$('yesPass'),pw=$('newPw').value,bad=Cloud.weak(pw)||(same()?'':'두 칸의 비밀번호가 서로 다릅니다.');err(bad);if(bad||go.disabled)return;go.disabled=true;go.textContent='바꾸는 중…';
-      try{await Cloud.change(pw);if(go.isConnected)closeDialog();say('비밀번호를 바꿨습니다. 새 비밀번호를 꼭 적어 두세요.');}catch{if(!go.isConnected)return;err('비밀번호를 바꾸지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요. 예전 비밀번호는 그대로입니다.');go.disabled=false;go.textContent='바꾸기';}};}
-  function lockDialog(){showDialog('이 브라우저에서 잠그기','<p>이 브라우저에서 당번노트를 잠급니다. 다음에 열 때 비밀번호를 넣어야 합니다. 저장된 기록은 웹페이지에 그대로 있습니다.</p><div class="dialog-actions"><button class="outline-btn" id="noLock">취소</button><button class="primary" id="yesLock">잠그기</button></div>');
-    $('noLock').onclick=closeDialog;$('yesLock').onclick=async()=>{const go=$('yesLock');go.disabled=true;if(!await Store.flush()){closeDialog();say('아직 저장하지 못한 기록이 있어 잠그지 않았습니다. 인터넷 연결을 확인해 주세요.');return;}Cloud.forget();location.reload();};}
+  function leaveDialog(){showDialog('로그아웃',`<p>이 브라우저에서 로그아웃합니다(아이디 <b>${escapeHtml(Cloud.who())}</b>). 다음에 열 때 아이디와 비밀번호를 넣어야 합니다. 저장된 기록은 웹에 그대로 있습니다.</p><div class="dialog-actions"><button class="outline-btn" id="noLeave">취소</button><button class="primary" id="yesLeave">로그아웃</button></div>`);
+    $('noLeave').onclick=closeDialog;$('yesLeave').onclick=async()=>{const go=$('yesLeave');go.disabled=true;if(!await Store.flush()){closeDialog();say('아직 저장하지 못한 기록이 있어 로그아웃하지 않았습니다. 인터넷 연결을 확인해 주세요.');return;}Cloud.forget();location.reload();};}
   function backupData(){
     const data={format:'duty-note',version:2,createdAt:new Date().toISOString(),forms:{},records:{}};
     data.away=away;data.cleaning=cleaningView.backup();data.toilet=toiletView.backup();
@@ -2402,16 +2416,18 @@ body{background:#fff}@media screen{#printArea{max-width:1100px;margin:0 auto;pad
     }
     showFirst();
   }
-  if(Store.online){Store.on.change=key=>takeChange({key});Store.on.conflict=()=>say('다른 기기에서 바꾼 기록이 있어 그 기록을 불러왔습니다. 방금 바꾼 것은 다시 해 주세요.');Store.on.unsent=lost=>say(lost?'지난번에 저장하지 못한 변경이 있었지만, 그 뒤 다른 기기에서 바꾼 기록이 있어 그 기록을 보여 줍니다.':'지난번에 미처 저장하지 못한 변경을 이어서 저장했습니다.');Store.on.opened=({made,moved})=>{if(made)showMove(true);if(moved&&!noRecords())say('이 브라우저에 있던 명단과 당번 기록을 웹페이지로 옮겼습니다.');};Store.on.sum=sumOf;Store.on.backup=()=>noRecords()&&!otherNames().trim()&&!forms.recycling.text.trim()?'':JSON.stringify(backupData());}
+  if(Store.online){Store.on.change=key=>takeChange({key});Store.on.conflict=()=>say('다른 기기에서 바꾼 기록이 있어 그 기록을 불러왔습니다. 방금 바꾼 것은 다시 해 주세요.');Store.on.unsent=lost=>say(lost?'지난번에 저장하지 못한 변경이 있었지만, 그 뒤 다른 기기에서 바꾼 기록이 있어 그 기록을 보여 줍니다.':'지난번에 미처 저장하지 못한 변경을 이어서 저장했습니다.');Store.on.opened=({made,moved})=>{if(made)showMove(true);if(moved&&!noRecords())say('이 브라우저에 있던 명단과 당번 기록을 웹페이지로 옮겼습니다.');};Store.on.sum=sumOf;Store.on.trouble=()=>say('아직 저장하지 못했습니다. 화면 맨 위의 안내를 확인해 주세요.');Store.on.backup=()=>noRecords()&&!otherNames().trim()&&!forms.recycling.text.trim()?'':JSON.stringify(backupData());}
   else window.addEventListener('storage',takeChange);
   // 기록이 하나도 없을 때: 쓰던 당번노트의 백업 파일을 불러오게 안내합니다.
-  // 위쪽 안내 막대. 인터넷 저장 공간: 비밀번호를 처음 정한 날 여는 주소를 남겨 두게 함 · 예전 기록 보기(?local) · 이 브라우저에만 저장할 때: 백업 안내
-  function showMove(made=false){const bar=$('moveBar'),KEY='duty-note.v2.guide',shut='<button type="button" class="outline-btn" id="moveShut">이 안내 닫기</button>',save='<button type="button" class="outline-btn" id="moveSave">백업 파일 내려받기</button>';
-    if(Store.online?!made:!Cloud.old&&readKey(KEY,false)){bar.hidden=true;return;}
-    bar.innerHTML=made?`<b>비밀번호를 정했습니다. 이제 고칠 때마다 웹페이지에 저절로 저장됩니다.</b> 비밀번호를 잊거나 컴퓨터가 초기화되어도 열 수 있게, 비밀번호 없이 열리는 주소를 복사해 카카오톡 ‘나와의 채팅’에 붙여 넣어 두세요.<br><button type="button" class="outline-btn" id="moveLink">주소 복사하러 가기</button>${shut}`
+  // 위쪽 안내 막대. 웹 저장을 처음 시작한 날 · 이 브라우저에 웹과 다른 예전 기록이 남아 있을 때 · 예전 기록 보기(?local) · 이 브라우저에만 저장할 때(내려받은 파일)
+  function showMove(made=false){const bar=$('moveBar'),KEY='duty-note.v2.guide',LEFT='duty-note.left',shut='<button type="button" class="outline-btn" id="moveShut">이 안내 닫기</button>',save='<button type="button" class="outline-btn" id="moveSave">백업 파일 내려받기</button>';
+    const left=!made&&Cloud.on?Store.leftBehind():null,other=left&&!localStorage.getItem(LEFT)&&JSON.stringify(JSON.parse(left.raw).dining?.blocks||[])!==JSON.stringify(records.dining.blocks||[]);
+    if(Store.online?!made&&!other:!Cloud.old&&readKey(KEY,false)){bar.hidden=true;return;}
+    bar.innerHTML=made?`<b>웹 저장을 시작했습니다. 이제 고칠 때마다 웹페이지에 저절로 저장됩니다.</b> 다른 컴퓨터에서도 같은 아이디(<b>${escapeHtml(Cloud.who())}</b>)로 로그인하면 그대로 나옵니다. 비밀번호를 잊으면 저장된 기록을 열 수 없으니 꼭 적어 두세요.<br>${shut}`
+      :other?`<b>지금 보이는 것은 웹에 저장된 기록입니다.</b> 이 브라우저에도 예전에 저장한 기록이 따로 남아 있습니다${left.till?`(주방 당번 ${left.till}까지)`:''}. 예전 기록이 더 맞으면 ‘예전 기록 보기’에서 백업 파일을 내려받아 여기서 불러와 주세요.<br><a class="outline-btn" href="${location.pathname}?local" target="_blank" rel="noopener">예전 기록 보기</a>${shut}`
       :Cloud.old?`<b>이 브라우저에만 남아 있는 예전 기록입니다.</b> 이 기록을 쓰시려면 백업 파일을 내려받은 뒤 당번노트를 열고, 기록 관리에서 ‘백업 파일 불러오기’를 눌러 주세요.<br>${save}<a class="outline-btn" href="${location.pathname}">당번노트 열기</a>`
-      :`<b>이 페이지의 기록은 아직 이 브라우저에만 저장됩니다.</b> 브라우저 기록을 지우면 함께 지워집니다. 저장 공간을 한 번 만들어 두면 고칠 때마다 웹에 저절로 저장됩니다.<br><a class="outline-btn" href="${GUIDE}" target="_blank" rel="noopener">저장 공간 만들기 안내</a>${noRecords()?'':save}${shut}`;
-    bar.hidden=false;if($('moveSave'))$('moveSave').onclick=exportBackup;if($('moveLink'))$('moveLink').onclick=linkDialog;if($('moveShut'))$('moveShut').onclick=()=>{if(!made)writeKey(KEY,true);bar.hidden=true;};}
+      :`<b>내려받은 파일로 연 당번노트는 이 브라우저에만 저장됩니다.</b> 브라우저 기록을 지우면 함께 지워집니다. 웹사이트로 열면 고칠 때마다 웹에 저절로 저장됩니다.<br><a class="outline-btn" href="${SITE}" target="_blank" rel="noopener">웹사이트로 열기</a>${noRecords()?'':save}${shut}`;
+    bar.hidden=false;if($('moveSave'))$('moveSave').onclick=exportBackup;if($('moveShut'))$('moveShut').onclick=()=>{if(other)localStorage.setItem(LEFT,'1');else if(!made)writeKey(KEY,true);bar.hidden=true;};}
   function noRecords(){return !(records.dining.blocks||[]).length&&!records.dining.rows.length&&!records.recycling.rows.length&&!cleaningView.backup().quarters.length&&!toiletView.backup().rows.length;}
   function showFirst(){const bar=$('firstBar'),empty=noRecords();if(bar.hidden===!empty)return;
     bar.hidden=!empty;if(!empty)return;bar.innerHTML=(Store.online?'<b>이 페이지에는 아직 기록이 없습니다.</b> 쓰던 당번노트의 백업 파일을 한 번 불러오면 명단과 당번표가 그대로 옮겨집니다. 그 뒤로는 고칠 때마다 이 페이지에 저절로 저장됩니다.':'<b>이 브라우저에는 저장된 기록이 없습니다.</b> 가지고 있는 백업 파일을 불러오면 명단과 당번표가 그대로 나옵니다.')+'<br><button type="button" class="outline-btn" id="firstImport">백업 파일 불러오기</button>';$('firstImport').onclick=()=>{$('backupFile').value='';$('backupFile').click();};}
