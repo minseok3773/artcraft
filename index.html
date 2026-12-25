@@ -652,6 +652,8 @@ const Kitchen = (() => {
   // awayOn(first,last): 그 구간에 하루라도 빠지는 회원. recycleOn·toiletOn(first,last): 그 사이 분리수거·화장실 당번.
   // opts.today: 이미 시작한 주는 다시 뽑지 않음.
   const COST={none:1e15,block:5e13,week:1e13,toilet:1e12,next:5e11,must:1e11,months:6e10,over:2e10,twice:1e10,stand:2e9,month:5e8,near:4e8,after:3e8,recycle:1.2e8,even:4e7,idle:4e6,side:3e6,count:2e6,other:2e5,order:1e3};
+  // 이번에 쉬면 두 달이 빌 수 있는 회원을 넣는 무게: 다음 표에서 그달 안에 맡을 수 있는 날이 0번, 1번, 2번, 3번 남은 때
+  const RISK=[COST.months,1e9,1e8,2e7];
   function plan(record,settings,parse,replace=false,random=Math.random,awayOn=null,recycleOn=null,toiletOn=null,opts={}){
     const pools=poolsFor(settings,parse), old=record.blocks||[], today=opts.today||'', spans=periods(settings);
     const awayFor=start=>awayOn?awayOn(start,endOf(start)):new Set();
@@ -715,6 +717,9 @@ const Kitchen = (() => {
       const done=[...duty.values()].flat().reduce((x,d)=>x+(d.wk<lo?d.w:0),0),each=past.length?done/past.length/Math.max(1,roster.size):0;
       const monthAt=w=>monthNo(offset('1970-01-05',w*7)),mondays=m=>{const r=[];for(let s=monday(offset(new Date(Date.UTC(Math.floor(m/12),m%12,1,12)).toISOString().slice(0,10),6));monthNo(s)===m;s=offset(s,7))r.push(s);return r;};
       const goneIn=(n,m)=>{if(!awayOn)return false;const l=mondays(m);return l.filter(s=>awayOn(s,endOf(s)).has(n)).length*2>=l.length;};
+      // 이번 토막에서 쉬면 다음 4주 가운데 limit 달이 가기 전에 맡을 수 있는 날(평일 한 주나 주말 한 번)이 며칠이나 남는지. 화장실 당번과 겹치는 날, 빠지는 날, 이미 정해진 자리는 뺍니다.
+      const chances=(n,limit)=>{let r=0;for(let w=hi+1;w<=hi+SPAN;w++)for(const start of [offset('1970-01-05',w*7),offset('1970-01-05',w*7+5)]){const last=endOf(start);
+        if(monthNo(start)<=limit&&meals.some(m=>pools[kind(start)][m].includes(n)&&!heldAt(start,m))&&![awayOn,toiletOn].some(f=>f&&f(start,last).has(n)))r++;}return r;};
       const about=names.map(n=>{const mine=heldBy(n),before=mine.filter(d=>d.wk<lo),last=before.reduce((x,d)=>!x||d.e>x.e?d:x,null);
         const idle=last?past.filter(w=>w>last.wk).length:Math.min(past.length,2*SPAN),inside=mine.some(d=>d.wk>=lo&&d.wk<=hi);
         const must=!inside&&prev.size>0&&!mine.some(d=>prev.has(d.wk)&&(d.was||!brief(d)));
@@ -725,7 +730,9 @@ const Kitchen = (() => {
         // 마지막 당번이 끝난 달. 한 번도 안 맡았으면 기록이 시작된 달의 앞 달(오래된 기록이면 지지난달).
         // 그달의 절반 넘게 빠져 있던 달은 건너뜁니다(입원했던 달까지 미배정으로 치면, 돌아온 달에 억지로 넣느라 다른 당번과 겹칩니다).
         let since=last?last.m2:past.length?Math.max(monthAt(past[0]),monthAt(lo)-1)-1:null;if(since!==null)for(let m=monthAt(lo)-1;m>since;m--)if(goneIn(n,m)){since=m;break;}
-        return {n,mine:mine.filter(d=>d.wk>=lo-12&&d.wk<=hi+12),idle,must,later,stand,since,load:(load.get(n)||0)+credit,both:inBoth(n),ends:before.reduce((x,d)=>x+(d.t==='weekend'?d.w:0),0),bonus:must?COST.must+idle*COST.idle:later?COST.must/2:0};});
+        // 이번에 쉬면 달력으로 두 달이 비게 될 회원은 이번에 넣습니다(예: 4/26~4/30에 맡고 5월·6월 표에서 쉬는데 6월 마지막 주는 화장실 당번인 때).
+        const risk=once&&since!==null&&!must&&!inside&&!mine.some(d=>d.wk>hi&&d.m1<=since+2)&&!goneIn(n,since+1)&&!goneIn(n,since+2)?RISK[chances(n,since+2)]||0:0;
+        return {n,mine:mine.filter(d=>d.wk>=lo-12&&d.wk<=hi+12),idle,must,later,stand,since,load:(load.get(n)||0)+credit,both:inBoth(n),ends:before.reduce((x,d)=>x+(d.t==='weekend'?d.w:0),0),bonus:must?COST.must+idle*COST.idle:later?COST.must/2:risk};});
       for(const a of about){if(a.must)owes.add(a.n);if(a.stand)stands.add(a.n);}
       // 평균보다 반 차례 넘게 덜 맡았거나 더 맡은 회원은 무게를 크게 두어, 바로 앞뒤 주의 화장실·분리수거를 피하느라 회원별 횟수가 벌어지지 않게 합니다.
       const mean=about.reduce((x,a)=>x+a.load,0)/Math.max(1,about.length);for(const a of about)a.skew=8*(Math.max(0,a.load-mean-.5)-Math.max(0,mean-a.load-.5));
